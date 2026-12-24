@@ -113,4 +113,4 @@ Some Python does not belong on a phone. Data work with pandas and scikit-learn, 
 
 Python in the browser is [Pyodide](https://pyodide.org). The typefaces are Old Standard TT, Instrument Sans and Commit Mono, each under the SIL Open Font License ([details](docs/fonts/README.md)). The code and the exercises are MIT licensed.
 
-Built with Claude; every exercise in the deck is verified by running it.
+Built with Claude; every exercise in the decks is verified by running it.

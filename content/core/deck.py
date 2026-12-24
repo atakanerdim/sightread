@@ -380,10 +380,10 @@ VERIFY = [
          "assert compute_stats(\"The the\")[\"unique\"] == 1\n"
          "assert compute_stats(\"b a\")[\"top\"] == [(\"a\", 1), (\"b\", 1)]\n"
          "assert compute_stats(\"\")[\"lines\"] == 0\n"
-         "assert main([\"yok.txt\"]) == 1\n"
-         "assert main([\"yok.txt\", \"0\"]) == 2\n"
+         "assert main([\"missing.txt\"]) == 1\n"
+         "assert main([\"missing.txt\", \"0\"]) == 2\n"
      ),
-     "kills": {"case-sensitive": "assert compute_stats(\"The the\")[\"unique\"] == 1\n", "no-tiebreak": "assert compute_stats(\"b a\")[\"top\"] == [(\"a\", 1), (\"b\", 1)]\n", "split-newline": "assert compute_stats(\"\")[\"lines\"] == 0\n", "missing-file-ok": "assert main([\"yok.txt\"]) == 1\n", "zero-n-allowed": "assert main([\"yok.txt\", \"0\"]) == 2\n"}},
+     "kills": {"case-sensitive": "assert compute_stats(\"The the\")[\"unique\"] == 1\n", "no-tiebreak": "assert compute_stats(\"b a\")[\"top\"] == [(\"a\", 1), (\"b\", 1)]\n", "split-newline": "assert compute_stats(\"\")[\"lines\"] == 0\n", "missing-file-ok": "assert main([\"missing.txt\"]) == 1\n", "zero-n-allowed": "assert main([\"missing.txt\", \"0\"]) == 2\n"}},
 ]
 
 # Explain: the reader answers in their own words, then sees a model answer and marks themselves.
@@ -545,9 +545,9 @@ WRITE = [
               "assert code == 0 and out.splitlines()[-1] == \"top: (none)\"\n"
           )),
          ("the file is read as UTF-8", (
-              "Path(\"tr.txt\").write_text(\"çay şeker çay\", encoding=\"utf-8\")\n"
-              "code, out, err = run_main([\"tr.txt\"])\n"
-              "assert out.splitlines()[-1] == \"top: çay=2, şeker=1\"\n"
+              "Path(\"accents.txt\").write_text(\"naïve café naïve\", encoding=\"utf-8\")\n"
+              "code, out, err = run_main([\"accents.txt\"])\n"
+              "assert out.splitlines()[-1] == \"top: naïve=2, café=1\"\n"
           )),
          ("wrong number of arguments", (
               "for argv in ([], [\"a\", \"1\", \"2\"]):\n"

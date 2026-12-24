@@ -1,7 +1,7 @@
 {
  "deck": "core",
  "title": "Python core",
- "version": "core-8c8422d8c6",
+ "version": "core-de66f98cb2",
  "counts": {
   "predict": 22,
   "hunt": 22,
@@ -1183,7 +1183,7 @@
     },
     {
      "name": "the file is read as UTF-8",
-     "code": "UGF0aCgidHIudHh0Iikud3JpdGVfdGV4dCgiw6dheSDFn2VrZXIgw6dheSIsIGVuY29kaW5nPSJ1dGYtOCIpCmNvZGUsIG91dCwgZXJyID0gcnVuX21haW4oWyJ0ci50eHQiXSkKYXNzZXJ0IG91dC5zcGxpdGxpbmVzKClbLTFdID09ICJ0b3A6IMOnYXk9MiwgxZ9la2VyPTEiCg=="
+     "code": "UGF0aCgiYWNjZW50cy50eHQiKS53cml0ZV90ZXh0KCJuYcOvdmUgY2Fmw6kgbmHDr3ZlIiwgZW5jb2Rpbmc9InV0Zi04IikKY29kZSwgb3V0LCBlcnIgPSBydW5fbWFpbihbImFjY2VudHMudHh0Il0pCmFzc2VydCBvdXQuc3BsaXRsaW5lcygpWy0xXSA9PSAidG9wOiBuYcOvdmU9MiwgY2Fmw6k9MSIK"
     },
     {
      "name": "wrong number of arguments",
