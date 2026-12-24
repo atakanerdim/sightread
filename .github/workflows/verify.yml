@@ -1,0 +1,25 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The built deck matches its source
+        run: python tools/build_deck.py core --check
+      - name: Verify the deck and the engine (CPython)
+        run: python tools/verify.py core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify the deck and the engine (Pyodide, the browser's Python)
+        run: |
+          npm install --no-save pyodide@0.29.5
+          node tools/verify_pyodide.cjs core

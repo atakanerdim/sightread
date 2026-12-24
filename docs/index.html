@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sightread</title>
+<meta name="description" content="Sight-reading practice for Python: predict what code does, prove where it breaks, write tests that kill mutants. Real Python runs in your browser and judges every answer.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <a class="wordmark" href="./" id="home-link">sightread</a>
+    <span class="engine" id="engine" data-state="loading" role="status">loading Python</span>
+    <div class="staff" aria-hidden="true"></div>
+  </header>
+  <main id="main">
+    <p class="lede">Loading the deck.</p>
+  </main>
+</div>
+<svg width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="graphite" x="-5%" y="-40%" width="110%" height="180%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="grain"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.2"/>
+  </filter>
+</svg>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js" defer></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

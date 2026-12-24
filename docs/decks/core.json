@@ -1,0 +1,1049 @@
+{
+ "deck": "core",
+ "title": "Python core",
+ "version": "core-4b3fff4710",
+ "counts": {
+  "predict": 22,
+  "hunt": 22,
+  "verify": 2
+ },
+ "items": [
+  {
+   "id": "core/predict/floor-division",
+   "kind": "predict",
+   "topic": "floor division",
+   "code": "result = 7 // -2",
+   "why": "`//` rounds toward negative infinity, not toward zero: -3.5 becomes -4."
+  },
+  {
+   "id": "core/predict/modulo-sign",
+   "kind": "predict",
+   "topic": "modulo",
+   "code": "result = -7 % 3",
+   "why": "The result of `%` takes the sign of the divisor: -7 == 3 * (-3) + 2."
+  },
+  {
+   "id": "core/predict/float-equality",
+   "kind": "predict",
+   "topic": "floats",
+   "code": "result = 0.1 + 0.2 == 0.3",
+   "why": "0.1 and 0.2 have no exact binary representation; their sum is 0.30000000000000004. Compare floats with math.isclose."
+  },
+  {
+   "id": "core/predict/round-half-even",
+   "kind": "predict",
+   "topic": "rounding",
+   "code": "result = round(2.5) + round(3.5)",
+   "why": "`round` sends ties to the nearest even number: 2.5 becomes 2 and 3.5 becomes 4."
+  },
+  {
+   "id": "core/predict/true-division",
+   "kind": "predict",
+   "topic": "division",
+   "code": "result = 10 / 5",
+   "why": "`/` always returns a float. Use `//` when you want an int."
+  },
+  {
+   "id": "core/predict/augmented-assign-list",
+   "kind": "predict",
+   "topic": "names and objects",
+   "code": "a = [1, 2]\nb = a\nb += [3]\nresult = a",
+   "why": "`b += [3]` extends the list in place, and `a` and `b` are two names for that one list."
+  },
+  {
+   "id": "core/predict/rebind-list",
+   "kind": "predict",
+   "topic": "names and objects",
+   "code": "a = [1, 2]\nb = a\nb = b + [3]\nresult = a",
+   "why": "`b + [3]` builds a new list and rebinds `b` to it; `a` still names the old one."
+  },
+  {
+   "id": "core/predict/augmented-assign-tuple",
+   "kind": "predict",
+   "topic": "immutability",
+   "code": "t = (1, 2)\nu = t\nu += (3,)\nresult = t",
+   "why": "Tuples are immutable, so `u += (3,)` builds a new tuple and rebinds `u`; `t` is untouched."
+  },
+  {
+   "id": "core/predict/nested-repeat",
+   "kind": "predict",
+   "topic": "copies",
+   "code": "grid = [[0] * 2] * 2\ngrid[0][0] = 1\nresult = grid",
+   "why": "The outer `* 2` repeats the same row object. There is one row, visible in two places."
+  },
+  {
+   "id": "core/predict/shallow-copy",
+   "kind": "predict",
+   "topic": "copies",
+   "code": "a = [[1], [2]]\nb = a.copy()\nb[0].append(9)\nb.append([3])\nresult = a",
+   "why": "`copy()` is shallow: the outer list is new (the append does not reach `a`), the inner lists are shared (`b[0].append(9)` does)."
+  },
+  {
+   "id": "core/predict/str-immutable",
+   "kind": "predict",
+   "topic": "immutability",
+   "code": "s = \"abc\"\ns[0] = \"z\"\nresult = s",
+   "why": "Strings are immutable; item assignment raises TypeError."
+  },
+  {
+   "id": "core/predict/paren-not-tuple",
+   "kind": "predict",
+   "topic": "tuples",
+   "code": "x = (5)\nresult = type(x).__name__",
+   "why": "Parentheses alone do not make a tuple. The comma does: `(5,)`."
+  },
+  {
+   "id": "core/predict/slice-step",
+   "kind": "predict",
+   "topic": "slicing",
+   "code": "nums = [0, 1, 2, 3, 4, 5]\nresult = nums[1:5:2]",
+   "why": "Start at index 1, stop before 5, step 2: indexes 1 and 3."
+  },
+  {
+   "id": "core/predict/reverse-slice",
+   "kind": "predict",
+   "topic": "slicing",
+   "code": "nums = [0, 1, 2, 3, 4, 5]\nresult = nums[::-1][:2]",
+   "why": "`[::-1]` returns a reversed copy; its first two items are 5 and 4."
+  },
+  {
+   "id": "core/predict/dict-get",
+   "kind": "predict",
+   "topic": "dictionaries",
+   "code": "d = {\"a\": 1}\nresult = d.get(\"b\", 0) + len(d)",
+   "why": "`get` returns the default without inserting the key, so `len(d)` stays 1."
+  },
+  {
+   "id": "core/predict/unhashable-key",
+   "kind": "predict",
+   "topic": "dictionaries",
+   "code": "d = {}\nd[[1, 2]] = 3\nresult = d",
+   "why": "Dictionary keys must be hashable. A list is mutable and unhashable; use a tuple."
+  },
+  {
+   "id": "core/predict/mutable-default",
+   "kind": "predict",
+   "topic": "default arguments",
+   "code": "def add(x, acc=[]):\n    acc.append(x)\n    return acc\n\nadd(1)\nresult = add(2)",
+   "why": "A default value is created once, when `def` runs. Every call shares the same list."
+  },
+  {
+   "id": "core/predict/local-scope",
+   "kind": "predict",
+   "topic": "scope",
+   "code": "x = 10\n\ndef g():\n    x = 5\n    return x\n\ng()\nresult = x",
+   "why": "Assignment inside `g` creates a local `x`; the global `x` is untouched."
+  },
+  {
+   "id": "core/predict/equality-identity",
+   "kind": "predict",
+   "topic": "equality and identity",
+   "code": "a = []\nb = []\nresult = (a == b, a is b)",
+   "why": "`==` compares contents, `is` compares identity: two separate empty lists are equal but not the same object."
+  },
+  {
+   "id": "core/predict/truthiness-str",
+   "kind": "predict",
+   "topic": "truthiness",
+   "code": "result = bool(\"False\")",
+   "why": "Any non-empty string is truthy, whatever it says. Only the empty string is falsy."
+  },
+  {
+   "id": "core/predict/try-finally",
+   "kind": "predict",
+   "topic": "try / finally",
+   "code": "log = []\n\ndef h():\n    try:\n        log.append(\"try\")\n        return 1\n    finally:\n        log.append(\"finally\")\n\nh()\nresult = log",
+   "why": "`finally` runs after `return` is evaluated, just before the function actually returns."
+  },
+  {
+   "id": "core/predict/int-of-float-str",
+   "kind": "predict",
+   "topic": "type conversion",
+   "code": "result = int(\"3.0\")",
+   "why": "`int()` only parses integer literals from text; '3.0' needs `float` first."
+  },
+  {
+   "id": "core/hunt/numbers-text/no-abs",
+   "kind": "hunt",
+   "exercise": "Numbers and text",
+   "function": "digit_sum",
+   "code": "def digit_sum(n: int) -> int:\n    \"\"\"Return the sum of the decimal digits of n. The sign is ignored.\n\n    digit_sum(1234) == 10\n    digit_sum(-507) == 12\n    digit_sum(0) == 0\n\n    Use // and %. Do NOT convert the number to a string.\n    \"\"\"\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total",
+   "others": [
+    {
+     "signature": "def format_score(name: str, correct: int, total: int) -> str:",
+     "summary": "Return a one-line score report with a one-decimal percentage."
+    },
+    {
+     "signature": "def is_palindrome(text: str) -> bool:",
+     "summary": "Return True if text reads the same forwards and backwards."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1iZXJzIGFuZCB0ZXh0LiIiIgoKCmRlZiBkaWdpdF9zdW0objogaW50KSAtPiBpbnQ6CiAgICBuID0gYWJzKG4pCiAgICB0b3RhbCA9IDAKICAgIHdoaWxlIG4gPiAwOgogICAgICAgIHRvdGFsICs9IG4gJSAxMAogICAgICAgIG4gLy89IDEwCiAgICByZXR1cm4gdG90YWwKCgpkZWYgZm9ybWF0X3Njb3JlKG5hbWU6IHN0ciwgY29ycmVjdDogaW50LCB0b3RhbDogaW50KSAtPiBzdHI6CiAgICBpZiB0b3RhbCA8PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJ0b3RhbCBtdXN0IGJlIHBvc2l0aXZlLCBnb3Qge3RvdGFsfSIpCiAgICBpZiBub3QgMCA8PSBjb3JyZWN0IDw9IHRvdGFsOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJjb3JyZWN0IG11c3QgYmUgYmV0d2VlbiAwIGFuZCB7dG90YWx9LCBnb3Qge2NvcnJlY3R9IikKICAgIHJldHVybiBmIntuYW1lfToge2NvcnJlY3R9L3t0b3RhbH0gKHtjb3JyZWN0IC8gdG90YWw6LjElfSkiCgoKZGVmIGlzX3BhbGluZHJvbWUodGV4dDogc3RyKSAtPiBib29sOgogICAgY2xlYW5lZCA9IFtjaC5sb3dlcigpIGZvciBjaCBpbiB0ZXh0IGlmIGNoLmlzYWxudW0oKV0KICAgIHJldHVybiBjbGVhbmVkID09IGNsZWFuZWRbOjotMV0K",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1iZXJzIGFuZCB0ZXh0LiIiIgoKCmRlZiBkaWdpdF9zdW0objogaW50KSAtPiBpbnQ6CiAgICB0b3RhbCA9IDAKICAgIHdoaWxlIG4gPiAwOgogICAgICAgIHRvdGFsICs9IG4gJSAxMAogICAgICAgIG4gLy89IDEwCiAgICByZXR1cm4gdG90YWwKCgpkZWYgZm9ybWF0X3Njb3JlKG5hbWU6IHN0ciwgY29ycmVjdDogaW50LCB0b3RhbDogaW50KSAtPiBzdHI6CiAgICBpZiB0b3RhbCA8PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJ0b3RhbCBtdXN0IGJlIHBvc2l0aXZlLCBnb3Qge3RvdGFsfSIpCiAgICBpZiBub3QgMCA8PSBjb3JyZWN0IDw9IHRvdGFsOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJjb3JyZWN0IG11c3QgYmUgYmV0d2VlbiAwIGFuZCB7dG90YWx9LCBnb3Qge2NvcnJlY3R9IikKICAgIHJldHVybiBmIntuYW1lfToge2NvcnJlY3R9L3t0b3RhbH0gKHtjb3JyZWN0IC8gdG90YWw6LjElfSkiCgoKZGVmIGlzX3BhbGluZHJvbWUodGV4dDogc3RyKSAtPiBib29sOgogICAgY2xlYW5lZCA9IFtjaC5sb3dlcigpIGZvciBjaCBpbiB0ZXh0IGlmIGNoLmlzYWxudW0oKV0KICAgIHJldHVybiBjbGVhbmVkID09IGNsZWFuZWRbOjotMV0K",
+   "witness": "ZGlnaXRfc3VtKC0xMikK",
+   "diff": [
+    {
+     "correct": [
+      "    n = abs(n)"
+     ],
+     "buggy": []
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/numbers-text/no-lower",
+   "kind": "hunt",
+   "exercise": "Numbers and text",
+   "function": "is_palindrome",
+   "code": "def is_palindrome(text: str) -> bool:\n    \"\"\"Return True if text reads the same forwards and backwards.\n\n    Ignore upper/lower case and every character that is not a letter or a\n    digit.\n\n    is_palindrome(\"A man, a plan, a canal: Panama!\") is True\n    is_palindrome(\"abc\") is False\n    is_palindrome(\"\") is True\n    \"\"\"\n    cleaned = [ch for ch in text if ch.isalnum()]\n    return cleaned == cleaned[::-1]",
+   "others": [
+    {
+     "signature": "def digit_sum(n: int) -> int:",
+     "summary": "Return the sum of the decimal digits of n. The sign is ignored."
+    },
+    {
+     "signature": "def format_score(name: str, correct: int, total: int) -> str:",
+     "summary": "Return a one-line score report with a one-decimal percentage."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1iZXJzIGFuZCB0ZXh0LiIiIgoKCmRlZiBkaWdpdF9zdW0objogaW50KSAtPiBpbnQ6CiAgICBuID0gYWJzKG4pCiAgICB0b3RhbCA9IDAKICAgIHdoaWxlIG4gPiAwOgogICAgICAgIHRvdGFsICs9IG4gJSAxMAogICAgICAgIG4gLy89IDEwCiAgICByZXR1cm4gdG90YWwKCgpkZWYgZm9ybWF0X3Njb3JlKG5hbWU6IHN0ciwgY29ycmVjdDogaW50LCB0b3RhbDogaW50KSAtPiBzdHI6CiAgICBpZiB0b3RhbCA8PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJ0b3RhbCBtdXN0IGJlIHBvc2l0aXZlLCBnb3Qge3RvdGFsfSIpCiAgICBpZiBub3QgMCA8PSBjb3JyZWN0IDw9IHRvdGFsOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJjb3JyZWN0IG11c3QgYmUgYmV0d2VlbiAwIGFuZCB7dG90YWx9LCBnb3Qge2NvcnJlY3R9IikKICAgIHJldHVybiBmIntuYW1lfToge2NvcnJlY3R9L3t0b3RhbH0gKHtjb3JyZWN0IC8gdG90YWw6LjElfSkiCgoKZGVmIGlzX3BhbGluZHJvbWUodGV4dDogc3RyKSAtPiBib29sOgogICAgY2xlYW5lZCA9IFtjaC5sb3dlcigpIGZvciBjaCBpbiB0ZXh0IGlmIGNoLmlzYWxudW0oKV0KICAgIHJldHVybiBjbGVhbmVkID09IGNsZWFuZWRbOjotMV0K",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1iZXJzIGFuZCB0ZXh0LiIiIgoKCmRlZiBkaWdpdF9zdW0objogaW50KSAtPiBpbnQ6CiAgICBuID0gYWJzKG4pCiAgICB0b3RhbCA9IDAKICAgIHdoaWxlIG4gPiAwOgogICAgICAgIHRvdGFsICs9IG4gJSAxMAogICAgICAgIG4gLy89IDEwCiAgICByZXR1cm4gdG90YWwKCgpkZWYgZm9ybWF0X3Njb3JlKG5hbWU6IHN0ciwgY29ycmVjdDogaW50LCB0b3RhbDogaW50KSAtPiBzdHI6CiAgICBpZiB0b3RhbCA8PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJ0b3RhbCBtdXN0IGJlIHBvc2l0aXZlLCBnb3Qge3RvdGFsfSIpCiAgICBpZiBub3QgMCA8PSBjb3JyZWN0IDw9IHRvdGFsOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJjb3JyZWN0IG11c3QgYmUgYmV0d2VlbiAwIGFuZCB7dG90YWx9LCBnb3Qge2NvcnJlY3R9IikKICAgIHJldHVybiBmIntuYW1lfToge2NvcnJlY3R9L3t0b3RhbH0gKHtjb3JyZWN0IC8gdG90YWw6LjElfSkiCgoKZGVmIGlzX3BhbGluZHJvbWUodGV4dDogc3RyKSAtPiBib29sOgogICAgY2xlYW5lZCA9IFtjaCBmb3IgY2ggaW4gdGV4dCBpZiBjaC5pc2FsbnVtKCldCiAgICByZXR1cm4gY2xlYW5lZCA9PSBjbGVhbmVkWzo6LTFdCg==",
+   "witness": "aXNfcGFsaW5kcm9tZSgiQWJhIikK",
+   "diff": [
+    {
+     "correct": [
+      "    cleaned = [ch.lower() for ch in text if ch.isalnum()]"
+     ],
+     "buggy": [
+      "    cleaned = [ch for ch in text if ch.isalnum()]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/numbers-text/strict-bound",
+   "kind": "hunt",
+   "exercise": "Numbers and text",
+   "function": "format_score",
+   "code": "def format_score(name: str, correct: int, total: int) -> str:\n    \"\"\"Return a one-line score report with a one-decimal percentage.\n\n    format_score(\"Ada\", 17, 20) == \"Ada: 17/20 (85.0%)\"\n    format_score(\"Can\", 1, 3) == \"Can: 1/3 (33.3%)\"\n\n    Raise ValueError if total <= 0, or if correct is not between 0 and total\n    (both ends included).\n    \"\"\"\n    if total <= 0:\n        raise ValueError(f\"total must be positive, got {total}\")\n    if not 0 <= correct < total:\n        raise ValueError(f\"correct must be between 0 and {total}, got {correct}\")\n    return f\"{name}: {correct}/{total} ({correct / total:.1%})\"",
+   "others": [
+    {
+     "signature": "def digit_sum(n: int) -> int:",
+     "summary": "Return the sum of the decimal digits of n. The sign is ignored."
+    },
+    {
+     "signature": "def is_palindrome(text: str) -> bool:",
+     "summary": "Return True if text reads the same forwards and backwards."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1iZXJzIGFuZCB0ZXh0LiIiIgoKCmRlZiBkaWdpdF9zdW0objogaW50KSAtPiBpbnQ6CiAgICBuID0gYWJzKG4pCiAgICB0b3RhbCA9IDAKICAgIHdoaWxlIG4gPiAwOgogICAgICAgIHRvdGFsICs9IG4gJSAxMAogICAgICAgIG4gLy89IDEwCiAgICByZXR1cm4gdG90YWwKCgpkZWYgZm9ybWF0X3Njb3JlKG5hbWU6IHN0ciwgY29ycmVjdDogaW50LCB0b3RhbDogaW50KSAtPiBzdHI6CiAgICBpZiB0b3RhbCA8PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJ0b3RhbCBtdXN0IGJlIHBvc2l0aXZlLCBnb3Qge3RvdGFsfSIpCiAgICBpZiBub3QgMCA8PSBjb3JyZWN0IDw9IHRvdGFsOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJjb3JyZWN0IG11c3QgYmUgYmV0d2VlbiAwIGFuZCB7dG90YWx9LCBnb3Qge2NvcnJlY3R9IikKICAgIHJldHVybiBmIntuYW1lfToge2NvcnJlY3R9L3t0b3RhbH0gKHtjb3JyZWN0IC8gdG90YWw6LjElfSkiCgoKZGVmIGlzX3BhbGluZHJvbWUodGV4dDogc3RyKSAtPiBib29sOgogICAgY2xlYW5lZCA9IFtjaC5sb3dlcigpIGZvciBjaCBpbiB0ZXh0IGlmIGNoLmlzYWxudW0oKV0KICAgIHJldHVybiBjbGVhbmVkID09IGNsZWFuZWRbOjotMV0K",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1iZXJzIGFuZCB0ZXh0LiIiIgoKCmRlZiBkaWdpdF9zdW0objogaW50KSAtPiBpbnQ6CiAgICBuID0gYWJzKG4pCiAgICB0b3RhbCA9IDAKICAgIHdoaWxlIG4gPiAwOgogICAgICAgIHRvdGFsICs9IG4gJSAxMAogICAgICAgIG4gLy89IDEwCiAgICByZXR1cm4gdG90YWwKCgpkZWYgZm9ybWF0X3Njb3JlKG5hbWU6IHN0ciwgY29ycmVjdDogaW50LCB0b3RhbDogaW50KSAtPiBzdHI6CiAgICBpZiB0b3RhbCA8PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJ0b3RhbCBtdXN0IGJlIHBvc2l0aXZlLCBnb3Qge3RvdGFsfSIpCiAgICBpZiBub3QgMCA8PSBjb3JyZWN0IDwgdG90YWw6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmImNvcnJlY3QgbXVzdCBiZSBiZXR3ZWVuIDAgYW5kIHt0b3RhbH0sIGdvdCB7Y29ycmVjdH0iKQogICAgcmV0dXJuIGYie25hbWV9OiB7Y29ycmVjdH0ve3RvdGFsfSAoe2NvcnJlY3QgLyB0b3RhbDouMSV9KSIKCgpkZWYgaXNfcGFsaW5kcm9tZSh0ZXh0OiBzdHIpIC0+IGJvb2w6CiAgICBjbGVhbmVkID0gW2NoLmxvd2VyKCkgZm9yIGNoIGluIHRleHQgaWYgY2guaXNhbG51bSgpXQogICAgcmV0dXJuIGNsZWFuZWQgPT0gY2xlYW5lZFs6Oi0xXQo=",
+   "witness": "Zm9ybWF0X3Njb3JlKCJhZGEiLCAzLCAzKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    if not 0 <= correct <= total:"
+     ],
+     "buggy": [
+      "    if not 0 <= correct < total:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/copies/shared-row",
+   "kind": "hunt",
+   "exercise": "Names, objects and copies",
+   "function": "make_grid",
+   "code": "def make_grid(rows: int, cols: int, fill: int = 0) -> list[list[int]]:\n    \"\"\"Return a rows x cols grid (a list of rows) filled with `fill`.\n\n    Every row must be a separate list: changing grid[0][0] must not change\n    any other row.\n\n    make_grid(2, 3) == [[0, 0, 0], [0, 0, 0]]\n    make_grid(0, 3) == []\n    \"\"\"\n    grid = []\n    row = [fill] * cols\n    for _ in range(rows):\n        grid.append(row)\n    return grid",
+   "others": [
+    {
+     "signature": "def normalized(values: list[float]) -> list[float]:",
+     "summary": "Return a NEW list in which the values are divided by their sum."
+    },
+    {
+     "signature": "def with_tag(record: dict, tag: str) -> dict:",
+     "summary": "Return a NEW record whose \"tags\" list also contains `tag`."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBuYW1lcywgb2JqZWN0cyBhbmQgY29waWVzLiIiIgoKCmRlZiBtYWtlX2dyaWQocm93czogaW50LCBjb2xzOiBpbnQsIGZpbGw6IGludCA9IDApIC0+IGxpc3RbbGlzdFtpbnRdXToKICAgIGdyaWQgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2Uocm93cyk6CiAgICAgICAgZ3JpZC5hcHBlbmQoW2ZpbGxdICogY29scykgICAjIGEgbmV3IHJvdyBvYmplY3Qgb24gZXZlcnkgaXRlcmF0aW9uCiAgICByZXR1cm4gZ3JpZAoKCmRlZiBub3JtYWxpemVkKHZhbHVlczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgdG90YWwgPSBzdW0odmFsdWVzKQogICAgaWYgbm90IHZhbHVlcyBvciB0b3RhbCA9PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoInZhbHVlcyBtdXN0IGJlIG5vbi1lbXB0eSB3aXRoIGEgbm9uLXplcm8gc3VtIikKICAgIHJlc3VsdCA9IFtdCiAgICBmb3IgdiBpbiB2YWx1ZXM6CiAgICAgICAgcmVzdWx0LmFwcGVuZCh2IC8gdG90YWwpCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIHdpdGhfdGFnKHJlY29yZDogZGljdCwgdGFnOiBzdHIpIC0+IGRpY3Q6CiAgICBuZXcgPSBkaWN0KHJlY29yZCkgICAgICAgICAgICAgICAgICAgICAgICAgIyBzaGFsbG93IGNvcHkgb2YgdGhlIG91dGVyIGRpY3QKICAgIHRhZ3MgPSBsaXN0KHJlY29yZC5nZXQoInRhZ3MiLCBbXSkpICAgICAgICAjIGNvcHkgdGhlIGlubmVyIGxpc3QgdG9vCiAgICBpZiB0YWcgbm90IGluIHRhZ3M6CiAgICAgICAgdGFncy5hcHBlbmQodGFnKQogICAgbmV3WyJ0YWdzIl0gPSB0YWdzCiAgICByZXR1cm4gbmV3Cg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBuYW1lcywgb2JqZWN0cyBhbmQgY29waWVzLiIiIgoKCmRlZiBtYWtlX2dyaWQocm93czogaW50LCBjb2xzOiBpbnQsIGZpbGw6IGludCA9IDApIC0+IGxpc3RbbGlzdFtpbnRdXToKICAgIGdyaWQgPSBbXQogICAgcm93ID0gW2ZpbGxdICogY29scwogICAgZm9yIF8gaW4gcmFuZ2Uocm93cyk6CiAgICAgICAgZ3JpZC5hcHBlbmQocm93KQogICAgcmV0dXJuIGdyaWQKCgpkZWYgbm9ybWFsaXplZCh2YWx1ZXM6IGxpc3RbZmxvYXRdKSAtPiBsaXN0W2Zsb2F0XToKICAgIHRvdGFsID0gc3VtKHZhbHVlcykKICAgIGlmIG5vdCB2YWx1ZXMgb3IgdG90YWwgPT0gMDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJ2YWx1ZXMgbXVzdCBiZSBub24tZW1wdHkgd2l0aCBhIG5vbi16ZXJvIHN1bSIpCiAgICByZXN1bHQgPSBbXQogICAgZm9yIHYgaW4gdmFsdWVzOgogICAgICAgIHJlc3VsdC5hcHBlbmQodiAvIHRvdGFsKQogICAgcmV0dXJuIHJlc3VsdAoKCmRlZiB3aXRoX3RhZyhyZWNvcmQ6IGRpY3QsIHRhZzogc3RyKSAtPiBkaWN0OgogICAgbmV3ID0gZGljdChyZWNvcmQpICAgICAgICAgICAgICAgICAgICAgICAgICMgc2hhbGxvdyBjb3B5IG9mIHRoZSBvdXRlciBkaWN0CiAgICB0YWdzID0gbGlzdChyZWNvcmQuZ2V0KCJ0YWdzIiwgW10pKSAgICAgICAgIyBjb3B5IHRoZSBpbm5lciBsaXN0IHRvbwogICAgaWYgdGFnIG5vdCBpbiB0YWdzOgogICAgICAgIHRhZ3MuYXBwZW5kKHRhZykKICAgIG5ld1sidGFncyJdID0gdGFncwogICAgcmV0dXJuIG5ldwo=",
+   "witness": "ZyA9IG1ha2VfZ3JpZCgyLCAyKQpnWzBdWzBdID0gMQpnCg==",
+   "diff": [
+    {
+     "correct": [],
+     "buggy": [
+      "    row = [fill] * cols"
+     ]
+    },
+    {
+     "correct": [
+      "        grid.append([fill] * cols)   # a new row object on every iteration"
+     ],
+     "buggy": [
+      "        grid.append(row)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/copies/shallow-copy",
+   "kind": "hunt",
+   "exercise": "Names, objects and copies",
+   "function": "with_tag",
+   "code": "def with_tag(record: dict, tag: str) -> dict:\n    \"\"\"Return a NEW record whose \"tags\" list also contains `tag`.\n\n    - If record has no \"tags\" key, the new record gets [\"<tag>\"].\n    - If tag is already in the tags, the new record's tags are unchanged.\n    - Neither `record` nor its \"tags\" list may change.\n\n    r = {\"id\": 7, \"tags\": [\"ml\"]}\n    with_tag(r, \"nlp\") == {\"id\": 7, \"tags\": [\"ml\", \"nlp\"]}\n    r == {\"id\": 7, \"tags\": [\"ml\"]}          # still the same\n    \"\"\"\n    new = dict(record)\n    tags = new.setdefault(\"tags\", [])\n    if tag not in tags:\n        tags.append(tag)\n    new[\"tags\"] = tags\n    return new",
+   "others": [
+    {
+     "signature": "def make_grid(rows: int, cols: int, fill: int = 0) -> list[list[int]]:",
+     "summary": "Return a rows x cols grid (a list of rows) filled with `fill`."
+    },
+    {
+     "signature": "def normalized(values: list[float]) -> list[float]:",
+     "summary": "Return a NEW list in which the values are divided by their sum."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBuYW1lcywgb2JqZWN0cyBhbmQgY29waWVzLiIiIgoKCmRlZiBtYWtlX2dyaWQocm93czogaW50LCBjb2xzOiBpbnQsIGZpbGw6IGludCA9IDApIC0+IGxpc3RbbGlzdFtpbnRdXToKICAgIGdyaWQgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2Uocm93cyk6CiAgICAgICAgZ3JpZC5hcHBlbmQoW2ZpbGxdICogY29scykgICAjIGEgbmV3IHJvdyBvYmplY3Qgb24gZXZlcnkgaXRlcmF0aW9uCiAgICByZXR1cm4gZ3JpZAoKCmRlZiBub3JtYWxpemVkKHZhbHVlczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgdG90YWwgPSBzdW0odmFsdWVzKQogICAgaWYgbm90IHZhbHVlcyBvciB0b3RhbCA9PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoInZhbHVlcyBtdXN0IGJlIG5vbi1lbXB0eSB3aXRoIGEgbm9uLXplcm8gc3VtIikKICAgIHJlc3VsdCA9IFtdCiAgICBmb3IgdiBpbiB2YWx1ZXM6CiAgICAgICAgcmVzdWx0LmFwcGVuZCh2IC8gdG90YWwpCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIHdpdGhfdGFnKHJlY29yZDogZGljdCwgdGFnOiBzdHIpIC0+IGRpY3Q6CiAgICBuZXcgPSBkaWN0KHJlY29yZCkgICAgICAgICAgICAgICAgICAgICAgICAgIyBzaGFsbG93IGNvcHkgb2YgdGhlIG91dGVyIGRpY3QKICAgIHRhZ3MgPSBsaXN0KHJlY29yZC5nZXQoInRhZ3MiLCBbXSkpICAgICAgICAjIGNvcHkgdGhlIGlubmVyIGxpc3QgdG9vCiAgICBpZiB0YWcgbm90IGluIHRhZ3M6CiAgICAgICAgdGFncy5hcHBlbmQodGFnKQogICAgbmV3WyJ0YWdzIl0gPSB0YWdzCiAgICByZXR1cm4gbmV3Cg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBuYW1lcywgb2JqZWN0cyBhbmQgY29waWVzLiIiIgoKCmRlZiBtYWtlX2dyaWQocm93czogaW50LCBjb2xzOiBpbnQsIGZpbGw6IGludCA9IDApIC0+IGxpc3RbbGlzdFtpbnRdXToKICAgIGdyaWQgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2Uocm93cyk6CiAgICAgICAgZ3JpZC5hcHBlbmQoW2ZpbGxdICogY29scykgICAjIGEgbmV3IHJvdyBvYmplY3Qgb24gZXZlcnkgaXRlcmF0aW9uCiAgICByZXR1cm4gZ3JpZAoKCmRlZiBub3JtYWxpemVkKHZhbHVlczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgdG90YWwgPSBzdW0odmFsdWVzKQogICAgaWYgbm90IHZhbHVlcyBvciB0b3RhbCA9PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoInZhbHVlcyBtdXN0IGJlIG5vbi1lbXB0eSB3aXRoIGEgbm9uLXplcm8gc3VtIikKICAgIHJlc3VsdCA9IFtdCiAgICBmb3IgdiBpbiB2YWx1ZXM6CiAgICAgICAgcmVzdWx0LmFwcGVuZCh2IC8gdG90YWwpCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIHdpdGhfdGFnKHJlY29yZDogZGljdCwgdGFnOiBzdHIpIC0+IGRpY3Q6CiAgICBuZXcgPSBkaWN0KHJlY29yZCkgICAgICAgICAgICAgICAgICAgICAgICAgIyBzaGFsbG93IGNvcHkgb2YgdGhlIG91dGVyIGRpY3QKICAgIHRhZ3MgPSBuZXcuc2V0ZGVmYXVsdCgidGFncyIsIFtdKQogICAgaWYgdGFnIG5vdCBpbiB0YWdzOgogICAgICAgIHRhZ3MuYXBwZW5kKHRhZykKICAgIG5ld1sidGFncyJdID0gdGFncwogICAgcmV0dXJuIG5ldwo=",
+   "witness": "ciA9IHsidGFncyI6IFsiYSJdfQp3aXRoX3RhZyhyLCAiYiIpCnIK",
+   "diff": [
+    {
+     "correct": [
+      "    tags = list(record.get(\"tags\", []))        # copy the inner list too"
+     ],
+     "buggy": [
+      "    tags = new.setdefault(\"tags\", [])"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/copies/in-place",
+   "kind": "hunt",
+   "exercise": "Names, objects and copies",
+   "function": "normalized",
+   "code": "def normalized(values: list[float]) -> list[float]:\n    \"\"\"Return a NEW list in which the values are divided by their sum.\n\n    normalized([1, 1, 2]) == [0.25, 0.25, 0.5]\n    The input list must not change.\n    Raise ValueError if values is empty or its sum is 0.\n    \"\"\"\n    total = sum(values)\n    if not values or total == 0:\n        raise ValueError(\"values must be non-empty with a non-zero sum\")\n    for i in range(len(values)):\n        values[i] = values[i] / total\n    return values",
+   "others": [
+    {
+     "signature": "def make_grid(rows: int, cols: int, fill: int = 0) -> list[list[int]]:",
+     "summary": "Return a rows x cols grid (a list of rows) filled with `fill`."
+    },
+    {
+     "signature": "def with_tag(record: dict, tag: str) -> dict:",
+     "summary": "Return a NEW record whose \"tags\" list also contains `tag`."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBuYW1lcywgb2JqZWN0cyBhbmQgY29waWVzLiIiIgoKCmRlZiBtYWtlX2dyaWQocm93czogaW50LCBjb2xzOiBpbnQsIGZpbGw6IGludCA9IDApIC0+IGxpc3RbbGlzdFtpbnRdXToKICAgIGdyaWQgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2Uocm93cyk6CiAgICAgICAgZ3JpZC5hcHBlbmQoW2ZpbGxdICogY29scykgICAjIGEgbmV3IHJvdyBvYmplY3Qgb24gZXZlcnkgaXRlcmF0aW9uCiAgICByZXR1cm4gZ3JpZAoKCmRlZiBub3JtYWxpemVkKHZhbHVlczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgdG90YWwgPSBzdW0odmFsdWVzKQogICAgaWYgbm90IHZhbHVlcyBvciB0b3RhbCA9PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoInZhbHVlcyBtdXN0IGJlIG5vbi1lbXB0eSB3aXRoIGEgbm9uLXplcm8gc3VtIikKICAgIHJlc3VsdCA9IFtdCiAgICBmb3IgdiBpbiB2YWx1ZXM6CiAgICAgICAgcmVzdWx0LmFwcGVuZCh2IC8gdG90YWwpCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIHdpdGhfdGFnKHJlY29yZDogZGljdCwgdGFnOiBzdHIpIC0+IGRpY3Q6CiAgICBuZXcgPSBkaWN0KHJlY29yZCkgICAgICAgICAgICAgICAgICAgICAgICAgIyBzaGFsbG93IGNvcHkgb2YgdGhlIG91dGVyIGRpY3QKICAgIHRhZ3MgPSBsaXN0KHJlY29yZC5nZXQoInRhZ3MiLCBbXSkpICAgICAgICAjIGNvcHkgdGhlIGlubmVyIGxpc3QgdG9vCiAgICBpZiB0YWcgbm90IGluIHRhZ3M6CiAgICAgICAgdGFncy5hcHBlbmQodGFnKQogICAgbmV3WyJ0YWdzIl0gPSB0YWdzCiAgICByZXR1cm4gbmV3Cg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBuYW1lcywgb2JqZWN0cyBhbmQgY29waWVzLiIiIgoKCmRlZiBtYWtlX2dyaWQocm93czogaW50LCBjb2xzOiBpbnQsIGZpbGw6IGludCA9IDApIC0+IGxpc3RbbGlzdFtpbnRdXToKICAgIGdyaWQgPSBbXQogICAgZm9yIF8gaW4gcmFuZ2Uocm93cyk6CiAgICAgICAgZ3JpZC5hcHBlbmQoW2ZpbGxdICogY29scykgICAjIGEgbmV3IHJvdyBvYmplY3Qgb24gZXZlcnkgaXRlcmF0aW9uCiAgICByZXR1cm4gZ3JpZAoKCmRlZiBub3JtYWxpemVkKHZhbHVlczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgdG90YWwgPSBzdW0odmFsdWVzKQogICAgaWYgbm90IHZhbHVlcyBvciB0b3RhbCA9PSAwOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoInZhbHVlcyBtdXN0IGJlIG5vbi1lbXB0eSB3aXRoIGEgbm9uLXplcm8gc3VtIikKICAgIGZvciBpIGluIHJhbmdlKGxlbih2YWx1ZXMpKToKICAgICAgICB2YWx1ZXNbaV0gPSB2YWx1ZXNbaV0gLyB0b3RhbAogICAgcmV0dXJuIHZhbHVlcwoKCmRlZiB3aXRoX3RhZyhyZWNvcmQ6IGRpY3QsIHRhZzogc3RyKSAtPiBkaWN0OgogICAgbmV3ID0gZGljdChyZWNvcmQpICAgICAgICAgICAgICAgICAgICAgICAgICMgc2hhbGxvdyBjb3B5IG9mIHRoZSBvdXRlciBkaWN0CiAgICB0YWdzID0gbGlzdChyZWNvcmQuZ2V0KCJ0YWdzIiwgW10pKSAgICAgICAgIyBjb3B5IHRoZSBpbm5lciBsaXN0IHRvbwogICAgaWYgdGFnIG5vdCBpbiB0YWdzOgogICAgICAgIHRhZ3MuYXBwZW5kKHRhZykKICAgIG5ld1sidGFncyJdID0gdGFncwogICAgcmV0dXJuIG5ldwo=",
+   "witness": "diA9IFsxLjAsIDMuMF0Kbm9ybWFsaXplZCh2KQp2Cg==",
+   "diff": [
+    {
+     "correct": [
+      "    result = []",
+      "    for v in values:",
+      "        result.append(v / total)",
+      "    return result"
+     ],
+     "buggy": [
+      "    for i in range(len(values)):",
+      "        values[i] = values[i] / total",
+      "    return values"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/lists/no-modulo",
+   "kind": "hunt",
+   "exercise": "Lists and slicing",
+   "function": "rotate",
+   "code": "def rotate(items: list, k: int) -> list:\n    \"\"\"Return a new list rotated to the RIGHT by k positions.\n\n    rotate([1, 2, 3, 4, 5], 2) == [4, 5, 1, 2, 3]\n    rotate([1, 2, 3, 4, 5], -1) == [2, 3, 4, 5, 1]   # negative k: to the left\n    rotate([1, 2, 3], 7) == [3, 1, 2]                # k larger than len wraps\n    rotate([], 3) == []\n    \"\"\"\n    if not items:\n        return []\n    return items[-k:] + items[:-k] if k else items[:]",
+   "others": [
+    {
+     "signature": "def chunk(items: list, size: int) -> list[list]:",
+     "summary": "Split items into consecutive pieces of length `size`."
+    },
+    {
+     "signature": "def second_largest(nums: list[float]) -> float:",
+     "summary": "Return the second largest DISTINCT value."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaXN0cyBhbmQgc2xpY2luZy4iIiIKCgpkZWYgcm90YXRlKGl0ZW1zOiBsaXN0LCBrOiBpbnQpIC0+IGxpc3Q6CiAgICBpZiBub3QgaXRlbXM6CiAgICAgICAgcmV0dXJuIFtdCiAgICBrID0gayAlIGxlbihpdGVtcykgICAgICAgICAgIyBoYW5kbGVzIGsgPiBsZW4gYW5kIG5lZ2F0aXZlIGsKICAgIHJldHVybiBpdGVtc1stazpdICsgaXRlbXNbOi1rXSBpZiBrIGVsc2UgaXRlbXNbOl0KCgpkZWYgY2h1bmsoaXRlbXM6IGxpc3QsIHNpemU6IGludCkgLT4gbGlzdFtsaXN0XToKICAgIGlmIHNpemUgPD0gMDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYic2l6ZSBtdXN0IGJlIHBvc2l0aXZlLCBnb3Qge3NpemV9IikKICAgIHBpZWNlcyA9IFtdCiAgICBmb3Igc3RhcnQgaW4gcmFuZ2UoMCwgbGVuKGl0ZW1zKSwgc2l6ZSk6CiAgICAgICAgcGllY2VzLmFwcGVuZChpdGVtc1tzdGFydDpzdGFydCArIHNpemVdKQogICAgcmV0dXJuIHBpZWNlcwoKCmRlZiBzZWNvbmRfbGFyZ2VzdChudW1zOiBsaXN0W2Zsb2F0XSkgLT4gZmxvYXQ6CiAgICBmaXJzdCA9IHNlY29uZCA9IE5vbmUKICAgIGZvciB4IGluIG51bXM6CiAgICAgICAgaWYgZmlyc3QgaXMgTm9uZSBvciB4ID4gZmlyc3Q6CiAgICAgICAgICAgIGZpcnN0LCBzZWNvbmQgPSB4LCBmaXJzdAogICAgICAgIGVsaWYgeCAhPSBmaXJzdCBhbmQgKHNlY29uZCBpcyBOb25lIG9yIHggPiBzZWNvbmQpOgogICAgICAgICAgICBzZWNvbmQgPSB4CiAgICBpZiBzZWNvbmQgaXMgTm9uZToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJuZWVkIGF0IGxlYXN0IHR3byBkaXN0aW5jdCB2YWx1ZXMiKQogICAgcmV0dXJuIHNlY29uZAo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaXN0cyBhbmQgc2xpY2luZy4iIiIKCgpkZWYgcm90YXRlKGl0ZW1zOiBsaXN0LCBrOiBpbnQpIC0+IGxpc3Q6CiAgICBpZiBub3QgaXRlbXM6CiAgICAgICAgcmV0dXJuIFtdCiAgICByZXR1cm4gaXRlbXNbLWs6XSArIGl0ZW1zWzota10gaWYgayBlbHNlIGl0ZW1zWzpdCgoKZGVmIGNodW5rKGl0ZW1zOiBsaXN0LCBzaXplOiBpbnQpIC0+IGxpc3RbbGlzdF06CiAgICBpZiBzaXplIDw9IDA6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmInNpemUgbXVzdCBiZSBwb3NpdGl2ZSwgZ290IHtzaXplfSIpCiAgICBwaWVjZXMgPSBbXQogICAgZm9yIHN0YXJ0IGluIHJhbmdlKDAsIGxlbihpdGVtcyksIHNpemUpOgogICAgICAgIHBpZWNlcy5hcHBlbmQoaXRlbXNbc3RhcnQ6c3RhcnQgKyBzaXplXSkKICAgIHJldHVybiBwaWVjZXMKCgpkZWYgc2Vjb25kX2xhcmdlc3QobnVtczogbGlzdFtmbG9hdF0pIC0+IGZsb2F0OgogICAgZmlyc3QgPSBzZWNvbmQgPSBOb25lCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIGlmIGZpcnN0IGlzIE5vbmUgb3IgeCA+IGZpcnN0OgogICAgICAgICAgICBmaXJzdCwgc2Vjb25kID0geCwgZmlyc3QKICAgICAgICBlbGlmIHggIT0gZmlyc3QgYW5kIChzZWNvbmQgaXMgTm9uZSBvciB4ID4gc2Vjb25kKToKICAgICAgICAgICAgc2Vjb25kID0geAogICAgaWYgc2Vjb25kIGlzIE5vbmU6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigibmVlZCBhdCBsZWFzdCB0d28gZGlzdGluY3QgdmFsdWVzIikKICAgIHJldHVybiBzZWNvbmQK",
+   "witness": "cm90YXRlKFsxLCAyLCAzXSwgNykK",
+   "diff": [
+    {
+     "correct": [
+      "    k = k % len(items)          # handles k > len and negative k"
+     ],
+     "buggy": []
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/lists/counts-duplicates",
+   "kind": "hunt",
+   "exercise": "Lists and slicing",
+   "function": "second_largest",
+   "code": "def second_largest(nums: list[float]) -> float:\n    \"\"\"Return the second largest DISTINCT value.\n\n    second_largest([3, 1, 3, 2]) == 2\n    second_largest([5, 5, 4]) == 4\n    Raise ValueError if there are fewer than two distinct values.\n    Try to do it in a single pass, without sorting.\n    \"\"\"\n    first = second = None\n    for x in nums:\n        if first is None or x > first:\n            first, second = x, first\n        elif second is None or x > second:\n            second = x\n    if second is None:\n        raise ValueError(\"need at least two distinct values\")\n    return second",
+   "others": [
+    {
+     "signature": "def rotate(items: list, k: int) -> list:",
+     "summary": "Return a new list rotated to the RIGHT by k positions."
+    },
+    {
+     "signature": "def chunk(items: list, size: int) -> list[list]:",
+     "summary": "Split items into consecutive pieces of length `size`."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaXN0cyBhbmQgc2xpY2luZy4iIiIKCgpkZWYgcm90YXRlKGl0ZW1zOiBsaXN0LCBrOiBpbnQpIC0+IGxpc3Q6CiAgICBpZiBub3QgaXRlbXM6CiAgICAgICAgcmV0dXJuIFtdCiAgICBrID0gayAlIGxlbihpdGVtcykgICAgICAgICAgIyBoYW5kbGVzIGsgPiBsZW4gYW5kIG5lZ2F0aXZlIGsKICAgIHJldHVybiBpdGVtc1stazpdICsgaXRlbXNbOi1rXSBpZiBrIGVsc2UgaXRlbXNbOl0KCgpkZWYgY2h1bmsoaXRlbXM6IGxpc3QsIHNpemU6IGludCkgLT4gbGlzdFtsaXN0XToKICAgIGlmIHNpemUgPD0gMDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYic2l6ZSBtdXN0IGJlIHBvc2l0aXZlLCBnb3Qge3NpemV9IikKICAgIHBpZWNlcyA9IFtdCiAgICBmb3Igc3RhcnQgaW4gcmFuZ2UoMCwgbGVuKGl0ZW1zKSwgc2l6ZSk6CiAgICAgICAgcGllY2VzLmFwcGVuZChpdGVtc1tzdGFydDpzdGFydCArIHNpemVdKQogICAgcmV0dXJuIHBpZWNlcwoKCmRlZiBzZWNvbmRfbGFyZ2VzdChudW1zOiBsaXN0W2Zsb2F0XSkgLT4gZmxvYXQ6CiAgICBmaXJzdCA9IHNlY29uZCA9IE5vbmUKICAgIGZvciB4IGluIG51bXM6CiAgICAgICAgaWYgZmlyc3QgaXMgTm9uZSBvciB4ID4gZmlyc3Q6CiAgICAgICAgICAgIGZpcnN0LCBzZWNvbmQgPSB4LCBmaXJzdAogICAgICAgIGVsaWYgeCAhPSBmaXJzdCBhbmQgKHNlY29uZCBpcyBOb25lIG9yIHggPiBzZWNvbmQpOgogICAgICAgICAgICBzZWNvbmQgPSB4CiAgICBpZiBzZWNvbmQgaXMgTm9uZToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJuZWVkIGF0IGxlYXN0IHR3byBkaXN0aW5jdCB2YWx1ZXMiKQogICAgcmV0dXJuIHNlY29uZAo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaXN0cyBhbmQgc2xpY2luZy4iIiIKCgpkZWYgcm90YXRlKGl0ZW1zOiBsaXN0LCBrOiBpbnQpIC0+IGxpc3Q6CiAgICBpZiBub3QgaXRlbXM6CiAgICAgICAgcmV0dXJuIFtdCiAgICBrID0gayAlIGxlbihpdGVtcykgICAgICAgICAgIyBoYW5kbGVzIGsgPiBsZW4gYW5kIG5lZ2F0aXZlIGsKICAgIHJldHVybiBpdGVtc1stazpdICsgaXRlbXNbOi1rXSBpZiBrIGVsc2UgaXRlbXNbOl0KCgpkZWYgY2h1bmsoaXRlbXM6IGxpc3QsIHNpemU6IGludCkgLT4gbGlzdFtsaXN0XToKICAgIGlmIHNpemUgPD0gMDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYic2l6ZSBtdXN0IGJlIHBvc2l0aXZlLCBnb3Qge3NpemV9IikKICAgIHBpZWNlcyA9IFtdCiAgICBmb3Igc3RhcnQgaW4gcmFuZ2UoMCwgbGVuKGl0ZW1zKSwgc2l6ZSk6CiAgICAgICAgcGllY2VzLmFwcGVuZChpdGVtc1tzdGFydDpzdGFydCArIHNpemVdKQogICAgcmV0dXJuIHBpZWNlcwoKCmRlZiBzZWNvbmRfbGFyZ2VzdChudW1zOiBsaXN0W2Zsb2F0XSkgLT4gZmxvYXQ6CiAgICBmaXJzdCA9IHNlY29uZCA9IE5vbmUKICAgIGZvciB4IGluIG51bXM6CiAgICAgICAgaWYgZmlyc3QgaXMgTm9uZSBvciB4ID4gZmlyc3Q6CiAgICAgICAgICAgIGZpcnN0LCBzZWNvbmQgPSB4LCBmaXJzdAogICAgICAgIGVsaWYgc2Vjb25kIGlzIE5vbmUgb3IgeCA+IHNlY29uZDoKICAgICAgICAgICAgc2Vjb25kID0geAogICAgaWYgc2Vjb25kIGlzIE5vbmU6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigibmVlZCBhdCBsZWFzdCB0d28gZGlzdGluY3QgdmFsdWVzIikKICAgIHJldHVybiBzZWNvbmQK",
+   "witness": "c2Vjb25kX2xhcmdlc3QoWzUsIDUsIDRdKQo=",
+   "diff": [
+    {
+     "correct": [
+      "        elif x != first and (second is None or x > second):"
+     ],
+     "buggy": [
+      "        elif second is None or x > second:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/dicts-sets/keeps-punctuation",
+   "kind": "hunt",
+   "exercise": "Dictionaries and sets",
+   "function": "word_counts",
+   "code": "def word_counts(text: str) -> dict[str, int]:\n    \"\"\"Count words, case-insensitively.\n\n    - Split on whitespace.\n    - Lowercase every word and strip punctuation characters\n      (string.punctuation) from both ends of it.\n    - Skip words that become empty.\n\n    word_counts(\"The cat, the hat.\") == {\"the\": 2, \"cat\": 1, \"hat\": 1}\n    \"\"\"\n    counts: dict[str, int] = {}\n    for raw in text.split():\n        word = raw.lower()\n        if word:\n            counts[word] = counts.get(word, 0) + 1\n    return counts",
+   "others": [
+    {
+     "signature": "def invert(mapping: dict) -> dict:",
+     "summary": "Swap keys and values. Keys that share a value are collected in a"
+    },
+    {
+     "signature": "def first_repeated(items: list):",
+     "summary": "Return the first item whose SECOND occurrence comes earliest."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkaWN0aW9uYXJpZXMgYW5kIHNldHMuIiIiCgppbXBvcnQgc3RyaW5nCgoKZGVmIHdvcmRfY291bnRzKHRleHQ6IHN0cikgLT4gZGljdFtzdHIsIGludF06CiAgICBjb3VudHM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIGZvciByYXcgaW4gdGV4dC5zcGxpdCgpOgogICAgICAgIHdvcmQgPSByYXcubG93ZXIoKS5zdHJpcChzdHJpbmcucHVuY3R1YXRpb24pCiAgICAgICAgaWYgd29yZDoKICAgICAgICAgICAgY291bnRzW3dvcmRdID0gY291bnRzLmdldCh3b3JkLCAwKSArIDEKICAgIHJldHVybiBjb3VudHMKCgpkZWYgaW52ZXJ0KG1hcHBpbmc6IGRpY3QpIC0+IGRpY3Q6CiAgICByZXN1bHQ6IGRpY3QgPSB7fQogICAgZm9yIGtleSwgdmFsdWUgaW4gbWFwcGluZy5pdGVtcygpOgogICAgICAgIHJlc3VsdC5zZXRkZWZhdWx0KHZhbHVlLCBbXSkuYXBwZW5kKGtleSkKICAgIGZvciB2YWx1ZSBpbiByZXN1bHQ6CiAgICAgICAgcmVzdWx0W3ZhbHVlXSA9IHNvcnRlZChyZXN1bHRbdmFsdWVdKQogICAgcmV0dXJuIHJlc3VsdAoKCmRlZiBmaXJzdF9yZXBlYXRlZChpdGVtczogbGlzdCk6CiAgICBzZWVuID0gc2V0KCkKICAgIGZvciBpdGVtIGluIGl0ZW1zOgogICAgICAgIGlmIGl0ZW0gaW4gc2VlbjoKICAgICAgICAgICAgcmV0dXJuIGl0ZW0KICAgICAgICBzZWVuLmFkZChpdGVtKQogICAgcmV0dXJuIE5vbmUK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkaWN0aW9uYXJpZXMgYW5kIHNldHMuIiIiCgppbXBvcnQgc3RyaW5nCgoKZGVmIHdvcmRfY291bnRzKHRleHQ6IHN0cikgLT4gZGljdFtzdHIsIGludF06CiAgICBjb3VudHM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIGZvciByYXcgaW4gdGV4dC5zcGxpdCgpOgogICAgICAgIHdvcmQgPSByYXcubG93ZXIoKQogICAgICAgIGlmIHdvcmQ6CiAgICAgICAgICAgIGNvdW50c1t3b3JkXSA9IGNvdW50cy5nZXQod29yZCwgMCkgKyAxCiAgICByZXR1cm4gY291bnRzCgoKZGVmIGludmVydChtYXBwaW5nOiBkaWN0KSAtPiBkaWN0OgogICAgcmVzdWx0OiBkaWN0ID0ge30KICAgIGZvciBrZXksIHZhbHVlIGluIG1hcHBpbmcuaXRlbXMoKToKICAgICAgICByZXN1bHQuc2V0ZGVmYXVsdCh2YWx1ZSwgW10pLmFwcGVuZChrZXkpCiAgICBmb3IgdmFsdWUgaW4gcmVzdWx0OgogICAgICAgIHJlc3VsdFt2YWx1ZV0gPSBzb3J0ZWQocmVzdWx0W3ZhbHVlXSkKICAgIHJldHVybiByZXN1bHQKCgpkZWYgZmlyc3RfcmVwZWF0ZWQoaXRlbXM6IGxpc3QpOgogICAgc2VlbiA9IHNldCgpCiAgICBmb3IgaXRlbSBpbiBpdGVtczoKICAgICAgICBpZiBpdGVtIGluIHNlZW46CiAgICAgICAgICAgIHJldHVybiBpdGVtCiAgICAgICAgc2Vlbi5hZGQoaXRlbSkKICAgIHJldHVybiBOb25lCg==",
+   "witness": "d29yZF9jb3VudHMoIkhpLCBoaSEiKQo=",
+   "diff": [
+    {
+     "correct": [
+      "        word = raw.lower().strip(string.punctuation)"
+     ],
+     "buggy": [
+      "        word = raw.lower()"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/dicts-sets/unsorted",
+   "kind": "hunt",
+   "exercise": "Dictionaries and sets",
+   "function": "invert",
+   "code": "def invert(mapping: dict) -> dict:\n    \"\"\"Swap keys and values. Keys that share a value are collected in a\n    sorted list.\n\n    invert({\"a\": 1, \"b\": 2, \"c\": 1}) == {1: [\"a\", \"c\"], 2: [\"b\"]}\n    invert({}) == {}\n    If a value cannot be a dict key (for example a list), the TypeError that\n    Python raises is fine - do not hide it.\n    \"\"\"\n    result: dict = {}\n    for key, value in mapping.items():\n        result.setdefault(value, []).append(key)\n    for value in result:\n        pass\n    return result",
+   "others": [
+    {
+     "signature": "def word_counts(text: str) -> dict[str, int]:",
+     "summary": "Count words, case-insensitively."
+    },
+    {
+     "signature": "def first_repeated(items: list):",
+     "summary": "Return the first item whose SECOND occurrence comes earliest."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkaWN0aW9uYXJpZXMgYW5kIHNldHMuIiIiCgppbXBvcnQgc3RyaW5nCgoKZGVmIHdvcmRfY291bnRzKHRleHQ6IHN0cikgLT4gZGljdFtzdHIsIGludF06CiAgICBjb3VudHM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIGZvciByYXcgaW4gdGV4dC5zcGxpdCgpOgogICAgICAgIHdvcmQgPSByYXcubG93ZXIoKS5zdHJpcChzdHJpbmcucHVuY3R1YXRpb24pCiAgICAgICAgaWYgd29yZDoKICAgICAgICAgICAgY291bnRzW3dvcmRdID0gY291bnRzLmdldCh3b3JkLCAwKSArIDEKICAgIHJldHVybiBjb3VudHMKCgpkZWYgaW52ZXJ0KG1hcHBpbmc6IGRpY3QpIC0+IGRpY3Q6CiAgICByZXN1bHQ6IGRpY3QgPSB7fQogICAgZm9yIGtleSwgdmFsdWUgaW4gbWFwcGluZy5pdGVtcygpOgogICAgICAgIHJlc3VsdC5zZXRkZWZhdWx0KHZhbHVlLCBbXSkuYXBwZW5kKGtleSkKICAgIGZvciB2YWx1ZSBpbiByZXN1bHQ6CiAgICAgICAgcmVzdWx0W3ZhbHVlXSA9IHNvcnRlZChyZXN1bHRbdmFsdWVdKQogICAgcmV0dXJuIHJlc3VsdAoKCmRlZiBmaXJzdF9yZXBlYXRlZChpdGVtczogbGlzdCk6CiAgICBzZWVuID0gc2V0KCkKICAgIGZvciBpdGVtIGluIGl0ZW1zOgogICAgICAgIGlmIGl0ZW0gaW4gc2VlbjoKICAgICAgICAgICAgcmV0dXJuIGl0ZW0KICAgICAgICBzZWVuLmFkZChpdGVtKQogICAgcmV0dXJuIE5vbmUK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkaWN0aW9uYXJpZXMgYW5kIHNldHMuIiIiCgppbXBvcnQgc3RyaW5nCgoKZGVmIHdvcmRfY291bnRzKHRleHQ6IHN0cikgLT4gZGljdFtzdHIsIGludF06CiAgICBjb3VudHM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIGZvciByYXcgaW4gdGV4dC5zcGxpdCgpOgogICAgICAgIHdvcmQgPSByYXcubG93ZXIoKS5zdHJpcChzdHJpbmcucHVuY3R1YXRpb24pCiAgICAgICAgaWYgd29yZDoKICAgICAgICAgICAgY291bnRzW3dvcmRdID0gY291bnRzLmdldCh3b3JkLCAwKSArIDEKICAgIHJldHVybiBjb3VudHMKCgpkZWYgaW52ZXJ0KG1hcHBpbmc6IGRpY3QpIC0+IGRpY3Q6CiAgICByZXN1bHQ6IGRpY3QgPSB7fQogICAgZm9yIGtleSwgdmFsdWUgaW4gbWFwcGluZy5pdGVtcygpOgogICAgICAgIHJlc3VsdC5zZXRkZWZhdWx0KHZhbHVlLCBbXSkuYXBwZW5kKGtleSkKICAgIGZvciB2YWx1ZSBpbiByZXN1bHQ6CiAgICAgICAgcGFzcwogICAgcmV0dXJuIHJlc3VsdAoKCmRlZiBmaXJzdF9yZXBlYXRlZChpdGVtczogbGlzdCk6CiAgICBzZWVuID0gc2V0KCkKICAgIGZvciBpdGVtIGluIGl0ZW1zOgogICAgICAgIGlmIGl0ZW0gaW4gc2VlbjoKICAgICAgICAgICAgcmV0dXJuIGl0ZW0KICAgICAgICBzZWVuLmFkZChpdGVtKQogICAgcmV0dXJuIE5vbmUK",
+   "witness": "aW52ZXJ0KHsiYiI6IDEsICJhIjogMX0pCg==",
+   "diff": [
+    {
+     "correct": [
+      "        result[value] = sorted(result[value])"
+     ],
+     "buggy": [
+      "        pass"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/loops/plain-zip",
+   "kind": "hunt",
+   "exercise": "Loops",
+   "function": "pair_up",
+   "code": "def pair_up(names: list[str], scores: list[int]) -> list[str]:\n    \"\"\"Return [\"<name>: <score>\", ...] by pairing the two lists in order.\n\n    pair_up([\"Ada\", \"Can\"], [90, 75]) == [\"Ada: 90\", \"Can: 75\"]\n    Raise ValueError if the lists have different lengths (plain zip would\n    silently drop the extra items - that is exactly the bug to avoid).\n    \"\"\"\n    lines = []\n    for name, score in zip(names, scores):\n        lines.append(f\"{name}: {score}\")\n    return lines",
+   "others": [
+    {
+     "signature": "def running_max(nums: list[float]) -> list[float]:",
+     "summary": "Return a list whose i-th element is max(nums[:i + 1])."
+    },
+    {
+     "signature": "def first_index_above(nums: list[float], threshold: float) -> int:",
+     "summary": "Return the index of the first element strictly greater than threshold,"
+    },
+    {
+     "signature": "def collatz_steps(n: int) -> int:",
+     "summary": "Count the steps needed to reach 1 with the Collatz rule:"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsb29wcy4iIiIKCgpkZWYgcnVubmluZ19tYXgobnVtczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgcmVzdWx0ID0gW10KICAgIGN1cnJlbnQgPSBOb25lCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIGlmIGN1cnJlbnQgaXMgTm9uZSBvciB4ID4gY3VycmVudDoKICAgICAgICAgICAgY3VycmVudCA9IHgKICAgICAgICByZXN1bHQuYXBwZW5kKGN1cnJlbnQpCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIHBhaXJfdXAobmFtZXM6IGxpc3Rbc3RyXSwgc2NvcmVzOiBsaXN0W2ludF0pIC0+IGxpc3Rbc3RyXToKICAgIGxpbmVzID0gW10KICAgIGZvciBuYW1lLCBzY29yZSBpbiB6aXAobmFtZXMsIHNjb3Jlcywgc3RyaWN0PVRydWUpOiAgICMgc3RyaWN0IHJhaXNlcyBWYWx1ZUVycm9yCiAgICAgICAgbGluZXMuYXBwZW5kKGYie25hbWV9OiB7c2NvcmV9IikKICAgIHJldHVybiBsaW5lcwoKCmRlZiBmaXJzdF9pbmRleF9hYm92ZShudW1zOiBsaXN0W2Zsb2F0XSwgdGhyZXNob2xkOiBmbG9hdCkgLT4gaW50OgogICAgZm9yIGksIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHggPiB0aHJlc2hvbGQ6CiAgICAgICAgICAgIHJldHVybiBpCiAgICByZXR1cm4gLTEKCgpkZWYgY29sbGF0el9zdGVwcyhuOiBpbnQpIC0+IGludDoKICAgIGlmIG4gPCAxOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJuIG11c3QgYmUgPj0gMSwgZ290IHtufSIpCiAgICBzdGVwcyA9IDAKICAgIHdoaWxlIG4gIT0gMToKICAgICAgICBuID0gbiAvLyAyIGlmIG4gJSAyID09IDAgZWxzZSAzICogbiArIDEKICAgICAgICBzdGVwcyArPSAxCiAgICByZXR1cm4gc3RlcHMK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsb29wcy4iIiIKCgpkZWYgcnVubmluZ19tYXgobnVtczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgcmVzdWx0ID0gW10KICAgIGN1cnJlbnQgPSBOb25lCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIGlmIGN1cnJlbnQgaXMgTm9uZSBvciB4ID4gY3VycmVudDoKICAgICAgICAgICAgY3VycmVudCA9IHgKICAgICAgICByZXN1bHQuYXBwZW5kKGN1cnJlbnQpCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIHBhaXJfdXAobmFtZXM6IGxpc3Rbc3RyXSwgc2NvcmVzOiBsaXN0W2ludF0pIC0+IGxpc3Rbc3RyXToKICAgIGxpbmVzID0gW10KICAgIGZvciBuYW1lLCBzY29yZSBpbiB6aXAobmFtZXMsIHNjb3Jlcyk6ICAgIyBzdHJpY3QgcmFpc2VzIFZhbHVlRXJyb3IKICAgICAgICBsaW5lcy5hcHBlbmQoZiJ7bmFtZX06IHtzY29yZX0iKQogICAgcmV0dXJuIGxpbmVzCgoKZGVmIGZpcnN0X2luZGV4X2Fib3ZlKG51bXM6IGxpc3RbZmxvYXRdLCB0aHJlc2hvbGQ6IGZsb2F0KSAtPiBpbnQ6CiAgICBmb3IgaSwgeCBpbiBlbnVtZXJhdGUobnVtcyk6CiAgICAgICAgaWYgeCA+IHRocmVzaG9sZDoKICAgICAgICAgICAgcmV0dXJuIGkKICAgIHJldHVybiAtMQoKCmRlZiBjb2xsYXR6X3N0ZXBzKG46IGludCkgLT4gaW50OgogICAgaWYgbiA8IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmIm4gbXVzdCBiZSA+PSAxLCBnb3Qge259IikKICAgIHN0ZXBzID0gMAogICAgd2hpbGUgbiAhPSAxOgogICAgICAgIG4gPSBuIC8vIDIgaWYgbiAlIDIgPT0gMCBlbHNlIDMgKiBuICsgMQogICAgICAgIHN0ZXBzICs9IDEKICAgIHJldHVybiBzdGVwcwo=",
+   "witness": "cGFpcl91cChbImEiLCAiYiJdLCBbMV0pCg==",
+   "diff": [
+    {
+     "correct": [
+      "    for name, score in zip(names, scores, strict=True):   # strict raises ValueError"
+     ],
+     "buggy": [
+      "    for name, score in zip(names, scores):   # strict raises ValueError"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/loops/starts-at-zero",
+   "kind": "hunt",
+   "exercise": "Loops",
+   "function": "running_max",
+   "code": "def running_max(nums: list[float]) -> list[float]:\n    \"\"\"Return a list whose i-th element is max(nums[:i + 1]).\n\n    running_max([3, 1, 4, 1, 5]) == [3, 3, 4, 4, 5]\n    running_max([]) == []\n    Do it in one pass (O(n)), not by calling max on every prefix.\n    \"\"\"\n    result = []\n    current = 0\n    for x in nums:\n        if x > current:\n            current = x\n        result.append(current)\n    return result",
+   "others": [
+    {
+     "signature": "def pair_up(names: list[str], scores: list[int]) -> list[str]:",
+     "summary": "Return [\"<name>: <score>\", ...] by pairing the two lists in order."
+    },
+    {
+     "signature": "def first_index_above(nums: list[float], threshold: float) -> int:",
+     "summary": "Return the index of the first element strictly greater than threshold,"
+    },
+    {
+     "signature": "def collatz_steps(n: int) -> int:",
+     "summary": "Count the steps needed to reach 1 with the Collatz rule:"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsb29wcy4iIiIKCgpkZWYgcnVubmluZ19tYXgobnVtczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgcmVzdWx0ID0gW10KICAgIGN1cnJlbnQgPSBOb25lCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIGlmIGN1cnJlbnQgaXMgTm9uZSBvciB4ID4gY3VycmVudDoKICAgICAgICAgICAgY3VycmVudCA9IHgKICAgICAgICByZXN1bHQuYXBwZW5kKGN1cnJlbnQpCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIHBhaXJfdXAobmFtZXM6IGxpc3Rbc3RyXSwgc2NvcmVzOiBsaXN0W2ludF0pIC0+IGxpc3Rbc3RyXToKICAgIGxpbmVzID0gW10KICAgIGZvciBuYW1lLCBzY29yZSBpbiB6aXAobmFtZXMsIHNjb3Jlcywgc3RyaWN0PVRydWUpOiAgICMgc3RyaWN0IHJhaXNlcyBWYWx1ZUVycm9yCiAgICAgICAgbGluZXMuYXBwZW5kKGYie25hbWV9OiB7c2NvcmV9IikKICAgIHJldHVybiBsaW5lcwoKCmRlZiBmaXJzdF9pbmRleF9hYm92ZShudW1zOiBsaXN0W2Zsb2F0XSwgdGhyZXNob2xkOiBmbG9hdCkgLT4gaW50OgogICAgZm9yIGksIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHggPiB0aHJlc2hvbGQ6CiAgICAgICAgICAgIHJldHVybiBpCiAgICByZXR1cm4gLTEKCgpkZWYgY29sbGF0el9zdGVwcyhuOiBpbnQpIC0+IGludDoKICAgIGlmIG4gPCAxOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJuIG11c3QgYmUgPj0gMSwgZ290IHtufSIpCiAgICBzdGVwcyA9IDAKICAgIHdoaWxlIG4gIT0gMToKICAgICAgICBuID0gbiAvLyAyIGlmIG4gJSAyID09IDAgZWxzZSAzICogbiArIDEKICAgICAgICBzdGVwcyArPSAxCiAgICByZXR1cm4gc3RlcHMK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsb29wcy4iIiIKCgpkZWYgcnVubmluZ19tYXgobnVtczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgcmVzdWx0ID0gW10KICAgIGN1cnJlbnQgPSAwCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIGlmIHggPiBjdXJyZW50OgogICAgICAgICAgICBjdXJyZW50ID0geAogICAgICAgIHJlc3VsdC5hcHBlbmQoY3VycmVudCkKICAgIHJldHVybiByZXN1bHQKCgpkZWYgcGFpcl91cChuYW1lczogbGlzdFtzdHJdLCBzY29yZXM6IGxpc3RbaW50XSkgLT4gbGlzdFtzdHJdOgogICAgbGluZXMgPSBbXQogICAgZm9yIG5hbWUsIHNjb3JlIGluIHppcChuYW1lcywgc2NvcmVzLCBzdHJpY3Q9VHJ1ZSk6ICAgIyBzdHJpY3QgcmFpc2VzIFZhbHVlRXJyb3IKICAgICAgICBsaW5lcy5hcHBlbmQoZiJ7bmFtZX06IHtzY29yZX0iKQogICAgcmV0dXJuIGxpbmVzCgoKZGVmIGZpcnN0X2luZGV4X2Fib3ZlKG51bXM6IGxpc3RbZmxvYXRdLCB0aHJlc2hvbGQ6IGZsb2F0KSAtPiBpbnQ6CiAgICBmb3IgaSwgeCBpbiBlbnVtZXJhdGUobnVtcyk6CiAgICAgICAgaWYgeCA+IHRocmVzaG9sZDoKICAgICAgICAgICAgcmV0dXJuIGkKICAgIHJldHVybiAtMQoKCmRlZiBjb2xsYXR6X3N0ZXBzKG46IGludCkgLT4gaW50OgogICAgaWYgbiA8IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmIm4gbXVzdCBiZSA+PSAxLCBnb3Qge259IikKICAgIHN0ZXBzID0gMAogICAgd2hpbGUgbiAhPSAxOgogICAgICAgIG4gPSBuIC8vIDIgaWYgbiAlIDIgPT0gMCBlbHNlIDMgKiBuICsgMQogICAgICAgIHN0ZXBzICs9IDEKICAgIHJldHVybiBzdGVwcwo=",
+   "witness": "cnVubmluZ19tYXgoWy0zLCAtMV0pCg==",
+   "diff": [
+    {
+     "correct": [
+      "    current = None"
+     ],
+     "buggy": [
+      "    current = 0"
+     ]
+    },
+    {
+     "correct": [
+      "        if current is None or x > current:"
+     ],
+     "buggy": [
+      "        if x > current:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/loops/counts-equal",
+   "kind": "hunt",
+   "exercise": "Loops",
+   "function": "first_index_above",
+   "code": "def first_index_above(nums: list[float], threshold: float) -> int:\n    \"\"\"Return the index of the first element strictly greater than threshold,\n    or -1 if there is none. Stop as soon as you find it.\n\n    first_index_above([1, 5, 2, 8], 4) == 1\n    first_index_above([1, 2], 10) == -1\n    \"\"\"\n    for i, x in enumerate(nums):\n        if x >= threshold:\n            return i\n    return -1",
+   "others": [
+    {
+     "signature": "def running_max(nums: list[float]) -> list[float]:",
+     "summary": "Return a list whose i-th element is max(nums[:i + 1])."
+    },
+    {
+     "signature": "def pair_up(names: list[str], scores: list[int]) -> list[str]:",
+     "summary": "Return [\"<name>: <score>\", ...] by pairing the two lists in order."
+    },
+    {
+     "signature": "def collatz_steps(n: int) -> int:",
+     "summary": "Count the steps needed to reach 1 with the Collatz rule:"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsb29wcy4iIiIKCgpkZWYgcnVubmluZ19tYXgobnVtczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgcmVzdWx0ID0gW10KICAgIGN1cnJlbnQgPSBOb25lCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIGlmIGN1cnJlbnQgaXMgTm9uZSBvciB4ID4gY3VycmVudDoKICAgICAgICAgICAgY3VycmVudCA9IHgKICAgICAgICByZXN1bHQuYXBwZW5kKGN1cnJlbnQpCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIHBhaXJfdXAobmFtZXM6IGxpc3Rbc3RyXSwgc2NvcmVzOiBsaXN0W2ludF0pIC0+IGxpc3Rbc3RyXToKICAgIGxpbmVzID0gW10KICAgIGZvciBuYW1lLCBzY29yZSBpbiB6aXAobmFtZXMsIHNjb3Jlcywgc3RyaWN0PVRydWUpOiAgICMgc3RyaWN0IHJhaXNlcyBWYWx1ZUVycm9yCiAgICAgICAgbGluZXMuYXBwZW5kKGYie25hbWV9OiB7c2NvcmV9IikKICAgIHJldHVybiBsaW5lcwoKCmRlZiBmaXJzdF9pbmRleF9hYm92ZShudW1zOiBsaXN0W2Zsb2F0XSwgdGhyZXNob2xkOiBmbG9hdCkgLT4gaW50OgogICAgZm9yIGksIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHggPiB0aHJlc2hvbGQ6CiAgICAgICAgICAgIHJldHVybiBpCiAgICByZXR1cm4gLTEKCgpkZWYgY29sbGF0el9zdGVwcyhuOiBpbnQpIC0+IGludDoKICAgIGlmIG4gPCAxOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJuIG11c3QgYmUgPj0gMSwgZ290IHtufSIpCiAgICBzdGVwcyA9IDAKICAgIHdoaWxlIG4gIT0gMToKICAgICAgICBuID0gbiAvLyAyIGlmIG4gJSAyID09IDAgZWxzZSAzICogbiArIDEKICAgICAgICBzdGVwcyArPSAxCiAgICByZXR1cm4gc3RlcHMK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsb29wcy4iIiIKCgpkZWYgcnVubmluZ19tYXgobnVtczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbZmxvYXRdOgogICAgcmVzdWx0ID0gW10KICAgIGN1cnJlbnQgPSBOb25lCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIGlmIGN1cnJlbnQgaXMgTm9uZSBvciB4ID4gY3VycmVudDoKICAgICAgICAgICAgY3VycmVudCA9IHgKICAgICAgICByZXN1bHQuYXBwZW5kKGN1cnJlbnQpCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIHBhaXJfdXAobmFtZXM6IGxpc3Rbc3RyXSwgc2NvcmVzOiBsaXN0W2ludF0pIC0+IGxpc3Rbc3RyXToKICAgIGxpbmVzID0gW10KICAgIGZvciBuYW1lLCBzY29yZSBpbiB6aXAobmFtZXMsIHNjb3Jlcywgc3RyaWN0PVRydWUpOiAgICMgc3RyaWN0IHJhaXNlcyBWYWx1ZUVycm9yCiAgICAgICAgbGluZXMuYXBwZW5kKGYie25hbWV9OiB7c2NvcmV9IikKICAgIHJldHVybiBsaW5lcwoKCmRlZiBmaXJzdF9pbmRleF9hYm92ZShudW1zOiBsaXN0W2Zsb2F0XSwgdGhyZXNob2xkOiBmbG9hdCkgLT4gaW50OgogICAgZm9yIGksIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHggPj0gdGhyZXNob2xkOgogICAgICAgICAgICByZXR1cm4gaQogICAgcmV0dXJuIC0xCgoKZGVmIGNvbGxhdHpfc3RlcHMobjogaW50KSAtPiBpbnQ6CiAgICBpZiBuIDwgMToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYibiBtdXN0IGJlID49IDEsIGdvdCB7bn0iKQogICAgc3RlcHMgPSAwCiAgICB3aGlsZSBuICE9IDE6CiAgICAgICAgbiA9IG4gLy8gMiBpZiBuICUgMiA9PSAwIGVsc2UgMyAqIG4gKyAxCiAgICAgICAgc3RlcHMgKz0gMQogICAgcmV0dXJuIHN0ZXBzCg==",
+   "witness": "Zmlyc3RfaW5kZXhfYWJvdmUoWzEsIDIsIDNdLCAyKQo=",
+   "diff": [
+    {
+     "correct": [
+      "        if x > threshold:"
+     ],
+     "buggy": [
+      "        if x >= threshold:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/functions/shared-default",
+   "kind": "hunt",
+   "exercise": "Functions and arguments",
+   "function": "append_to",
+   "code": "def append_to(item, target: list = []) -> list:\n    \"\"\"Append item to target and return target.\n\n    If target is not given, start from a NEW empty list on every call.\n    append_to(1) == [1]\n    append_to(2) == [2]        # not [1, 2]!\n    xs = [0]; append_to(5, xs) is xs and xs == [0, 5]\n    \"\"\"\n    target.append(item)\n    return target",
+   "others": [
+    {
+     "signature": "def describe(*values: float, precision: int = 2) -> dict:",
+     "summary": "Summarise any number of values."
+    },
+    {
+     "signature": "def merge_configs(*configs: dict, **overrides) -> dict:",
+     "summary": "Merge dicts left to right into a NEW dict; later ones win."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBmdW5jdGlvbnMgYW5kIGFyZ3VtZW50cy4iIiIKCgpkZWYgZGVzY3JpYmUoKnZhbHVlczogZmxvYXQsIHByZWNpc2lvbjogaW50ID0gMikgLT4gZGljdDoKICAgIGlmIG5vdCB2YWx1ZXM6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigiZGVzY3JpYmUoKSBuZWVkcyBhdCBsZWFzdCBvbmUgdmFsdWUiKQogICAgbWVhbiA9IHN1bSh2YWx1ZXMpIC8gbGVuKHZhbHVlcykKICAgIHJldHVybiB7CiAgICAgICAgImNvdW50IjogbGVuKHZhbHVlcyksCiAgICAgICAgIm1pbiI6IG1pbih2YWx1ZXMpLAogICAgICAgICJtYXgiOiBtYXgodmFsdWVzKSwKICAgICAgICAibWVhbiI6IHJvdW5kKG1lYW4sIHByZWNpc2lvbiksCiAgICB9CgoKZGVmIG1lcmdlX2NvbmZpZ3MoKmNvbmZpZ3M6IGRpY3QsICoqb3ZlcnJpZGVzKSAtPiBkaWN0OgogICAgbWVyZ2VkOiBkaWN0ID0ge30KICAgIGZvciBjb25maWcgaW4gY29uZmlnczoKICAgICAgICBtZXJnZWQudXBkYXRlKGNvbmZpZykKICAgIG1lcmdlZC51cGRhdGUob3ZlcnJpZGVzKQogICAgcmV0dXJuIG1lcmdlZAoKCmRlZiBhcHBlbmRfdG8oaXRlbSwgdGFyZ2V0OiBsaXN0IHwgTm9uZSA9IE5vbmUpIC0+IGxpc3Q6CiAgICBpZiB0YXJnZXQgaXMgTm9uZToKICAgICAgICB0YXJnZXQgPSBbXQogICAgdGFyZ2V0LmFwcGVuZChpdGVtKQogICAgcmV0dXJuIHRhcmdldAo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBmdW5jdGlvbnMgYW5kIGFyZ3VtZW50cy4iIiIKCgpkZWYgZGVzY3JpYmUoKnZhbHVlczogZmxvYXQsIHByZWNpc2lvbjogaW50ID0gMikgLT4gZGljdDoKICAgIGlmIG5vdCB2YWx1ZXM6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigiZGVzY3JpYmUoKSBuZWVkcyBhdCBsZWFzdCBvbmUgdmFsdWUiKQogICAgbWVhbiA9IHN1bSh2YWx1ZXMpIC8gbGVuKHZhbHVlcykKICAgIHJldHVybiB7CiAgICAgICAgImNvdW50IjogbGVuKHZhbHVlcyksCiAgICAgICAgIm1pbiI6IG1pbih2YWx1ZXMpLAogICAgICAgICJtYXgiOiBtYXgodmFsdWVzKSwKICAgICAgICAibWVhbiI6IHJvdW5kKG1lYW4sIHByZWNpc2lvbiksCiAgICB9CgoKZGVmIG1lcmdlX2NvbmZpZ3MoKmNvbmZpZ3M6IGRpY3QsICoqb3ZlcnJpZGVzKSAtPiBkaWN0OgogICAgbWVyZ2VkOiBkaWN0ID0ge30KICAgIGZvciBjb25maWcgaW4gY29uZmlnczoKICAgICAgICBtZXJnZWQudXBkYXRlKGNvbmZpZykKICAgIG1lcmdlZC51cGRhdGUob3ZlcnJpZGVzKQogICAgcmV0dXJuIG1lcmdlZAoKCmRlZiBhcHBlbmRfdG8oaXRlbSwgdGFyZ2V0OiBsaXN0ID0gW10pIC0+IGxpc3Q6CiAgICB0YXJnZXQuYXBwZW5kKGl0ZW0pCiAgICByZXR1cm4gdGFyZ2V0Cg==",
+   "witness": "YXBwZW5kX3RvKDEpCmFwcGVuZF90bygyKQo=",
+   "diff": [
+    {
+     "correct": [
+      "def append_to(item, target: list | None = None) -> list:",
+      "    if target is None:",
+      "        target = []"
+     ],
+     "buggy": [
+      "def append_to(item, target: list = []) -> list:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/functions/mutates-input",
+   "kind": "hunt",
+   "exercise": "Functions and arguments",
+   "function": "merge_configs",
+   "code": "def merge_configs(*configs: dict, **overrides) -> dict:\n    \"\"\"Merge dicts left to right into a NEW dict; later ones win.\n    Keyword arguments are applied last and win over everything.\n\n    merge_configs({\"lr\": 0.1, \"epochs\": 5}, {\"lr\": 0.01}, epochs=10)\n        == {\"lr\": 0.01, \"epochs\": 10}\n    merge_configs() == {}\n    None of the input dicts may change.\n    \"\"\"\n    if not configs:\n        return dict(overrides)\n    merged = configs[0]\n    for config in configs[1:]:\n        merged.update(config)\n    merged.update(overrides)\n    return merged",
+   "others": [
+    {
+     "signature": "def describe(*values: float, precision: int = 2) -> dict:",
+     "summary": "Summarise any number of values."
+    },
+    {
+     "signature": "def append_to(item, target: list | None = None) -> list:",
+     "summary": "Append item to target and return target."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBmdW5jdGlvbnMgYW5kIGFyZ3VtZW50cy4iIiIKCgpkZWYgZGVzY3JpYmUoKnZhbHVlczogZmxvYXQsIHByZWNpc2lvbjogaW50ID0gMikgLT4gZGljdDoKICAgIGlmIG5vdCB2YWx1ZXM6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigiZGVzY3JpYmUoKSBuZWVkcyBhdCBsZWFzdCBvbmUgdmFsdWUiKQogICAgbWVhbiA9IHN1bSh2YWx1ZXMpIC8gbGVuKHZhbHVlcykKICAgIHJldHVybiB7CiAgICAgICAgImNvdW50IjogbGVuKHZhbHVlcyksCiAgICAgICAgIm1pbiI6IG1pbih2YWx1ZXMpLAogICAgICAgICJtYXgiOiBtYXgodmFsdWVzKSwKICAgICAgICAibWVhbiI6IHJvdW5kKG1lYW4sIHByZWNpc2lvbiksCiAgICB9CgoKZGVmIG1lcmdlX2NvbmZpZ3MoKmNvbmZpZ3M6IGRpY3QsICoqb3ZlcnJpZGVzKSAtPiBkaWN0OgogICAgbWVyZ2VkOiBkaWN0ID0ge30KICAgIGZvciBjb25maWcgaW4gY29uZmlnczoKICAgICAgICBtZXJnZWQudXBkYXRlKGNvbmZpZykKICAgIG1lcmdlZC51cGRhdGUob3ZlcnJpZGVzKQogICAgcmV0dXJuIG1lcmdlZAoKCmRlZiBhcHBlbmRfdG8oaXRlbSwgdGFyZ2V0OiBsaXN0IHwgTm9uZSA9IE5vbmUpIC0+IGxpc3Q6CiAgICBpZiB0YXJnZXQgaXMgTm9uZToKICAgICAgICB0YXJnZXQgPSBbXQogICAgdGFyZ2V0LmFwcGVuZChpdGVtKQogICAgcmV0dXJuIHRhcmdldAo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBmdW5jdGlvbnMgYW5kIGFyZ3VtZW50cy4iIiIKCgpkZWYgZGVzY3JpYmUoKnZhbHVlczogZmxvYXQsIHByZWNpc2lvbjogaW50ID0gMikgLT4gZGljdDoKICAgIGlmIG5vdCB2YWx1ZXM6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigiZGVzY3JpYmUoKSBuZWVkcyBhdCBsZWFzdCBvbmUgdmFsdWUiKQogICAgbWVhbiA9IHN1bSh2YWx1ZXMpIC8gbGVuKHZhbHVlcykKICAgIHJldHVybiB7CiAgICAgICAgImNvdW50IjogbGVuKHZhbHVlcyksCiAgICAgICAgIm1pbiI6IG1pbih2YWx1ZXMpLAogICAgICAgICJtYXgiOiBtYXgodmFsdWVzKSwKICAgICAgICAibWVhbiI6IHJvdW5kKG1lYW4sIHByZWNpc2lvbiksCiAgICB9CgoKZGVmIG1lcmdlX2NvbmZpZ3MoKmNvbmZpZ3M6IGRpY3QsICoqb3ZlcnJpZGVzKSAtPiBkaWN0OgogICAgaWYgbm90IGNvbmZpZ3M6CiAgICAgICAgcmV0dXJuIGRpY3Qob3ZlcnJpZGVzKQogICAgbWVyZ2VkID0gY29uZmlnc1swXQogICAgZm9yIGNvbmZpZyBpbiBjb25maWdzWzE6XToKICAgICAgICBtZXJnZWQudXBkYXRlKGNvbmZpZykKICAgIG1lcmdlZC51cGRhdGUob3ZlcnJpZGVzKQogICAgcmV0dXJuIG1lcmdlZAoKCmRlZiBhcHBlbmRfdG8oaXRlbSwgdGFyZ2V0OiBsaXN0IHwgTm9uZSA9IE5vbmUpIC0+IGxpc3Q6CiAgICBpZiB0YXJnZXQgaXMgTm9uZToKICAgICAgICB0YXJnZXQgPSBbXQogICAgdGFyZ2V0LmFwcGVuZChpdGVtKQogICAgcmV0dXJuIHRhcmdldAo=",
+   "witness": "YSA9IHsieCI6IDF9Cm1lcmdlX2NvbmZpZ3MoYSwgeyJ5IjogMn0pCmEK",
+   "diff": [
+    {
+     "correct": [
+      "    merged: dict = {}",
+      "    for config in configs:"
+     ],
+     "buggy": [
+      "    if not configs:",
+      "        return dict(overrides)",
+      "    merged = configs[0]",
+      "    for config in configs[1:]:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/errors/no-chain",
+   "kind": "hunt",
+   "exercise": "Errors and exceptions",
+   "function": "load_config",
+   "code": "def load_config(lines: list[str]) -> dict:\n    \"\"\"Parse all lines into a dict.\n\n    - Skip empty / whitespace-only lines and lines whose first non-space\n      character is \"#\".\n    - If a line is invalid, raise ConfigError whose message starts with\n      \"line N: \" (N counts from 1, comment and blank lines included).\n      Chain it to the original error with `raise ... from err`.\n    - A key that appears twice is an error too: \"line N: duplicate key 'lr'\".\n    \"\"\"\n    config: dict = {}\n    for line_no, line in enumerate(lines, start=1):\n        stripped = line.strip()\n        if not stripped or stripped.startswith(\"#\"):\n            continue\n        try:\n            key, value = parse_line(line)\n        except ConfigError as err:\n            raise ConfigError(f\"line {line_no}: {err}\")\n        if key in config:\n            raise ConfigError(f\"line {line_no}: duplicate key {key!r}\")\n        config[key] = value\n    return config",
+   "others": [
+    {
+     "signature": "class ConfigError(ValueError):",
+     "summary": "Raised for any problem in a config file."
+    },
+    {
+     "signature": "def parse_value(raw: str):",
+     "summary": "Convert a raw string to the most specific type."
+    },
+    {
+     "signature": "def parse_line(line: str) -> tuple[str, object]:",
+     "summary": "Split \"key = value\" into (key, parsed value)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBlcnJvcnMgYW5kIGV4Y2VwdGlvbnMuIiIiCgoKY2xhc3MgQ29uZmlnRXJyb3IoVmFsdWVFcnJvcik6CiAgICAiIiJSYWlzZWQgZm9yIGFueSBwcm9ibGVtIGluIGEgY29uZmlnIGZpbGUuIiIiCgoKZGVmIHBhcnNlX3ZhbHVlKHJhdzogc3RyKToKICAgIHRleHQgPSByYXcuc3RyaXAoKQogICAgdHJ5OgogICAgICAgIHJldHVybiBpbnQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIHRyeToKICAgICAgICByZXR1cm4gZmxvYXQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIGlmIHRleHQubG93ZXIoKSA9PSAidHJ1ZSI6CiAgICAgICAgcmV0dXJuIFRydWUKICAgIGlmIHRleHQubG93ZXIoKSA9PSAiZmFsc2UiOgogICAgICAgIHJldHVybiBGYWxzZQogICAgcmV0dXJuIHRleHQKCgpkZWYgcGFyc2VfbGluZShsaW5lOiBzdHIpIC0+IHR1cGxlW3N0ciwgb2JqZWN0XToKICAgIGtleSwgc2VwLCByYXdfdmFsdWUgPSBsaW5lLnBhcnRpdGlvbigiPSIpCiAgICBrZXkgPSBrZXkuc3RyaXAoKQogICAgaWYgbm90IHNlcDoKICAgICAgICByYWlzZSBDb25maWdFcnJvcihmIm1pc3NpbmcgJz0nIGluIHtsaW5lIXJ9IikKICAgIGlmIG5vdCBrZXk6CiAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJlbXB0eSBrZXkgaW4ge2xpbmUhcn0iKQogICAgcmV0dXJuIGtleSwgcGFyc2VfdmFsdWUocmF3X3ZhbHVlKQoKCmRlZiBsb2FkX2NvbmZpZyhsaW5lczogbGlzdFtzdHJdKSAtPiBkaWN0OgogICAgY29uZmlnOiBkaWN0ID0ge30KICAgIGZvciBsaW5lX25vLCBsaW5lIGluIGVudW1lcmF0ZShsaW5lcywgc3RhcnQ9MSk6CiAgICAgICAgc3RyaXBwZWQgPSBsaW5lLnN0cmlwKCkKICAgICAgICBpZiBub3Qgc3RyaXBwZWQgb3Igc3RyaXBwZWQuc3RhcnRzd2l0aCgiIyIpOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHRyeToKICAgICAgICAgICAga2V5LCB2YWx1ZSA9IHBhcnNlX2xpbmUobGluZSkKICAgICAgICBleGNlcHQgQ29uZmlnRXJyb3IgYXMgZXJyOgogICAgICAgICAgICByYWlzZSBDb25maWdFcnJvcihmImxpbmUge2xpbmVfbm99OiB7ZXJyfSIpIGZyb20gZXJyCiAgICAgICAgaWYga2V5IGluIGNvbmZpZzoKICAgICAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJsaW5lIHtsaW5lX25vfTogZHVwbGljYXRlIGtleSB7a2V5IXJ9IikKICAgICAgICBjb25maWdba2V5XSA9IHZhbHVlCiAgICByZXR1cm4gY29uZmlnCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBlcnJvcnMgYW5kIGV4Y2VwdGlvbnMuIiIiCgoKY2xhc3MgQ29uZmlnRXJyb3IoVmFsdWVFcnJvcik6CiAgICAiIiJSYWlzZWQgZm9yIGFueSBwcm9ibGVtIGluIGEgY29uZmlnIGZpbGUuIiIiCgoKZGVmIHBhcnNlX3ZhbHVlKHJhdzogc3RyKToKICAgIHRleHQgPSByYXcuc3RyaXAoKQogICAgdHJ5OgogICAgICAgIHJldHVybiBpbnQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIHRyeToKICAgICAgICByZXR1cm4gZmxvYXQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIGlmIHRleHQubG93ZXIoKSA9PSAidHJ1ZSI6CiAgICAgICAgcmV0dXJuIFRydWUKICAgIGlmIHRleHQubG93ZXIoKSA9PSAiZmFsc2UiOgogICAgICAgIHJldHVybiBGYWxzZQogICAgcmV0dXJuIHRleHQKCgpkZWYgcGFyc2VfbGluZShsaW5lOiBzdHIpIC0+IHR1cGxlW3N0ciwgb2JqZWN0XToKICAgIGtleSwgc2VwLCByYXdfdmFsdWUgPSBsaW5lLnBhcnRpdGlvbigiPSIpCiAgICBrZXkgPSBrZXkuc3RyaXAoKQogICAgaWYgbm90IHNlcDoKICAgICAgICByYWlzZSBDb25maWdFcnJvcihmIm1pc3NpbmcgJz0nIGluIHtsaW5lIXJ9IikKICAgIGlmIG5vdCBrZXk6CiAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJlbXB0eSBrZXkgaW4ge2xpbmUhcn0iKQogICAgcmV0dXJuIGtleSwgcGFyc2VfdmFsdWUocmF3X3ZhbHVlKQoKCmRlZiBsb2FkX2NvbmZpZyhsaW5lczogbGlzdFtzdHJdKSAtPiBkaWN0OgogICAgY29uZmlnOiBkaWN0ID0ge30KICAgIGZvciBsaW5lX25vLCBsaW5lIGluIGVudW1lcmF0ZShsaW5lcywgc3RhcnQ9MSk6CiAgICAgICAgc3RyaXBwZWQgPSBsaW5lLnN0cmlwKCkKICAgICAgICBpZiBub3Qgc3RyaXBwZWQgb3Igc3RyaXBwZWQuc3RhcnRzd2l0aCgiIyIpOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHRyeToKICAgICAgICAgICAga2V5LCB2YWx1ZSA9IHBhcnNlX2xpbmUobGluZSkKICAgICAgICBleGNlcHQgQ29uZmlnRXJyb3IgYXMgZXJyOgogICAgICAgICAgICByYWlzZSBDb25maWdFcnJvcihmImxpbmUge2xpbmVfbm99OiB7ZXJyfSIpCiAgICAgICAgaWYga2V5IGluIGNvbmZpZzoKICAgICAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJsaW5lIHtsaW5lX25vfTogZHVwbGljYXRlIGtleSB7a2V5IXJ9IikKICAgICAgICBjb25maWdba2V5XSA9IHZhbHVlCiAgICByZXR1cm4gY29uZmlnCg==",
+   "witness": "dHJ5OgogICAgbG9hZF9jb25maWcoWyJhIl0pCmV4Y2VwdCBDb25maWdFcnJvciBhcyBlcnI6CiAgICByZXN1bHQgPSBlcnIuX19jYXVzZV9fIGlzIE5vbmUK",
+   "diff": [
+    {
+     "correct": [
+      "            raise ConfigError(f\"line {line_no}: {err}\") from err"
+     ],
+     "buggy": [
+      "            raise ConfigError(f\"line {line_no}: {err}\")"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/errors/float-first",
+   "kind": "hunt",
+   "exercise": "Errors and exceptions",
+   "function": "parse_value",
+   "code": "def parse_value(raw: str):\n    \"\"\"Convert a raw string to the most specific type.\n\n    Leading/trailing whitespace is ignored. Try in this order:\n    - int:   \"42\" -> 42, \"-3\" -> -3\n    - float: \"0.01\" -> 0.01, \"1e-3\" -> 0.001\n    - bool:  \"true\" / \"false\" in any letter case -> True / False\n    - otherwise the stripped string itself: \" baseline \" -> \"baseline\"\n    \"\"\"\n    text = raw.strip()\n    try:\n        return float(text)\n    except ValueError:\n        pass\n    if text.lower() == \"true\":\n        return True\n    if text.lower() == \"false\":\n        return False\n    return text",
+   "others": [
+    {
+     "signature": "class ConfigError(ValueError):",
+     "summary": "Raised for any problem in a config file."
+    },
+    {
+     "signature": "def parse_line(line: str) -> tuple[str, object]:",
+     "summary": "Split \"key = value\" into (key, parsed value)."
+    },
+    {
+     "signature": "def load_config(lines: list[str]) -> dict:",
+     "summary": "Parse all lines into a dict."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBlcnJvcnMgYW5kIGV4Y2VwdGlvbnMuIiIiCgoKY2xhc3MgQ29uZmlnRXJyb3IoVmFsdWVFcnJvcik6CiAgICAiIiJSYWlzZWQgZm9yIGFueSBwcm9ibGVtIGluIGEgY29uZmlnIGZpbGUuIiIiCgoKZGVmIHBhcnNlX3ZhbHVlKHJhdzogc3RyKToKICAgIHRleHQgPSByYXcuc3RyaXAoKQogICAgdHJ5OgogICAgICAgIHJldHVybiBpbnQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIHRyeToKICAgICAgICByZXR1cm4gZmxvYXQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIGlmIHRleHQubG93ZXIoKSA9PSAidHJ1ZSI6CiAgICAgICAgcmV0dXJuIFRydWUKICAgIGlmIHRleHQubG93ZXIoKSA9PSAiZmFsc2UiOgogICAgICAgIHJldHVybiBGYWxzZQogICAgcmV0dXJuIHRleHQKCgpkZWYgcGFyc2VfbGluZShsaW5lOiBzdHIpIC0+IHR1cGxlW3N0ciwgb2JqZWN0XToKICAgIGtleSwgc2VwLCByYXdfdmFsdWUgPSBsaW5lLnBhcnRpdGlvbigiPSIpCiAgICBrZXkgPSBrZXkuc3RyaXAoKQogICAgaWYgbm90IHNlcDoKICAgICAgICByYWlzZSBDb25maWdFcnJvcihmIm1pc3NpbmcgJz0nIGluIHtsaW5lIXJ9IikKICAgIGlmIG5vdCBrZXk6CiAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJlbXB0eSBrZXkgaW4ge2xpbmUhcn0iKQogICAgcmV0dXJuIGtleSwgcGFyc2VfdmFsdWUocmF3X3ZhbHVlKQoKCmRlZiBsb2FkX2NvbmZpZyhsaW5lczogbGlzdFtzdHJdKSAtPiBkaWN0OgogICAgY29uZmlnOiBkaWN0ID0ge30KICAgIGZvciBsaW5lX25vLCBsaW5lIGluIGVudW1lcmF0ZShsaW5lcywgc3RhcnQ9MSk6CiAgICAgICAgc3RyaXBwZWQgPSBsaW5lLnN0cmlwKCkKICAgICAgICBpZiBub3Qgc3RyaXBwZWQgb3Igc3RyaXBwZWQuc3RhcnRzd2l0aCgiIyIpOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHRyeToKICAgICAgICAgICAga2V5LCB2YWx1ZSA9IHBhcnNlX2xpbmUobGluZSkKICAgICAgICBleGNlcHQgQ29uZmlnRXJyb3IgYXMgZXJyOgogICAgICAgICAgICByYWlzZSBDb25maWdFcnJvcihmImxpbmUge2xpbmVfbm99OiB7ZXJyfSIpIGZyb20gZXJyCiAgICAgICAgaWYga2V5IGluIGNvbmZpZzoKICAgICAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJsaW5lIHtsaW5lX25vfTogZHVwbGljYXRlIGtleSB7a2V5IXJ9IikKICAgICAgICBjb25maWdba2V5XSA9IHZhbHVlCiAgICByZXR1cm4gY29uZmlnCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBlcnJvcnMgYW5kIGV4Y2VwdGlvbnMuIiIiCgoKY2xhc3MgQ29uZmlnRXJyb3IoVmFsdWVFcnJvcik6CiAgICAiIiJSYWlzZWQgZm9yIGFueSBwcm9ibGVtIGluIGEgY29uZmlnIGZpbGUuIiIiCgoKZGVmIHBhcnNlX3ZhbHVlKHJhdzogc3RyKToKICAgIHRleHQgPSByYXcuc3RyaXAoKQogICAgdHJ5OgogICAgICAgIHJldHVybiBmbG9hdCh0ZXh0KQogICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgcGFzcwogICAgaWYgdGV4dC5sb3dlcigpID09ICJ0cnVlIjoKICAgICAgICByZXR1cm4gVHJ1ZQogICAgaWYgdGV4dC5sb3dlcigpID09ICJmYWxzZSI6CiAgICAgICAgcmV0dXJuIEZhbHNlCiAgICByZXR1cm4gdGV4dAoKCmRlZiBwYXJzZV9saW5lKGxpbmU6IHN0cikgLT4gdHVwbGVbc3RyLCBvYmplY3RdOgogICAga2V5LCBzZXAsIHJhd192YWx1ZSA9IGxpbmUucGFydGl0aW9uKCI9IikKICAgIGtleSA9IGtleS5zdHJpcCgpCiAgICBpZiBub3Qgc2VwOgogICAgICAgIHJhaXNlIENvbmZpZ0Vycm9yKGYibWlzc2luZyAnPScgaW4ge2xpbmUhcn0iKQogICAgaWYgbm90IGtleToKICAgICAgICByYWlzZSBDb25maWdFcnJvcihmImVtcHR5IGtleSBpbiB7bGluZSFyfSIpCiAgICByZXR1cm4ga2V5LCBwYXJzZV92YWx1ZShyYXdfdmFsdWUpCgoKZGVmIGxvYWRfY29uZmlnKGxpbmVzOiBsaXN0W3N0cl0pIC0+IGRpY3Q6CiAgICBjb25maWc6IGRpY3QgPSB7fQogICAgZm9yIGxpbmVfbm8sIGxpbmUgaW4gZW51bWVyYXRlKGxpbmVzLCBzdGFydD0xKToKICAgICAgICBzdHJpcHBlZCA9IGxpbmUuc3RyaXAoKQogICAgICAgIGlmIG5vdCBzdHJpcHBlZCBvciBzdHJpcHBlZC5zdGFydHN3aXRoKCIjIik6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgdHJ5OgogICAgICAgICAgICBrZXksIHZhbHVlID0gcGFyc2VfbGluZShsaW5lKQogICAgICAgIGV4Y2VwdCBDb25maWdFcnJvciBhcyBlcnI6CiAgICAgICAgICAgIHJhaXNlIENvbmZpZ0Vycm9yKGYibGluZSB7bGluZV9ub306IHtlcnJ9IikgZnJvbSBlcnIKICAgICAgICBpZiBrZXkgaW4gY29uZmlnOgogICAgICAgICAgICByYWlzZSBDb25maWdFcnJvcihmImxpbmUge2xpbmVfbm99OiBkdXBsaWNhdGUga2V5IHtrZXkhcn0iKQogICAgICAgIGNvbmZpZ1trZXldID0gdmFsdWUKICAgIHJldHVybiBjb25maWcK",
+   "witness": "cGFyc2VfdmFsdWUoIjMiKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    try:",
+      "        return int(text)",
+      "    except ValueError:",
+      "        pass"
+     ],
+     "buggy": []
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/errors/line-from-zero",
+   "kind": "hunt",
+   "exercise": "Errors and exceptions",
+   "function": "load_config",
+   "code": "def load_config(lines: list[str]) -> dict:\n    \"\"\"Parse all lines into a dict.\n\n    - Skip empty / whitespace-only lines and lines whose first non-space\n      character is \"#\".\n    - If a line is invalid, raise ConfigError whose message starts with\n      \"line N: \" (N counts from 1, comment and blank lines included).\n      Chain it to the original error with `raise ... from err`.\n    - A key that appears twice is an error too: \"line N: duplicate key 'lr'\".\n    \"\"\"\n    config: dict = {}\n    for line_no, line in enumerate(lines):\n        stripped = line.strip()\n        if not stripped or stripped.startswith(\"#\"):\n            continue\n        try:\n            key, value = parse_line(line)\n        except ConfigError as err:\n            raise ConfigError(f\"line {line_no}: {err}\") from err\n        if key in config:\n            raise ConfigError(f\"line {line_no}: duplicate key {key!r}\")\n        config[key] = value\n    return config",
+   "others": [
+    {
+     "signature": "class ConfigError(ValueError):",
+     "summary": "Raised for any problem in a config file."
+    },
+    {
+     "signature": "def parse_value(raw: str):",
+     "summary": "Convert a raw string to the most specific type."
+    },
+    {
+     "signature": "def parse_line(line: str) -> tuple[str, object]:",
+     "summary": "Split \"key = value\" into (key, parsed value)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBlcnJvcnMgYW5kIGV4Y2VwdGlvbnMuIiIiCgoKY2xhc3MgQ29uZmlnRXJyb3IoVmFsdWVFcnJvcik6CiAgICAiIiJSYWlzZWQgZm9yIGFueSBwcm9ibGVtIGluIGEgY29uZmlnIGZpbGUuIiIiCgoKZGVmIHBhcnNlX3ZhbHVlKHJhdzogc3RyKToKICAgIHRleHQgPSByYXcuc3RyaXAoKQogICAgdHJ5OgogICAgICAgIHJldHVybiBpbnQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIHRyeToKICAgICAgICByZXR1cm4gZmxvYXQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIGlmIHRleHQubG93ZXIoKSA9PSAidHJ1ZSI6CiAgICAgICAgcmV0dXJuIFRydWUKICAgIGlmIHRleHQubG93ZXIoKSA9PSAiZmFsc2UiOgogICAgICAgIHJldHVybiBGYWxzZQogICAgcmV0dXJuIHRleHQKCgpkZWYgcGFyc2VfbGluZShsaW5lOiBzdHIpIC0+IHR1cGxlW3N0ciwgb2JqZWN0XToKICAgIGtleSwgc2VwLCByYXdfdmFsdWUgPSBsaW5lLnBhcnRpdGlvbigiPSIpCiAgICBrZXkgPSBrZXkuc3RyaXAoKQogICAgaWYgbm90IHNlcDoKICAgICAgICByYWlzZSBDb25maWdFcnJvcihmIm1pc3NpbmcgJz0nIGluIHtsaW5lIXJ9IikKICAgIGlmIG5vdCBrZXk6CiAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJlbXB0eSBrZXkgaW4ge2xpbmUhcn0iKQogICAgcmV0dXJuIGtleSwgcGFyc2VfdmFsdWUocmF3X3ZhbHVlKQoKCmRlZiBsb2FkX2NvbmZpZyhsaW5lczogbGlzdFtzdHJdKSAtPiBkaWN0OgogICAgY29uZmlnOiBkaWN0ID0ge30KICAgIGZvciBsaW5lX25vLCBsaW5lIGluIGVudW1lcmF0ZShsaW5lcywgc3RhcnQ9MSk6CiAgICAgICAgc3RyaXBwZWQgPSBsaW5lLnN0cmlwKCkKICAgICAgICBpZiBub3Qgc3RyaXBwZWQgb3Igc3RyaXBwZWQuc3RhcnRzd2l0aCgiIyIpOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHRyeToKICAgICAgICAgICAga2V5LCB2YWx1ZSA9IHBhcnNlX2xpbmUobGluZSkKICAgICAgICBleGNlcHQgQ29uZmlnRXJyb3IgYXMgZXJyOgogICAgICAgICAgICByYWlzZSBDb25maWdFcnJvcihmImxpbmUge2xpbmVfbm99OiB7ZXJyfSIpIGZyb20gZXJyCiAgICAgICAgaWYga2V5IGluIGNvbmZpZzoKICAgICAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJsaW5lIHtsaW5lX25vfTogZHVwbGljYXRlIGtleSB7a2V5IXJ9IikKICAgICAgICBjb25maWdba2V5XSA9IHZhbHVlCiAgICByZXR1cm4gY29uZmlnCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBlcnJvcnMgYW5kIGV4Y2VwdGlvbnMuIiIiCgoKY2xhc3MgQ29uZmlnRXJyb3IoVmFsdWVFcnJvcik6CiAgICAiIiJSYWlzZWQgZm9yIGFueSBwcm9ibGVtIGluIGEgY29uZmlnIGZpbGUuIiIiCgoKZGVmIHBhcnNlX3ZhbHVlKHJhdzogc3RyKToKICAgIHRleHQgPSByYXcuc3RyaXAoKQogICAgdHJ5OgogICAgICAgIHJldHVybiBpbnQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIHRyeToKICAgICAgICByZXR1cm4gZmxvYXQodGV4dCkKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKICAgIGlmIHRleHQubG93ZXIoKSA9PSAidHJ1ZSI6CiAgICAgICAgcmV0dXJuIFRydWUKICAgIGlmIHRleHQubG93ZXIoKSA9PSAiZmFsc2UiOgogICAgICAgIHJldHVybiBGYWxzZQogICAgcmV0dXJuIHRleHQKCgpkZWYgcGFyc2VfbGluZShsaW5lOiBzdHIpIC0+IHR1cGxlW3N0ciwgb2JqZWN0XToKICAgIGtleSwgc2VwLCByYXdfdmFsdWUgPSBsaW5lLnBhcnRpdGlvbigiPSIpCiAgICBrZXkgPSBrZXkuc3RyaXAoKQogICAgaWYgbm90IHNlcDoKICAgICAgICByYWlzZSBDb25maWdFcnJvcihmIm1pc3NpbmcgJz0nIGluIHtsaW5lIXJ9IikKICAgIGlmIG5vdCBrZXk6CiAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJlbXB0eSBrZXkgaW4ge2xpbmUhcn0iKQogICAgcmV0dXJuIGtleSwgcGFyc2VfdmFsdWUocmF3X3ZhbHVlKQoKCmRlZiBsb2FkX2NvbmZpZyhsaW5lczogbGlzdFtzdHJdKSAtPiBkaWN0OgogICAgY29uZmlnOiBkaWN0ID0ge30KICAgIGZvciBsaW5lX25vLCBsaW5lIGluIGVudW1lcmF0ZShsaW5lcyk6CiAgICAgICAgc3RyaXBwZWQgPSBsaW5lLnN0cmlwKCkKICAgICAgICBpZiBub3Qgc3RyaXBwZWQgb3Igc3RyaXBwZWQuc3RhcnRzd2l0aCgiIyIpOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHRyeToKICAgICAgICAgICAga2V5LCB2YWx1ZSA9IHBhcnNlX2xpbmUobGluZSkKICAgICAgICBleGNlcHQgQ29uZmlnRXJyb3IgYXMgZXJyOgogICAgICAgICAgICByYWlzZSBDb25maWdFcnJvcihmImxpbmUge2xpbmVfbm99OiB7ZXJyfSIpIGZyb20gZXJyCiAgICAgICAgaWYga2V5IGluIGNvbmZpZzoKICAgICAgICAgICAgcmFpc2UgQ29uZmlnRXJyb3IoZiJsaW5lIHtsaW5lX25vfTogZHVwbGljYXRlIGtleSB7a2V5IXJ9IikKICAgICAgICBjb25maWdba2V5XSA9IHZhbHVlCiAgICByZXR1cm4gY29uZmlnCg==",
+   "witness": "bG9hZF9jb25maWcoWyJhIl0pCg==",
+   "diff": [
+    {
+     "correct": [
+      "    for line_no, line in enumerate(lines, start=1):"
+     ],
+     "buggy": [
+      "    for line_no, line in enumerate(lines):"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/files/empty-as-zero",
+   "kind": "hunt",
+   "exercise": "Files, CSV and JSON",
+   "function": "column_means",
+   "code": "def column_means(csv_path: Path) -> dict[str, float]:\n    \"\"\"Return {column: mean} for every NUMERIC column of a CSV with a header row.\n\n    - A column is numeric if every non-empty cell in it can be read with float().\n    - Empty cells are ignored (they are missing values, not zeros).\n    - Columns with no non-empty cells, and non-numeric columns, are left out.\n\n    For this file:\n        city,temp,rain\n        Izmir,21.5,0\n        Ankara,,2\n        Van,15.5,4\n    column_means(...) == {\"temp\": 18.5, \"rain\": 2.0}\n    \"\"\"\n    sums: dict[str, float] = {}\n    counts: dict[str, int] = {}\n    numeric: dict[str, bool] = {}\n    with open(csv_path, encoding=\"utf-8\", newline=\"\") as f:\n        reader = csv.DictReader(f)\n        for name in reader.fieldnames or []:\n            sums[name], counts[name], numeric[name] = 0.0, 0, True\n        for row in reader:\n            for name, cell in row.items():\n                cell = (cell or \"\").strip()\n                if not numeric[name]:\n                    continue\n                if not cell:\n                    counts[name] += 1\n\n                    continue\n                try:\n                    sums[name] += float(cell)\n                    counts[name] += 1\n                except ValueError:\n                    numeric[name] = False\n    means = {}\n    for name in sums:\n        if numeric[name] and counts[name] > 0:\n            means[name] = sums[name] / counts[name]\n    return means",
+   "others": [
+    {
+     "signature": "def count_lines(path: Path) -> int:",
+     "summary": "Return the number of lines in a text file."
+    },
+    {
+     "signature": "def save_summary(csv_path: Path, json_path: Path) -> dict:",
+     "summary": "Write {\"rows\": <number of data rows>, \"means\": column_means(csv_path)}"
+    }
+   ],
+   "uses_files": true,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBmaWxlcywgY3N2IGFuZCBqc29uLiIiIgoKaW1wb3J0IGNzdgppbXBvcnQganNvbgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgY291bnRfbGluZXMocGF0aDogUGF0aCkgLT4gaW50OgogICAgbiA9IDAKICAgIHdpdGggb3BlbihwYXRoLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGZvciBfIGluIGY6CiAgICAgICAgICAgIG4gKz0gMQogICAgcmV0dXJuIG4KCgpkZWYgY29sdW1uX21lYW5zKGNzdl9wYXRoOiBQYXRoKSAtPiBkaWN0W3N0ciwgZmxvYXRdOgogICAgc3VtczogZGljdFtzdHIsIGZsb2F0XSA9IHt9CiAgICBjb3VudHM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIG51bWVyaWM6IGRpY3Rbc3RyLCBib29sXSA9IHt9CiAgICB3aXRoIG9wZW4oY3N2X3BhdGgsIGVuY29kaW5nPSJ1dGYtOCIsIG5ld2xpbmU9IiIpIGFzIGY6CiAgICAgICAgcmVhZGVyID0gY3N2LkRpY3RSZWFkZXIoZikKICAgICAgICBmb3IgbmFtZSBpbiByZWFkZXIuZmllbGRuYW1lcyBvciBbXToKICAgICAgICAgICAgc3Vtc1tuYW1lXSwgY291bnRzW25hbWVdLCBudW1lcmljW25hbWVdID0gMC4wLCAwLCBUcnVlCiAgICAgICAgZm9yIHJvdyBpbiByZWFkZXI6CiAgICAgICAgICAgIGZvciBuYW1lLCBjZWxsIGluIHJvdy5pdGVtcygpOgogICAgICAgICAgICAgICAgY2VsbCA9IChjZWxsIG9yICIiKS5zdHJpcCgpCiAgICAgICAgICAgICAgICBpZiBub3QgY2VsbCBvciBub3QgbnVtZXJpY1tuYW1lXToKICAgICAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgICAgIHN1bXNbbmFtZV0gKz0gZmxvYXQoY2VsbCkKICAgICAgICAgICAgICAgICAgICBjb3VudHNbbmFtZV0gKz0gMQogICAgICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICAgICAgbnVtZXJpY1tuYW1lXSA9IEZhbHNlCiAgICBtZWFucyA9IHt9CiAgICBmb3IgbmFtZSBpbiBzdW1zOgogICAgICAgIGlmIG51bWVyaWNbbmFtZV0gYW5kIGNvdW50c1tuYW1lXSA+IDA6CiAgICAgICAgICAgIG1lYW5zW25hbWVdID0gc3Vtc1tuYW1lXSAvIGNvdW50c1tuYW1lXQogICAgcmV0dXJuIG1lYW5zCgoKZGVmIHNhdmVfc3VtbWFyeShjc3ZfcGF0aDogUGF0aCwganNvbl9wYXRoOiBQYXRoKSAtPiBkaWN0OgogICAgd2l0aCBvcGVuKGNzdl9wYXRoLCBlbmNvZGluZz0idXRmLTgiLCBuZXdsaW5lPSIiKSBhcyBmOgogICAgICAgIHJvd3MgPSBzdW0oMSBmb3IgXyBpbiBjc3YuRGljdFJlYWRlcihmKSkKICAgIHN1bW1hcnkgPSB7InJvd3MiOiByb3dzLCAibWVhbnMiOiBjb2x1bW5fbWVhbnMoY3N2X3BhdGgpfQogICAganNvbl9wYXRoID0gUGF0aChqc29uX3BhdGgpCiAgICBqc29uX3BhdGgucGFyZW50Lm1rZGlyKHBhcmVudHM9VHJ1ZSwgZXhpc3Rfb2s9VHJ1ZSkKICAgIHdpdGggb3Blbihqc29uX3BhdGgsICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICBqc29uLmR1bXAoc3VtbWFyeSwgZiwgaW5kZW50PTIpCiAgICByZXR1cm4gc3VtbWFyeQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBmaWxlcywgY3N2IGFuZCBqc29uLiIiIgoKaW1wb3J0IGNzdgppbXBvcnQganNvbgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgY291bnRfbGluZXMocGF0aDogUGF0aCkgLT4gaW50OgogICAgbiA9IDAKICAgIHdpdGggb3BlbihwYXRoLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGZvciBfIGluIGY6CiAgICAgICAgICAgIG4gKz0gMQogICAgcmV0dXJuIG4KCgpkZWYgY29sdW1uX21lYW5zKGNzdl9wYXRoOiBQYXRoKSAtPiBkaWN0W3N0ciwgZmxvYXRdOgogICAgc3VtczogZGljdFtzdHIsIGZsb2F0XSA9IHt9CiAgICBjb3VudHM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIG51bWVyaWM6IGRpY3Rbc3RyLCBib29sXSA9IHt9CiAgICB3aXRoIG9wZW4oY3N2X3BhdGgsIGVuY29kaW5nPSJ1dGYtOCIsIG5ld2xpbmU9IiIpIGFzIGY6CiAgICAgICAgcmVhZGVyID0gY3N2LkRpY3RSZWFkZXIoZikKICAgICAgICBmb3IgbmFtZSBpbiByZWFkZXIuZmllbGRuYW1lcyBvciBbXToKICAgICAgICAgICAgc3Vtc1tuYW1lXSwgY291bnRzW25hbWVdLCBudW1lcmljW25hbWVdID0gMC4wLCAwLCBUcnVlCiAgICAgICAgZm9yIHJvdyBpbiByZWFkZXI6CiAgICAgICAgICAgIGZvciBuYW1lLCBjZWxsIGluIHJvdy5pdGVtcygpOgogICAgICAgICAgICAgICAgY2VsbCA9IChjZWxsIG9yICIiKS5zdHJpcCgpCiAgICAgICAgICAgICAgICBpZiBub3QgbnVtZXJpY1tuYW1lXToKICAgICAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICAgICAgaWYgbm90IGNlbGw6CiAgICAgICAgICAgICAgICAgICAgY291bnRzW25hbWVdICs9IDEKCiAgICAgICAgICAgICAgICAgICAgY29udGludWUKICAgICAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgICAgICBzdW1zW25hbWVdICs9IGZsb2F0KGNlbGwpCiAgICAgICAgICAgICAgICAgICAgY291bnRzW25hbWVdICs9IDEKICAgICAgICAgICAgICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgICAgICAgICAgICAgIG51bWVyaWNbbmFtZV0gPSBGYWxzZQogICAgbWVhbnMgPSB7fQogICAgZm9yIG5hbWUgaW4gc3VtczoKICAgICAgICBpZiBudW1lcmljW25hbWVdIGFuZCBjb3VudHNbbmFtZV0gPiAwOgogICAgICAgICAgICBtZWFuc1tuYW1lXSA9IHN1bXNbbmFtZV0gLyBjb3VudHNbbmFtZV0KICAgIHJldHVybiBtZWFucwoKCmRlZiBzYXZlX3N1bW1hcnkoY3N2X3BhdGg6IFBhdGgsIGpzb25fcGF0aDogUGF0aCkgLT4gZGljdDoKICAgIHdpdGggb3Blbihjc3ZfcGF0aCwgZW5jb2Rpbmc9InV0Zi04IiwgbmV3bGluZT0iIikgYXMgZjoKICAgICAgICByb3dzID0gc3VtKDEgZm9yIF8gaW4gY3N2LkRpY3RSZWFkZXIoZikpCiAgICBzdW1tYXJ5ID0geyJyb3dzIjogcm93cywgIm1lYW5zIjogY29sdW1uX21lYW5zKGNzdl9wYXRoKX0KICAgIGpzb25fcGF0aCA9IFBhdGgoanNvbl9wYXRoKQogICAganNvbl9wYXRoLnBhcmVudC5ta2RpcihwYXJlbnRzPVRydWUsIGV4aXN0X29rPVRydWUpCiAgICB3aXRoIG9wZW4oanNvbl9wYXRoLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAganNvbi5kdW1wKHN1bW1hcnksIGYsIGluZGVudD0yKQogICAgcmV0dXJuIHN1bW1hcnkK",
+   "witness": "ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnAgPSBQYXRoKCJhLmNzdiIpCnAud3JpdGVfdGV4dCgieCx5XG4yLDFcbiwxXG40LDFcbiIpCmNvbHVtbl9tZWFucyhwKQo=",
+   "diff": [
+    {
+     "correct": [
+      "                if not cell or not numeric[name]:"
+     ],
+     "buggy": [
+      "                if not numeric[name]:",
+      "                    continue",
+      "                if not cell:",
+      "                    counts[name] += 1",
+      ""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/files/no-mkdir",
+   "kind": "hunt",
+   "exercise": "Files, CSV and JSON",
+   "function": "save_summary",
+   "code": "def save_summary(csv_path: Path, json_path: Path) -> dict:\n    \"\"\"Write {\"rows\": <number of data rows>, \"means\": column_means(csv_path)}\n    to json_path as JSON (indent=2) and return the same dict.\n\n    Create the parent folders of json_path if they do not exist.\n    \"\"\"\n    with open(csv_path, encoding=\"utf-8\", newline=\"\") as f:\n        rows = sum(1 for _ in csv.DictReader(f))\n    summary = {\"rows\": rows, \"means\": column_means(csv_path)}\n    json_path = Path(json_path)\n    with open(json_path, \"w\", encoding=\"utf-8\") as f:\n        json.dump(summary, f, indent=2)\n    return summary",
+   "others": [
+    {
+     "signature": "def count_lines(path: Path) -> int:",
+     "summary": "Return the number of lines in a text file."
+    },
+    {
+     "signature": "def column_means(csv_path: Path) -> dict[str, float]:",
+     "summary": "Return {column: mean} for every NUMERIC column of a CSV with a header row."
+    }
+   ],
+   "uses_files": true,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBmaWxlcywgY3N2IGFuZCBqc29uLiIiIgoKaW1wb3J0IGNzdgppbXBvcnQganNvbgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgY291bnRfbGluZXMocGF0aDogUGF0aCkgLT4gaW50OgogICAgbiA9IDAKICAgIHdpdGggb3BlbihwYXRoLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGZvciBfIGluIGY6CiAgICAgICAgICAgIG4gKz0gMQogICAgcmV0dXJuIG4KCgpkZWYgY29sdW1uX21lYW5zKGNzdl9wYXRoOiBQYXRoKSAtPiBkaWN0W3N0ciwgZmxvYXRdOgogICAgc3VtczogZGljdFtzdHIsIGZsb2F0XSA9IHt9CiAgICBjb3VudHM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIG51bWVyaWM6IGRpY3Rbc3RyLCBib29sXSA9IHt9CiAgICB3aXRoIG9wZW4oY3N2X3BhdGgsIGVuY29kaW5nPSJ1dGYtOCIsIG5ld2xpbmU9IiIpIGFzIGY6CiAgICAgICAgcmVhZGVyID0gY3N2LkRpY3RSZWFkZXIoZikKICAgICAgICBmb3IgbmFtZSBpbiByZWFkZXIuZmllbGRuYW1lcyBvciBbXToKICAgICAgICAgICAgc3Vtc1tuYW1lXSwgY291bnRzW25hbWVdLCBudW1lcmljW25hbWVdID0gMC4wLCAwLCBUcnVlCiAgICAgICAgZm9yIHJvdyBpbiByZWFkZXI6CiAgICAgICAgICAgIGZvciBuYW1lLCBjZWxsIGluIHJvdy5pdGVtcygpOgogICAgICAgICAgICAgICAgY2VsbCA9IChjZWxsIG9yICIiKS5zdHJpcCgpCiAgICAgICAgICAgICAgICBpZiBub3QgY2VsbCBvciBub3QgbnVtZXJpY1tuYW1lXToKICAgICAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgICAgIHN1bXNbbmFtZV0gKz0gZmxvYXQoY2VsbCkKICAgICAgICAgICAgICAgICAgICBjb3VudHNbbmFtZV0gKz0gMQogICAgICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICAgICAgbnVtZXJpY1tuYW1lXSA9IEZhbHNlCiAgICBtZWFucyA9IHt9CiAgICBmb3IgbmFtZSBpbiBzdW1zOgogICAgICAgIGlmIG51bWVyaWNbbmFtZV0gYW5kIGNvdW50c1tuYW1lXSA+IDA6CiAgICAgICAgICAgIG1lYW5zW25hbWVdID0gc3Vtc1tuYW1lXSAvIGNvdW50c1tuYW1lXQogICAgcmV0dXJuIG1lYW5zCgoKZGVmIHNhdmVfc3VtbWFyeShjc3ZfcGF0aDogUGF0aCwganNvbl9wYXRoOiBQYXRoKSAtPiBkaWN0OgogICAgd2l0aCBvcGVuKGNzdl9wYXRoLCBlbmNvZGluZz0idXRmLTgiLCBuZXdsaW5lPSIiKSBhcyBmOgogICAgICAgIHJvd3MgPSBzdW0oMSBmb3IgXyBpbiBjc3YuRGljdFJlYWRlcihmKSkKICAgIHN1bW1hcnkgPSB7InJvd3MiOiByb3dzLCAibWVhbnMiOiBjb2x1bW5fbWVhbnMoY3N2X3BhdGgpfQogICAganNvbl9wYXRoID0gUGF0aChqc29uX3BhdGgpCiAgICBqc29uX3BhdGgucGFyZW50Lm1rZGlyKHBhcmVudHM9VHJ1ZSwgZXhpc3Rfb2s9VHJ1ZSkKICAgIHdpdGggb3Blbihqc29uX3BhdGgsICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICBqc29uLmR1bXAoc3VtbWFyeSwgZiwgaW5kZW50PTIpCiAgICByZXR1cm4gc3VtbWFyeQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBmaWxlcywgY3N2IGFuZCBqc29uLiIiIgoKaW1wb3J0IGNzdgppbXBvcnQganNvbgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgY291bnRfbGluZXMocGF0aDogUGF0aCkgLT4gaW50OgogICAgbiA9IDAKICAgIHdpdGggb3BlbihwYXRoLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGZvciBfIGluIGY6CiAgICAgICAgICAgIG4gKz0gMQogICAgcmV0dXJuIG4KCgpkZWYgY29sdW1uX21lYW5zKGNzdl9wYXRoOiBQYXRoKSAtPiBkaWN0W3N0ciwgZmxvYXRdOgogICAgc3VtczogZGljdFtzdHIsIGZsb2F0XSA9IHt9CiAgICBjb3VudHM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIG51bWVyaWM6IGRpY3Rbc3RyLCBib29sXSA9IHt9CiAgICB3aXRoIG9wZW4oY3N2X3BhdGgsIGVuY29kaW5nPSJ1dGYtOCIsIG5ld2xpbmU9IiIpIGFzIGY6CiAgICAgICAgcmVhZGVyID0gY3N2LkRpY3RSZWFkZXIoZikKICAgICAgICBmb3IgbmFtZSBpbiByZWFkZXIuZmllbGRuYW1lcyBvciBbXToKICAgICAgICAgICAgc3Vtc1tuYW1lXSwgY291bnRzW25hbWVdLCBudW1lcmljW25hbWVdID0gMC4wLCAwLCBUcnVlCiAgICAgICAgZm9yIHJvdyBpbiByZWFkZXI6CiAgICAgICAgICAgIGZvciBuYW1lLCBjZWxsIGluIHJvdy5pdGVtcygpOgogICAgICAgICAgICAgICAgY2VsbCA9IChjZWxsIG9yICIiKS5zdHJpcCgpCiAgICAgICAgICAgICAgICBpZiBub3QgY2VsbCBvciBub3QgbnVtZXJpY1tuYW1lXToKICAgICAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgICAgIHN1bXNbbmFtZV0gKz0gZmxvYXQoY2VsbCkKICAgICAgICAgICAgICAgICAgICBjb3VudHNbbmFtZV0gKz0gMQogICAgICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICAgICAgbnVtZXJpY1tuYW1lXSA9IEZhbHNlCiAgICBtZWFucyA9IHt9CiAgICBmb3IgbmFtZSBpbiBzdW1zOgogICAgICAgIGlmIG51bWVyaWNbbmFtZV0gYW5kIGNvdW50c1tuYW1lXSA+IDA6CiAgICAgICAgICAgIG1lYW5zW25hbWVdID0gc3Vtc1tuYW1lXSAvIGNvdW50c1tuYW1lXQogICAgcmV0dXJuIG1lYW5zCgoKZGVmIHNhdmVfc3VtbWFyeShjc3ZfcGF0aDogUGF0aCwganNvbl9wYXRoOiBQYXRoKSAtPiBkaWN0OgogICAgd2l0aCBvcGVuKGNzdl9wYXRoLCBlbmNvZGluZz0idXRmLTgiLCBuZXdsaW5lPSIiKSBhcyBmOgogICAgICAgIHJvd3MgPSBzdW0oMSBmb3IgXyBpbiBjc3YuRGljdFJlYWRlcihmKSkKICAgIHN1bW1hcnkgPSB7InJvd3MiOiByb3dzLCAibWVhbnMiOiBjb2x1bW5fbWVhbnMoY3N2X3BhdGgpfQogICAganNvbl9wYXRoID0gUGF0aChqc29uX3BhdGgpCiAgICB3aXRoIG9wZW4oanNvbl9wYXRoLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAganNvbi5kdW1wKHN1bW1hcnksIGYsIGluZGVudD0yKQogICAgcmV0dXJuIHN1bW1hcnkK",
+   "witness": "ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoClBhdGgoImEuY3N2Iikud3JpdGVfdGV4dCgieFxuMVxuIikKc2F2ZV9zdW1tYXJ5KFBhdGgoImEuY3N2IiksIFBhdGgoInllbmkvYWx0L28uanNvbiIpKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    json_path.parent.mkdir(parents=True, exist_ok=True)"
+     ],
+     "buggy": []
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/stdlib/global-seed",
+   "kind": "hunt",
+   "exercise": "Standard library",
+   "function": "shuffled",
+   "code": "def shuffled(items: list, seed: int) -> list:\n    \"\"\"Return a NEW shuffled copy of items. The input must not change.\n\n    - The same seed always gives the same order (reproducible experiments).\n    - It must NOT touch Python's global random state: code elsewhere that\n      called random.seed(...) must get the same numbers whether or not\n      shuffled() was called in between. Use a private random.Random(seed).\n    \"\"\"\n    copy = list(items)\n    random.seed(seed)\n    random.shuffle(copy)\n    return copy",
+   "others": [
+    {
+     "signature": "def mean_and_stdev(values: list[float]) -> tuple[float, float]:",
+     "summary": "Return (mean, sample standard deviation) of values."
+    },
+    {
+     "signature": "def days_between(start: str, end: str) -> int:",
+     "summary": "Return the number of days from start to end (dates as \"YYYY-MM-DD\")."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFuZGFyZCBsaWJyYXJ5LiIiIgoKaW1wb3J0IGRhdGV0aW1lCmltcG9ydCByYW5kb20KaW1wb3J0IHN0YXRpc3RpY3MKCgpkZWYgbWVhbl9hbmRfc3RkZXYodmFsdWVzOiBsaXN0W2Zsb2F0XSkgLT4gdHVwbGVbZmxvYXQsIGZsb2F0XToKICAgICMgc3RhdGlzdGljcy5zdGRldiByYWlzZXMgU3RhdGlzdGljc0Vycm9yIChhIFZhbHVlRXJyb3Igc3ViY2xhc3MpIGZvciA8IDIgdmFsdWVzCiAgICByZXR1cm4gc3RhdGlzdGljcy5tZWFuKHZhbHVlcyksIHN0YXRpc3RpY3Muc3RkZXYodmFsdWVzKQoKCmRlZiBzaHVmZmxlZChpdGVtczogbGlzdCwgc2VlZDogaW50KSAtPiBsaXN0OgogICAgY29weSA9IGxpc3QoaXRlbXMpCiAgICByYW5kb20uUmFuZG9tKHNlZWQpLnNodWZmbGUoY29weSkKICAgIHJldHVybiBjb3B5CgoKZGVmIGRheXNfYmV0d2VlbihzdGFydDogc3RyLCBlbmQ6IHN0cikgLT4gaW50OgogICAgZDAgPSBkYXRldGltZS5kYXRlLmZyb21pc29mb3JtYXQoc3RhcnQpCiAgICBkMSA9IGRhdGV0aW1lLmRhdGUuZnJvbWlzb2Zvcm1hdChlbmQpCiAgICByZXR1cm4gKGQxIC0gZDApLmRheXMK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFuZGFyZCBsaWJyYXJ5LiIiIgoKaW1wb3J0IGRhdGV0aW1lCmltcG9ydCByYW5kb20KaW1wb3J0IHN0YXRpc3RpY3MKCgpkZWYgbWVhbl9hbmRfc3RkZXYodmFsdWVzOiBsaXN0W2Zsb2F0XSkgLT4gdHVwbGVbZmxvYXQsIGZsb2F0XToKICAgICMgc3RhdGlzdGljcy5zdGRldiByYWlzZXMgU3RhdGlzdGljc0Vycm9yIChhIFZhbHVlRXJyb3Igc3ViY2xhc3MpIGZvciA8IDIgdmFsdWVzCiAgICByZXR1cm4gc3RhdGlzdGljcy5tZWFuKHZhbHVlcyksIHN0YXRpc3RpY3Muc3RkZXYodmFsdWVzKQoKCmRlZiBzaHVmZmxlZChpdGVtczogbGlzdCwgc2VlZDogaW50KSAtPiBsaXN0OgogICAgY29weSA9IGxpc3QoaXRlbXMpCiAgICByYW5kb20uc2VlZChzZWVkKQogICAgcmFuZG9tLnNodWZmbGUoY29weSkKICAgIHJldHVybiBjb3B5CgoKZGVmIGRheXNfYmV0d2VlbihzdGFydDogc3RyLCBlbmQ6IHN0cikgLT4gaW50OgogICAgZDAgPSBkYXRldGltZS5kYXRlLmZyb21pc29mb3JtYXQoc3RhcnQpCiAgICBkMSA9IGRhdGV0aW1lLmRhdGUuZnJvbWlzb2Zvcm1hdChlbmQpCiAgICByZXR1cm4gKGQxIC0gZDApLmRheXMK",
+   "witness": "aW1wb3J0IHJhbmRvbQpyYW5kb20uc2VlZCgxKQpzaHVmZmxlZChbMSwgMiwgM10sIHNlZWQ9NSkKcmFuZG9tLnJhbmRvbSgpCg==",
+   "diff": [
+    {
+     "correct": [
+      "    random.Random(seed).shuffle(copy)"
+     ],
+     "buggy": [
+      "    random.seed(seed)",
+      "    random.shuffle(copy)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/hunt/stdlib/pstdev",
+   "kind": "hunt",
+   "exercise": "Standard library",
+   "function": "mean_and_stdev",
+   "code": "def mean_and_stdev(values: list[float]) -> tuple[float, float]:\n    \"\"\"Return (mean, sample standard deviation) of values.\n\n    mean_and_stdev([2, 4, 4, 4, 5, 5, 7, 9]) == (5.0, 2.138...)\n    Raise ValueError if there are fewer than two values. (Check what\n    statistics.stdev raises in that case - you may not need your own check.)\n    \"\"\"\n    return statistics.mean(values), statistics.pstdev(values)",
+   "others": [
+    {
+     "signature": "def shuffled(items: list, seed: int) -> list:",
+     "summary": "Return a NEW shuffled copy of items. The input must not change."
+    },
+    {
+     "signature": "def days_between(start: str, end: str) -> int:",
+     "summary": "Return the number of days from start to end (dates as \"YYYY-MM-DD\")."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFuZGFyZCBsaWJyYXJ5LiIiIgoKaW1wb3J0IGRhdGV0aW1lCmltcG9ydCByYW5kb20KaW1wb3J0IHN0YXRpc3RpY3MKCgpkZWYgbWVhbl9hbmRfc3RkZXYodmFsdWVzOiBsaXN0W2Zsb2F0XSkgLT4gdHVwbGVbZmxvYXQsIGZsb2F0XToKICAgICMgc3RhdGlzdGljcy5zdGRldiByYWlzZXMgU3RhdGlzdGljc0Vycm9yIChhIFZhbHVlRXJyb3Igc3ViY2xhc3MpIGZvciA8IDIgdmFsdWVzCiAgICByZXR1cm4gc3RhdGlzdGljcy5tZWFuKHZhbHVlcyksIHN0YXRpc3RpY3Muc3RkZXYodmFsdWVzKQoKCmRlZiBzaHVmZmxlZChpdGVtczogbGlzdCwgc2VlZDogaW50KSAtPiBsaXN0OgogICAgY29weSA9IGxpc3QoaXRlbXMpCiAgICByYW5kb20uUmFuZG9tKHNlZWQpLnNodWZmbGUoY29weSkKICAgIHJldHVybiBjb3B5CgoKZGVmIGRheXNfYmV0d2VlbihzdGFydDogc3RyLCBlbmQ6IHN0cikgLT4gaW50OgogICAgZDAgPSBkYXRldGltZS5kYXRlLmZyb21pc29mb3JtYXQoc3RhcnQpCiAgICBkMSA9IGRhdGV0aW1lLmRhdGUuZnJvbWlzb2Zvcm1hdChlbmQpCiAgICByZXR1cm4gKGQxIC0gZDApLmRheXMK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFuZGFyZCBsaWJyYXJ5LiIiIgoKaW1wb3J0IGRhdGV0aW1lCmltcG9ydCByYW5kb20KaW1wb3J0IHN0YXRpc3RpY3MKCgpkZWYgbWVhbl9hbmRfc3RkZXYodmFsdWVzOiBsaXN0W2Zsb2F0XSkgLT4gdHVwbGVbZmxvYXQsIGZsb2F0XToKICAgICMgc3RhdGlzdGljcy5zdGRldiByYWlzZXMgU3RhdGlzdGljc0Vycm9yIChhIFZhbHVlRXJyb3Igc3ViY2xhc3MpIGZvciA8IDIgdmFsdWVzCiAgICByZXR1cm4gc3RhdGlzdGljcy5tZWFuKHZhbHVlcyksIHN0YXRpc3RpY3MucHN0ZGV2KHZhbHVlcykKCgpkZWYgc2h1ZmZsZWQoaXRlbXM6IGxpc3QsIHNlZWQ6IGludCkgLT4gbGlzdDoKICAgIGNvcHkgPSBsaXN0KGl0ZW1zKQogICAgcmFuZG9tLlJhbmRvbShzZWVkKS5zaHVmZmxlKGNvcHkpCiAgICByZXR1cm4gY29weQoKCmRlZiBkYXlzX2JldHdlZW4oc3RhcnQ6IHN0ciwgZW5kOiBzdHIpIC0+IGludDoKICAgIGQwID0gZGF0ZXRpbWUuZGF0ZS5mcm9taXNvZm9ybWF0KHN0YXJ0KQogICAgZDEgPSBkYXRldGltZS5kYXRlLmZyb21pc29mb3JtYXQoZW5kKQogICAgcmV0dXJuIChkMSAtIGQwKS5kYXlzCg==",
+   "witness": "bWVhbl9hbmRfc3RkZXYoWzEsIDIsIDMsIDRdKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    return statistics.mean(values), statistics.stdev(values)"
+     ],
+     "buggy": [
+      "    return statistics.mean(values), statistics.pstdev(values)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core/verify/ai-review",
+   "kind": "verify",
+   "title": "Three helpers an assistant wrote",
+   "instructions": "An AI assistant wrote these three helpers. The docstrings are the specification; trust them, not the code. Each function hides one bug. Write assert lines that pass on the correct version and fail on each buggy one.",
+   "spec": "",
+   "visible": "def dedupe(items, seen=[]):\n    \"\"\"Return a new list with duplicates removed, keeping the first\n    occurrence of every item in its original order.\n\n    dedupe([3, 1, 3, 2, 1]) == [3, 1, 2]\n    Each call is independent of earlier calls.\n    \"\"\"\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.append(item)\n            result.append(item)\n    return result\n\n\ndef window_sums(values, window):\n    \"\"\"Return the sum of every run of `window` consecutive values.\n\n    window_sums([1, 2, 3, 4], 2) == [3, 5, 7]\n    window_sums([1, 2, 3], 3) == [6]\n    If window > len(values), return [].\n    \"\"\"\n    sums = []\n    for i in range(len(values) - window):\n        sums.append(sum(values[i:i + window]))\n    return sums\n\n\ndef scale_rows(rows, factor):\n    \"\"\"Return a NEW list of rows in which every number is multiplied by factor.\n\n    scale_rows([[1, 2], [3]], 10) == [[10, 20], [30]]\n    The input `rows` must not change.\n    \"\"\"\n    result = rows.copy()\n    for row in result:\n        for j in range(len(row)):\n            row[j] = row[j] * factor\n    return result",
+   "labels": {
+    "dedupe": "dedupe bug",
+    "window_sums": "window_sums bug",
+    "scale_rows": "scale_rows bug"
+   },
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByZXZpZXcgY29kZSB3cml0dGVuIGJ5IGFuIGFpIGFzc2lzdGFudC4iIiIKCgpkZWYgZGVkdXBlKGl0ZW1zKToKICAgICMgQnVnIDE6IG11dGFibGUgZGVmYXVsdCBhcmd1bWVudC4gVGhlIGxpc3Qgd2FzIGNyZWF0ZWQgb25jZSwgYXQgZGVmIHRpbWUsCiAgICAjIGFuZCBzaGFyZWQgYnkgZXZlcnkgY2FsbC4gRml4OiBubyBzaGFyZWQgc3RhdGUgYXQgYWxsOyBhIGxvY2FsIHNldCBhbHNvCiAgICAjIG1ha2VzIG1lbWJlcnNoaXAgY2hlY2tzIE8oMSksIHNvIHRoZSB3aG9sZSBmdW5jdGlvbiBpcyBPKG4pLgogICAgc2Vlbl9zZXQgPSBzZXQoKQogICAgcmVzdWx0ID0gW10KICAgIGZvciBpdGVtIGluIGl0ZW1zOgogICAgICAgIGlmIGl0ZW0gbm90IGluIHNlZW5fc2V0OgogICAgICAgICAgICBzZWVuX3NldC5hZGQoaXRlbSkKICAgICAgICAgICAgcmVzdWx0LmFwcGVuZChpdGVtKQogICAgcmV0dXJuIHJlc3VsdAoKCmRlZiB3aW5kb3dfc3Vtcyh2YWx1ZXMsIHdpbmRvdyk6CiAgICAjIEJ1ZyAyOiBvZmYtYnktb25lLiBUaGVyZSBhcmUgbGVuKHZhbHVlcykgLSB3aW5kb3cgKyAxIHdpbmRvd3MuCiAgICBpZiB3aW5kb3cgPiBsZW4odmFsdWVzKToKICAgICAgICByZXR1cm4gW10KICAgIHN1bXMgPSBbXQogICAgZm9yIGkgaW4gcmFuZ2UobGVuKHZhbHVlcykgLSB3aW5kb3cgKyAxKToKICAgICAgICBzdW1zLmFwcGVuZChzdW0odmFsdWVzW2k6aSArIHdpbmRvd10pKQogICAgcmV0dXJuIHN1bXMKCgpkZWYgc2NhbGVfcm93cyhyb3dzLCBmYWN0b3IpOgogICAgIyBCdWcgMzogcm93cy5jb3B5KCkgaXMgYSBzaGFsbG93IGNvcHk7IHRoZSBpbm5lciBsaXN0cyB3ZXJlIHNoYXJlZCwgc28KICAgICMgdGhlIGlucHV0IHdhcyBtb2RpZmllZC4gRml4OiBidWlsZCBuZXcgaW5uZXIgbGlzdHMuCiAgICByZXN1bHQgPSBbXQogICAgZm9yIHJvdyBpbiByb3dzOgogICAgICAgIG5ld19yb3cgPSBbXQogICAgICAgIGZvciB4IGluIHJvdzoKICAgICAgICAgICAgbmV3X3Jvdy5hcHBlbmQoeCAqIGZhY3RvcikKICAgICAgICByZXN1bHQuYXBwZW5kKG5ld19yb3cpCiAgICByZXR1cm4gcmVzdWx0Cg==",
+   "versions": {
+    "dedupe": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByZXZpZXcgY29kZSB3cml0dGVuIGJ5IGFuIGFpIGFzc2lzdGFudC4iIiIKCgpkZWYgZGVkdXBlKGl0ZW1zLCBzZWVuPVtdKToKICAgICIiIlJldHVybiBhIG5ldyBsaXN0IHdpdGggZHVwbGljYXRlcyByZW1vdmVkLCBrZWVwaW5nIHRoZSBmaXJzdAogICAgb2NjdXJyZW5jZSBvZiBldmVyeSBpdGVtIGluIGl0cyBvcmlnaW5hbCBvcmRlci4KCiAgICBkZWR1cGUoWzMsIDEsIDMsIDIsIDFdKSA9PSBbMywgMSwgMl0KICAgIEVhY2ggY2FsbCBpcyBpbmRlcGVuZGVudCBvZiBlYXJsaWVyIGNhbGxzLgogICAgIiIiCiAgICByZXN1bHQgPSBbXQogICAgZm9yIGl0ZW0gaW4gaXRlbXM6CiAgICAgICAgaWYgaXRlbSBub3QgaW4gc2VlbjoKICAgICAgICAgICAgc2Vlbi5hcHBlbmQoaXRlbSkKICAgICAgICAgICAgcmVzdWx0LmFwcGVuZChpdGVtKQogICAgcmV0dXJuIHJlc3VsdAoKCmRlZiB3aW5kb3dfc3Vtcyh2YWx1ZXMsIHdpbmRvdyk6CiAgICAjIEJ1ZyAyOiBvZmYtYnktb25lLiBUaGVyZSBhcmUgbGVuKHZhbHVlcykgLSB3aW5kb3cgKyAxIHdpbmRvd3MuCiAgICBpZiB3aW5kb3cgPiBsZW4odmFsdWVzKToKICAgICAgICByZXR1cm4gW10KICAgIHN1bXMgPSBbXQogICAgZm9yIGkgaW4gcmFuZ2UobGVuKHZhbHVlcykgLSB3aW5kb3cgKyAxKToKICAgICAgICBzdW1zLmFwcGVuZChzdW0odmFsdWVzW2k6aSArIHdpbmRvd10pKQogICAgcmV0dXJuIHN1bXMKCgpkZWYgc2NhbGVfcm93cyhyb3dzLCBmYWN0b3IpOgogICAgIyBCdWcgMzogcm93cy5jb3B5KCkgaXMgYSBzaGFsbG93IGNvcHk7IHRoZSBpbm5lciBsaXN0cyB3ZXJlIHNoYXJlZCwgc28KICAgICMgdGhlIGlucHV0IHdhcyBtb2RpZmllZC4gRml4OiBidWlsZCBuZXcgaW5uZXIgbGlzdHMuCiAgICByZXN1bHQgPSBbXQogICAgZm9yIHJvdyBpbiByb3dzOgogICAgICAgIG5ld19yb3cgPSBbXQogICAgICAgIGZvciB4IGluIHJvdzoKICAgICAgICAgICAgbmV3X3Jvdy5hcHBlbmQoeCAqIGZhY3RvcikKICAgICAgICByZXN1bHQuYXBwZW5kKG5ld19yb3cpCiAgICByZXR1cm4gcmVzdWx0Cg==",
+    "window_sums": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByZXZpZXcgY29kZSB3cml0dGVuIGJ5IGFuIGFpIGFzc2lzdGFudC4iIiIKCgpkZWYgZGVkdXBlKGl0ZW1zKToKICAgICMgQnVnIDE6IG11dGFibGUgZGVmYXVsdCBhcmd1bWVudC4gVGhlIGxpc3Qgd2FzIGNyZWF0ZWQgb25jZSwgYXQgZGVmIHRpbWUsCiAgICAjIGFuZCBzaGFyZWQgYnkgZXZlcnkgY2FsbC4gRml4OiBubyBzaGFyZWQgc3RhdGUgYXQgYWxsOyBhIGxvY2FsIHNldCBhbHNvCiAgICAjIG1ha2VzIG1lbWJlcnNoaXAgY2hlY2tzIE8oMSksIHNvIHRoZSB3aG9sZSBmdW5jdGlvbiBpcyBPKG4pLgogICAgc2Vlbl9zZXQgPSBzZXQoKQogICAgcmVzdWx0ID0gW10KICAgIGZvciBpdGVtIGluIGl0ZW1zOgogICAgICAgIGlmIGl0ZW0gbm90IGluIHNlZW5fc2V0OgogICAgICAgICAgICBzZWVuX3NldC5hZGQoaXRlbSkKICAgICAgICAgICAgcmVzdWx0LmFwcGVuZChpdGVtKQogICAgcmV0dXJuIHJlc3VsdAoKCmRlZiB3aW5kb3dfc3Vtcyh2YWx1ZXMsIHdpbmRvdyk6CiAgICAiIiJSZXR1cm4gdGhlIHN1bSBvZiBldmVyeSBydW4gb2YgYHdpbmRvd2AgY29uc2VjdXRpdmUgdmFsdWVzLgoKICAgIHdpbmRvd19zdW1zKFsxLCAyLCAzLCA0XSwgMikgPT0gWzMsIDUsIDddCiAgICB3aW5kb3dfc3VtcyhbMSwgMiwgM10sIDMpID09IFs2XQogICAgSWYgd2luZG93ID4gbGVuKHZhbHVlcyksIHJldHVybiBbXS4KICAgICIiIgogICAgc3VtcyA9IFtdCiAgICBmb3IgaSBpbiByYW5nZShsZW4odmFsdWVzKSAtIHdpbmRvdyk6CiAgICAgICAgc3Vtcy5hcHBlbmQoc3VtKHZhbHVlc1tpOmkgKyB3aW5kb3ddKSkKICAgIHJldHVybiBzdW1zCgoKZGVmIHNjYWxlX3Jvd3Mocm93cywgZmFjdG9yKToKICAgICMgQnVnIDM6IHJvd3MuY29weSgpIGlzIGEgc2hhbGxvdyBjb3B5OyB0aGUgaW5uZXIgbGlzdHMgd2VyZSBzaGFyZWQsIHNvCiAgICAjIHRoZSBpbnB1dCB3YXMgbW9kaWZpZWQuIEZpeDogYnVpbGQgbmV3IGlubmVyIGxpc3RzLgogICAgcmVzdWx0ID0gW10KICAgIGZvciByb3cgaW4gcm93czoKICAgICAgICBuZXdfcm93ID0gW10KICAgICAgICBmb3IgeCBpbiByb3c6CiAgICAgICAgICAgIG5ld19yb3cuYXBwZW5kKHggKiBmYWN0b3IpCiAgICAgICAgcmVzdWx0LmFwcGVuZChuZXdfcm93KQogICAgcmV0dXJuIHJlc3VsdAo=",
+    "scale_rows": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByZXZpZXcgY29kZSB3cml0dGVuIGJ5IGFuIGFpIGFzc2lzdGFudC4iIiIKCgpkZWYgZGVkdXBlKGl0ZW1zKToKICAgICMgQnVnIDE6IG11dGFibGUgZGVmYXVsdCBhcmd1bWVudC4gVGhlIGxpc3Qgd2FzIGNyZWF0ZWQgb25jZSwgYXQgZGVmIHRpbWUsCiAgICAjIGFuZCBzaGFyZWQgYnkgZXZlcnkgY2FsbC4gRml4OiBubyBzaGFyZWQgc3RhdGUgYXQgYWxsOyBhIGxvY2FsIHNldCBhbHNvCiAgICAjIG1ha2VzIG1lbWJlcnNoaXAgY2hlY2tzIE8oMSksIHNvIHRoZSB3aG9sZSBmdW5jdGlvbiBpcyBPKG4pLgogICAgc2Vlbl9zZXQgPSBzZXQoKQogICAgcmVzdWx0ID0gW10KICAgIGZvciBpdGVtIGluIGl0ZW1zOgogICAgICAgIGlmIGl0ZW0gbm90IGluIHNlZW5fc2V0OgogICAgICAgICAgICBzZWVuX3NldC5hZGQoaXRlbSkKICAgICAgICAgICAgcmVzdWx0LmFwcGVuZChpdGVtKQogICAgcmV0dXJuIHJlc3VsdAoKCmRlZiB3aW5kb3dfc3Vtcyh2YWx1ZXMsIHdpbmRvdyk6CiAgICAjIEJ1ZyAyOiBvZmYtYnktb25lLiBUaGVyZSBhcmUgbGVuKHZhbHVlcykgLSB3aW5kb3cgKyAxIHdpbmRvd3MuCiAgICBpZiB3aW5kb3cgPiBsZW4odmFsdWVzKToKICAgICAgICByZXR1cm4gW10KICAgIHN1bXMgPSBbXQogICAgZm9yIGkgaW4gcmFuZ2UobGVuKHZhbHVlcykgLSB3aW5kb3cgKyAxKToKICAgICAgICBzdW1zLmFwcGVuZChzdW0odmFsdWVzW2k6aSArIHdpbmRvd10pKQogICAgcmV0dXJuIHN1bXMKCgpkZWYgc2NhbGVfcm93cyhyb3dzLCBmYWN0b3IpOgogICAgIiIiUmV0dXJuIGEgTkVXIGxpc3Qgb2Ygcm93cyBpbiB3aGljaCBldmVyeSBudW1iZXIgaXMgbXVsdGlwbGllZCBieSBmYWN0b3IuCgogICAgc2NhbGVfcm93cyhbWzEsIDJdLCBbM11dLCAxMCkgPT0gW1sxMCwgMjBdLCBbMzBdXQogICAgVGhlIGlucHV0IGByb3dzYCBtdXN0IG5vdCBjaGFuZ2UuCiAgICAiIiIKICAgIHJlc3VsdCA9IHJvd3MuY29weSgpCiAgICBmb3Igcm93IGluIHJlc3VsdDoKICAgICAgICBmb3IgaiBpbiByYW5nZShsZW4ocm93KSk6CiAgICAgICAgICAgIHJvd1tqXSA9IHJvd1tqXSAqIGZhY3RvcgogICAgcmV0dXJuIHJlc3VsdAo="
+   },
+   "diff": {
+    "dedupe": [
+     {
+      "correct": [
+       "def dedupe(items):",
+       "    seen_set = set()"
+      ],
+      "buggy": [
+       "def dedupe(items, seen=[]):"
+      ]
+     },
+     {
+      "correct": [
+       "        if item not in seen_set:",
+       "            seen_set.add(item)"
+      ],
+      "buggy": [
+       "        if item not in seen:",
+       "            seen.append(item)"
+      ]
+     }
+    ],
+    "window_sums": [
+     {
+      "correct": [
+       "    if window > len(values):",
+       "        return []"
+      ],
+      "buggy": []
+     },
+     {
+      "correct": [
+       "    for i in range(len(values) - window + 1):"
+      ],
+      "buggy": [
+       "    for i in range(len(values) - window):"
+      ]
+     }
+    ],
+    "scale_rows": [
+     {
+      "correct": [
+       "    result = []",
+       "    for row in rows:",
+       "        new_row = []",
+       "        for x in row:",
+       "            new_row.append(x * factor)",
+       "        result.append(new_row)"
+      ],
+      "buggy": [
+       "    result = rows.copy()",
+       "    for row in result:",
+       "        for j in range(len(row)):",
+       "            row[j] = row[j] * factor"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "core/verify/wordstats",
+   "kind": "verify",
+   "title": "wordstats: tests from a specification",
+   "instructions": "You cannot see the code, only the specification. Write assert lines for compute_stats and main. They must pass on the correct version, and each of the five hidden buggy versions must break at least one of them. If you need a file, use a relative path: every run starts in an empty folder.",
+   "spec": "Specification\n-------------\n1. compute_stats(text: str, top: int = 3) -> dict\n   Words are found by splitting text on whitespace; each word is lowercased\n   and punctuation (string.punctuation) is stripped from both ends; words\n   that become empty are dropped. Return a dict with exactly these keys:\n     \"lines\":  number of lines (use str.splitlines; \"\" has 0 lines)\n     \"words\":  number of words\n     \"unique\": number of distinct words\n     \"top\":    list of (word, count) tuples for the `top` most frequent\n               words, highest count first, ties broken alphabetically.\n               If there are fewer distinct words than `top`, return them all.\n\n   compute_stats(\"The cat. The hat!\nA cat\") == {\n       \"lines\": 2, \"words\": 6, \"unique\": 4,\n       \"top\": [(\"cat\", 2), (\"the\", 2), (\"a\", 1)],\n   }\n\n2. main(argv: list[str]) -> int\n   argv is the list of command-line arguments WITHOUT the program name,\n   i.e. sys.argv[1:]. Accepted forms:   PATH     or     PATH N\n   (N = how many top words; default 3). Read the file as UTF-8 and print:\n       lines: 2\n       words: 6\n       unique: 4\n       top: cat=2, the=2, a=1\n   If there are no words, the last line is:   top: (none)\n   Return 0 on success. On errors print ONE line to stderr and return:\n     - wrong number of arguments  -> \"usage: wordstats PATH [N]\", return 2\n     - N is not a positive integer -> \"error: N must be a positive integer\", return 2\n     - the file does not exist     -> \"error: file not found: PATH\", return 1",
+   "visible": "",
+   "labels": {
+    "case-sensitive": "Buggy version 1",
+    "missing-file-ok": "Buggy version 2",
+    "no-tiebreak": "Buggy version 3",
+    "split-newline": "Buggy version 4",
+    "zero-n-allowed": "Buggy version 5"
+   },
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIGNvbW1hbmQtbGluZSB3b3JkIHN0YXRpc3RpY3MgdG9vbC4iIiIKCmltcG9ydCBzdHJpbmcKaW1wb3J0IHN5cwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgbm9ybWFsaXplX3dvcmRzKHRleHQ6IHN0cikgLT4gbGlzdFtzdHJdOgogICAgd29yZHMgPSBbXQogICAgZm9yIHJhdyBpbiB0ZXh0LnNwbGl0KCk6CiAgICAgICAgd29yZCA9IHJhdy5sb3dlcigpLnN0cmlwKHN0cmluZy5wdW5jdHVhdGlvbikKICAgICAgICBpZiB3b3JkOgogICAgICAgICAgICB3b3Jkcy5hcHBlbmQod29yZCkKICAgIHJldHVybiB3b3JkcwoKCmRlZiBjb21wdXRlX3N0YXRzKHRleHQ6IHN0ciwgdG9wOiBpbnQgPSAzKSAtPiBkaWN0OgogICAgd29yZHMgPSBub3JtYWxpemVfd29yZHModGV4dCkKICAgIGNvdW50czogZGljdFtzdHIsIGludF0gPSB7fQogICAgZm9yIHcgaW4gd29yZHM6CiAgICAgICAgY291bnRzW3ddID0gY291bnRzLmdldCh3LCAwKSArIDEKICAgIHJhbmtlZCA9IHNvcnRlZChjb3VudHMuaXRlbXMoKSwga2V5PWxhbWJkYSBrdjogKC1rdlsxXSwga3ZbMF0pKQogICAgcmV0dXJuIHsKICAgICAgICAibGluZXMiOiBsZW4odGV4dC5zcGxpdGxpbmVzKCkpLAogICAgICAgICJ3b3JkcyI6IGxlbih3b3JkcyksCiAgICAgICAgInVuaXF1ZSI6IGxlbihjb3VudHMpLAogICAgICAgICJ0b3AiOiByYW5rZWRbOnRvcF0sCiAgICB9CgoKZGVmIG1haW4oYXJndjogbGlzdFtzdHJdKSAtPiBpbnQ6CiAgICBpZiBsZW4oYXJndikgbm90IGluICgxLCAyKToKICAgICAgICBwcmludCgidXNhZ2U6IHdvcmRzdGF0cyBQQVRIIFtOXSIsIGZpbGU9c3lzLnN0ZGVycikKICAgICAgICByZXR1cm4gMgogICAgdG9wID0gMwogICAgaWYgbGVuKGFyZ3YpID09IDI6CiAgICAgICAgdHJ5OgogICAgICAgICAgICB0b3AgPSBpbnQoYXJndlsxXSkKICAgICAgICBleGNlcHQgVmFsdWVFcnJvcjoKICAgICAgICAgICAgdG9wID0gMAogICAgICAgIGlmIHRvcCA8PSAwOgogICAgICAgICAgICBwcmludCgiZXJyb3I6IE4gbXVzdCBiZSBhIHBvc2l0aXZlIGludGVnZXIiLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgICAgIHJldHVybiAyCiAgICBwYXRoID0gUGF0aChhcmd2WzBdKQogICAgdHJ5OgogICAgICAgIHRleHQgPSBwYXRoLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiKQogICAgZXhjZXB0IEZpbGVOb3RGb3VuZEVycm9yOgogICAgICAgIHByaW50KGYiZXJyb3I6IGZpbGUgbm90IGZvdW5kOiB7YXJndlswXX0iLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgcmV0dXJuIDEKICAgIHN0YXRzID0gY29tcHV0ZV9zdGF0cyh0ZXh0LCB0b3ApCiAgICBwcmludChmImxpbmVzOiB7c3RhdHNbJ2xpbmVzJ119IikKICAgIHByaW50KGYid29yZHM6IHtzdGF0c1snd29yZHMnXX0iKQogICAgcHJpbnQoZiJ1bmlxdWU6IHtzdGF0c1sndW5pcXVlJ119IikKICAgIGlmIHN0YXRzWyJ0b3AiXToKICAgICAgICBwcmludCgidG9wOiAiICsgIiwgIi5qb2luKGYie3d9PXtjfSIgZm9yIHcsIGMgaW4gc3RhdHNbInRvcCJdKSkKICAgIGVsc2U6CiAgICAgICAgcHJpbnQoInRvcDogKG5vbmUpIikKICAgIHJldHVybiAwCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIHN5cy5leGl0KG1haW4oc3lzLmFyZ3ZbMTpdKSkK",
+   "versions": {
+    "case-sensitive": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIGNvbW1hbmQtbGluZSB3b3JkIHN0YXRpc3RpY3MgdG9vbC4iIiIKCmltcG9ydCBzdHJpbmcKaW1wb3J0IHN5cwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgbm9ybWFsaXplX3dvcmRzKHRleHQ6IHN0cikgLT4gbGlzdFtzdHJdOgogICAgd29yZHMgPSBbXQogICAgZm9yIHJhdyBpbiB0ZXh0LnNwbGl0KCk6CiAgICAgICAgd29yZCA9IHJhdy5zdHJpcChzdHJpbmcucHVuY3R1YXRpb24pCiAgICAgICAgaWYgd29yZDoKICAgICAgICAgICAgd29yZHMuYXBwZW5kKHdvcmQpCiAgICByZXR1cm4gd29yZHMKCgpkZWYgY29tcHV0ZV9zdGF0cyh0ZXh0OiBzdHIsIHRvcDogaW50ID0gMykgLT4gZGljdDoKICAgIHdvcmRzID0gbm9ybWFsaXplX3dvcmRzKHRleHQpCiAgICBjb3VudHM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIGZvciB3IGluIHdvcmRzOgogICAgICAgIGNvdW50c1t3XSA9IGNvdW50cy5nZXQodywgMCkgKyAxCiAgICByYW5rZWQgPSBzb3J0ZWQoY291bnRzLml0ZW1zKCksIGtleT1sYW1iZGEga3Y6ICgta3ZbMV0sIGt2WzBdKSkKICAgIHJldHVybiB7CiAgICAgICAgImxpbmVzIjogbGVuKHRleHQuc3BsaXRsaW5lcygpKSwKICAgICAgICAid29yZHMiOiBsZW4od29yZHMpLAogICAgICAgICJ1bmlxdWUiOiBsZW4oY291bnRzKSwKICAgICAgICAidG9wIjogcmFua2VkWzp0b3BdLAogICAgfQoKCmRlZiBtYWluKGFyZ3Y6IGxpc3Rbc3RyXSkgLT4gaW50OgogICAgaWYgbGVuKGFyZ3YpIG5vdCBpbiAoMSwgMik6CiAgICAgICAgcHJpbnQoInVzYWdlOiB3b3Jkc3RhdHMgUEFUSCBbTl0iLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgcmV0dXJuIDIKICAgIHRvcCA9IDMKICAgIGlmIGxlbihhcmd2KSA9PSAyOgogICAgICAgIHRyeToKICAgICAgICAgICAgdG9wID0gaW50KGFyZ3ZbMV0pCiAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgIHRvcCA9IDAKICAgICAgICBpZiB0b3AgPD0gMDoKICAgICAgICAgICAgcHJpbnQoImVycm9yOiBOIG11c3QgYmUgYSBwb3NpdGl2ZSBpbnRlZ2VyIiwgZmlsZT1zeXMuc3RkZXJyKQogICAgICAgICAgICByZXR1cm4gMgogICAgcGF0aCA9IFBhdGgoYXJndlswXSkKICAgIHRyeToKICAgICAgICB0ZXh0ID0gcGF0aC5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikKICAgIGV4Y2VwdCBGaWxlTm90Rm91bmRFcnJvcjoKICAgICAgICBwcmludChmImVycm9yOiBmaWxlIG5vdCBmb3VuZDoge2FyZ3ZbMF19IiwgZmlsZT1zeXMuc3RkZXJyKQogICAgICAgIHJldHVybiAxCiAgICBzdGF0cyA9IGNvbXB1dGVfc3RhdHModGV4dCwgdG9wKQogICAgcHJpbnQoZiJsaW5lczoge3N0YXRzWydsaW5lcyddfSIpCiAgICBwcmludChmIndvcmRzOiB7c3RhdHNbJ3dvcmRzJ119IikKICAgIHByaW50KGYidW5pcXVlOiB7c3RhdHNbJ3VuaXF1ZSddfSIpCiAgICBpZiBzdGF0c1sidG9wIl06CiAgICAgICAgcHJpbnQoInRvcDogIiArICIsICIuam9pbihmInt3fT17Y30iIGZvciB3LCBjIGluIHN0YXRzWyJ0b3AiXSkpCiAgICBlbHNlOgogICAgICAgIHByaW50KCJ0b3A6IChub25lKSIpCiAgICByZXR1cm4gMAoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBzeXMuZXhpdChtYWluKHN5cy5hcmd2WzE6XSkpCg==",
+    "no-tiebreak": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIGNvbW1hbmQtbGluZSB3b3JkIHN0YXRpc3RpY3MgdG9vbC4iIiIKCmltcG9ydCBzdHJpbmcKaW1wb3J0IHN5cwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgbm9ybWFsaXplX3dvcmRzKHRleHQ6IHN0cikgLT4gbGlzdFtzdHJdOgogICAgd29yZHMgPSBbXQogICAgZm9yIHJhdyBpbiB0ZXh0LnNwbGl0KCk6CiAgICAgICAgd29yZCA9IHJhdy5sb3dlcigpLnN0cmlwKHN0cmluZy5wdW5jdHVhdGlvbikKICAgICAgICBpZiB3b3JkOgogICAgICAgICAgICB3b3Jkcy5hcHBlbmQod29yZCkKICAgIHJldHVybiB3b3JkcwoKCmRlZiBjb21wdXRlX3N0YXRzKHRleHQ6IHN0ciwgdG9wOiBpbnQgPSAzKSAtPiBkaWN0OgogICAgd29yZHMgPSBub3JtYWxpemVfd29yZHModGV4dCkKICAgIGNvdW50czogZGljdFtzdHIsIGludF0gPSB7fQogICAgZm9yIHcgaW4gd29yZHM6CiAgICAgICAgY291bnRzW3ddID0gY291bnRzLmdldCh3LCAwKSArIDEKICAgIHJhbmtlZCA9IHNvcnRlZChjb3VudHMuaXRlbXMoKSwga2V5PWxhbWJkYSBrdjoga3ZbMV0sIHJldmVyc2U9VHJ1ZSkKICAgIHJldHVybiB7CiAgICAgICAgImxpbmVzIjogbGVuKHRleHQuc3BsaXRsaW5lcygpKSwKICAgICAgICAid29yZHMiOiBsZW4od29yZHMpLAogICAgICAgICJ1bmlxdWUiOiBsZW4oY291bnRzKSwKICAgICAgICAidG9wIjogcmFua2VkWzp0b3BdLAogICAgfQoKCmRlZiBtYWluKGFyZ3Y6IGxpc3Rbc3RyXSkgLT4gaW50OgogICAgaWYgbGVuKGFyZ3YpIG5vdCBpbiAoMSwgMik6CiAgICAgICAgcHJpbnQoInVzYWdlOiB3b3Jkc3RhdHMgUEFUSCBbTl0iLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgcmV0dXJuIDIKICAgIHRvcCA9IDMKICAgIGlmIGxlbihhcmd2KSA9PSAyOgogICAgICAgIHRyeToKICAgICAgICAgICAgdG9wID0gaW50KGFyZ3ZbMV0pCiAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgIHRvcCA9IDAKICAgICAgICBpZiB0b3AgPD0gMDoKICAgICAgICAgICAgcHJpbnQoImVycm9yOiBOIG11c3QgYmUgYSBwb3NpdGl2ZSBpbnRlZ2VyIiwgZmlsZT1zeXMuc3RkZXJyKQogICAgICAgICAgICByZXR1cm4gMgogICAgcGF0aCA9IFBhdGgoYXJndlswXSkKICAgIHRyeToKICAgICAgICB0ZXh0ID0gcGF0aC5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikKICAgIGV4Y2VwdCBGaWxlTm90Rm91bmRFcnJvcjoKICAgICAgICBwcmludChmImVycm9yOiBmaWxlIG5vdCBmb3VuZDoge2FyZ3ZbMF19IiwgZmlsZT1zeXMuc3RkZXJyKQogICAgICAgIHJldHVybiAxCiAgICBzdGF0cyA9IGNvbXB1dGVfc3RhdHModGV4dCwgdG9wKQogICAgcHJpbnQoZiJsaW5lczoge3N0YXRzWydsaW5lcyddfSIpCiAgICBwcmludChmIndvcmRzOiB7c3RhdHNbJ3dvcmRzJ119IikKICAgIHByaW50KGYidW5pcXVlOiB7c3RhdHNbJ3VuaXF1ZSddfSIpCiAgICBpZiBzdGF0c1sidG9wIl06CiAgICAgICAgcHJpbnQoInRvcDogIiArICIsICIuam9pbihmInt3fT17Y30iIGZvciB3LCBjIGluIHN0YXRzWyJ0b3AiXSkpCiAgICBlbHNlOgogICAgICAgIHByaW50KCJ0b3A6IChub25lKSIpCiAgICByZXR1cm4gMAoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBzeXMuZXhpdChtYWluKHN5cy5hcmd2WzE6XSkpCg==",
+    "missing-file-ok": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIGNvbW1hbmQtbGluZSB3b3JkIHN0YXRpc3RpY3MgdG9vbC4iIiIKCmltcG9ydCBzdHJpbmcKaW1wb3J0IHN5cwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgbm9ybWFsaXplX3dvcmRzKHRleHQ6IHN0cikgLT4gbGlzdFtzdHJdOgogICAgd29yZHMgPSBbXQogICAgZm9yIHJhdyBpbiB0ZXh0LnNwbGl0KCk6CiAgICAgICAgd29yZCA9IHJhdy5sb3dlcigpLnN0cmlwKHN0cmluZy5wdW5jdHVhdGlvbikKICAgICAgICBpZiB3b3JkOgogICAgICAgICAgICB3b3Jkcy5hcHBlbmQod29yZCkKICAgIHJldHVybiB3b3JkcwoKCmRlZiBjb21wdXRlX3N0YXRzKHRleHQ6IHN0ciwgdG9wOiBpbnQgPSAzKSAtPiBkaWN0OgogICAgd29yZHMgPSBub3JtYWxpemVfd29yZHModGV4dCkKICAgIGNvdW50czogZGljdFtzdHIsIGludF0gPSB7fQogICAgZm9yIHcgaW4gd29yZHM6CiAgICAgICAgY291bnRzW3ddID0gY291bnRzLmdldCh3LCAwKSArIDEKICAgIHJhbmtlZCA9IHNvcnRlZChjb3VudHMuaXRlbXMoKSwga2V5PWxhbWJkYSBrdjogKC1rdlsxXSwga3ZbMF0pKQogICAgcmV0dXJuIHsKICAgICAgICAibGluZXMiOiBsZW4odGV4dC5zcGxpdGxpbmVzKCkpLAogICAgICAgICJ3b3JkcyI6IGxlbih3b3JkcyksCiAgICAgICAgInVuaXF1ZSI6IGxlbihjb3VudHMpLAogICAgICAgICJ0b3AiOiByYW5rZWRbOnRvcF0sCiAgICB9CgoKZGVmIG1haW4oYXJndjogbGlzdFtzdHJdKSAtPiBpbnQ6CiAgICBpZiBsZW4oYXJndikgbm90IGluICgxLCAyKToKICAgICAgICBwcmludCgidXNhZ2U6IHdvcmRzdGF0cyBQQVRIIFtOXSIsIGZpbGU9c3lzLnN0ZGVycikKICAgICAgICByZXR1cm4gMgogICAgdG9wID0gMwogICAgaWYgbGVuKGFyZ3YpID09IDI6CiAgICAgICAgdHJ5OgogICAgICAgICAgICB0b3AgPSBpbnQoYXJndlsxXSkKICAgICAgICBleGNlcHQgVmFsdWVFcnJvcjoKICAgICAgICAgICAgdG9wID0gMAogICAgICAgIGlmIHRvcCA8PSAwOgogICAgICAgICAgICBwcmludCgiZXJyb3I6IE4gbXVzdCBiZSBhIHBvc2l0aXZlIGludGVnZXIiLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgICAgIHJldHVybiAyCiAgICBwYXRoID0gUGF0aChhcmd2WzBdKQogICAgdHJ5OgogICAgICAgIHRleHQgPSBwYXRoLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiKQogICAgZXhjZXB0IEZpbGVOb3RGb3VuZEVycm9yOgogICAgICAgIHByaW50KGYiZXJyb3I6IGZpbGUgbm90IGZvdW5kOiB7YXJndlswXX0iLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgcmV0dXJuIDAKICAgIHN0YXRzID0gY29tcHV0ZV9zdGF0cyh0ZXh0LCB0b3ApCiAgICBwcmludChmImxpbmVzOiB7c3RhdHNbJ2xpbmVzJ119IikKICAgIHByaW50KGYid29yZHM6IHtzdGF0c1snd29yZHMnXX0iKQogICAgcHJpbnQoZiJ1bmlxdWU6IHtzdGF0c1sndW5pcXVlJ119IikKICAgIGlmIHN0YXRzWyJ0b3AiXToKICAgICAgICBwcmludCgidG9wOiAiICsgIiwgIi5qb2luKGYie3d9PXtjfSIgZm9yIHcsIGMgaW4gc3RhdHNbInRvcCJdKSkKICAgIGVsc2U6CiAgICAgICAgcHJpbnQoInRvcDogKG5vbmUpIikKICAgIHJldHVybiAwCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIHN5cy5leGl0KG1haW4oc3lzLmFyZ3ZbMTpdKSkK",
+    "split-newline": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIGNvbW1hbmQtbGluZSB3b3JkIHN0YXRpc3RpY3MgdG9vbC4iIiIKCmltcG9ydCBzdHJpbmcKaW1wb3J0IHN5cwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgbm9ybWFsaXplX3dvcmRzKHRleHQ6IHN0cikgLT4gbGlzdFtzdHJdOgogICAgd29yZHMgPSBbXQogICAgZm9yIHJhdyBpbiB0ZXh0LnNwbGl0KCk6CiAgICAgICAgd29yZCA9IHJhdy5sb3dlcigpLnN0cmlwKHN0cmluZy5wdW5jdHVhdGlvbikKICAgICAgICBpZiB3b3JkOgogICAgICAgICAgICB3b3Jkcy5hcHBlbmQod29yZCkKICAgIHJldHVybiB3b3JkcwoKCmRlZiBjb21wdXRlX3N0YXRzKHRleHQ6IHN0ciwgdG9wOiBpbnQgPSAzKSAtPiBkaWN0OgogICAgd29yZHMgPSBub3JtYWxpemVfd29yZHModGV4dCkKICAgIGNvdW50czogZGljdFtzdHIsIGludF0gPSB7fQogICAgZm9yIHcgaW4gd29yZHM6CiAgICAgICAgY291bnRzW3ddID0gY291bnRzLmdldCh3LCAwKSArIDEKICAgIHJhbmtlZCA9IHNvcnRlZChjb3VudHMuaXRlbXMoKSwga2V5PWxhbWJkYSBrdjogKC1rdlsxXSwga3ZbMF0pKQogICAgcmV0dXJuIHsKICAgICAgICAibGluZXMiOiBsZW4odGV4dC5zcGxpdCgiXG4iKSksCiAgICAgICAgIndvcmRzIjogbGVuKHdvcmRzKSwKICAgICAgICAidW5pcXVlIjogbGVuKGNvdW50cyksCiAgICAgICAgInRvcCI6IHJhbmtlZFs6dG9wXSwKICAgIH0KCgpkZWYgbWFpbihhcmd2OiBsaXN0W3N0cl0pIC0+IGludDoKICAgIGlmIGxlbihhcmd2KSBub3QgaW4gKDEsIDIpOgogICAgICAgIHByaW50KCJ1c2FnZTogd29yZHN0YXRzIFBBVEggW05dIiwgZmlsZT1zeXMuc3RkZXJyKQogICAgICAgIHJldHVybiAyCiAgICB0b3AgPSAzCiAgICBpZiBsZW4oYXJndikgPT0gMjoKICAgICAgICB0cnk6CiAgICAgICAgICAgIHRvcCA9IGludChhcmd2WzFdKQogICAgICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgICAgICB0b3AgPSAwCiAgICAgICAgaWYgdG9wIDw9IDA6CiAgICAgICAgICAgIHByaW50KCJlcnJvcjogTiBtdXN0IGJlIGEgcG9zaXRpdmUgaW50ZWdlciIsIGZpbGU9c3lzLnN0ZGVycikKICAgICAgICAgICAgcmV0dXJuIDIKICAgIHBhdGggPSBQYXRoKGFyZ3ZbMF0pCiAgICB0cnk6CiAgICAgICAgdGV4dCA9IHBhdGgucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpCiAgICBleGNlcHQgRmlsZU5vdEZvdW5kRXJyb3I6CiAgICAgICAgcHJpbnQoZiJlcnJvcjogZmlsZSBub3QgZm91bmQ6IHthcmd2WzBdfSIsIGZpbGU9c3lzLnN0ZGVycikKICAgICAgICByZXR1cm4gMQogICAgc3RhdHMgPSBjb21wdXRlX3N0YXRzKHRleHQsIHRvcCkKICAgIHByaW50KGYibGluZXM6IHtzdGF0c1snbGluZXMnXX0iKQogICAgcHJpbnQoZiJ3b3Jkczoge3N0YXRzWyd3b3JkcyddfSIpCiAgICBwcmludChmInVuaXF1ZToge3N0YXRzWyd1bmlxdWUnXX0iKQogICAgaWYgc3RhdHNbInRvcCJdOgogICAgICAgIHByaW50KCJ0b3A6ICIgKyAiLCAiLmpvaW4oZiJ7d309e2N9IiBmb3IgdywgYyBpbiBzdGF0c1sidG9wIl0pKQogICAgZWxzZToKICAgICAgICBwcmludCgidG9wOiAobm9uZSkiKQogICAgcmV0dXJuIDAKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgc3lzLmV4aXQobWFpbihzeXMuYXJndlsxOl0pKQo=",
+    "zero-n-allowed": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIGNvbW1hbmQtbGluZSB3b3JkIHN0YXRpc3RpY3MgdG9vbC4iIiIKCmltcG9ydCBzdHJpbmcKaW1wb3J0IHN5cwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgbm9ybWFsaXplX3dvcmRzKHRleHQ6IHN0cikgLT4gbGlzdFtzdHJdOgogICAgd29yZHMgPSBbXQogICAgZm9yIHJhdyBpbiB0ZXh0LnNwbGl0KCk6CiAgICAgICAgd29yZCA9IHJhdy5sb3dlcigpLnN0cmlwKHN0cmluZy5wdW5jdHVhdGlvbikKICAgICAgICBpZiB3b3JkOgogICAgICAgICAgICB3b3Jkcy5hcHBlbmQod29yZCkKICAgIHJldHVybiB3b3JkcwoKCmRlZiBjb21wdXRlX3N0YXRzKHRleHQ6IHN0ciwgdG9wOiBpbnQgPSAzKSAtPiBkaWN0OgogICAgd29yZHMgPSBub3JtYWxpemVfd29yZHModGV4dCkKICAgIGNvdW50czogZGljdFtzdHIsIGludF0gPSB7fQogICAgZm9yIHcgaW4gd29yZHM6CiAgICAgICAgY291bnRzW3ddID0gY291bnRzLmdldCh3LCAwKSArIDEKICAgIHJhbmtlZCA9IHNvcnRlZChjb3VudHMuaXRlbXMoKSwga2V5PWxhbWJkYSBrdjogKC1rdlsxXSwga3ZbMF0pKQogICAgcmV0dXJuIHsKICAgICAgICAibGluZXMiOiBsZW4odGV4dC5zcGxpdGxpbmVzKCkpLAogICAgICAgICJ3b3JkcyI6IGxlbih3b3JkcyksCiAgICAgICAgInVuaXF1ZSI6IGxlbihjb3VudHMpLAogICAgICAgICJ0b3AiOiByYW5rZWRbOnRvcF0sCiAgICB9CgoKZGVmIG1haW4oYXJndjogbGlzdFtzdHJdKSAtPiBpbnQ6CiAgICBpZiBsZW4oYXJndikgbm90IGluICgxLCAyKToKICAgICAgICBwcmludCgidXNhZ2U6IHdvcmRzdGF0cyBQQVRIIFtOXSIsIGZpbGU9c3lzLnN0ZGVycikKICAgICAgICByZXR1cm4gMgogICAgdG9wID0gMwogICAgaWYgbGVuKGFyZ3YpID09IDI6CiAgICAgICAgdHJ5OgogICAgICAgICAgICB0b3AgPSBpbnQoYXJndlsxXSkKICAgICAgICBleGNlcHQgVmFsdWVFcnJvcjoKICAgICAgICAgICAgdG9wID0gMAogICAgICAgIGlmIHRvcCA8IDA6CiAgICAgICAgICAgIHByaW50KCJlcnJvcjogTiBtdXN0IGJlIGEgcG9zaXRpdmUgaW50ZWdlciIsIGZpbGU9c3lzLnN0ZGVycikKICAgICAgICAgICAgcmV0dXJuIDIKICAgIHBhdGggPSBQYXRoKGFyZ3ZbMF0pCiAgICB0cnk6CiAgICAgICAgdGV4dCA9IHBhdGgucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpCiAgICBleGNlcHQgRmlsZU5vdEZvdW5kRXJyb3I6CiAgICAgICAgcHJpbnQoZiJlcnJvcjogZmlsZSBub3QgZm91bmQ6IHthcmd2WzBdfSIsIGZpbGU9c3lzLnN0ZGVycikKICAgICAgICByZXR1cm4gMQogICAgc3RhdHMgPSBjb21wdXRlX3N0YXRzKHRleHQsIHRvcCkKICAgIHByaW50KGYibGluZXM6IHtzdGF0c1snbGluZXMnXX0iKQogICAgcHJpbnQoZiJ3b3Jkczoge3N0YXRzWyd3b3JkcyddfSIpCiAgICBwcmludChmInVuaXF1ZToge3N0YXRzWyd1bmlxdWUnXX0iKQogICAgaWYgc3RhdHNbInRvcCJdOgogICAgICAgIHByaW50KCJ0b3A6ICIgKyAiLCAiLmpvaW4oZiJ7d309e2N9IiBmb3IgdywgYyBpbiBzdGF0c1sidG9wIl0pKQogICAgZWxzZToKICAgICAgICBwcmludCgidG9wOiAobm9uZSkiKQogICAgcmV0dXJuIDAKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgc3lzLmV4aXQobWFpbihzeXMuYXJndlsxOl0pKQo="
+   },
+   "diff": {
+    "case-sensitive": [
+     {
+      "correct": [
+       "        word = raw.lower().strip(string.punctuation)"
+      ],
+      "buggy": [
+       "        word = raw.strip(string.punctuation)"
+      ]
+     }
+    ],
+    "no-tiebreak": [
+     {
+      "correct": [
+       "    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))"
+      ],
+      "buggy": [
+       "    ranked = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)"
+      ]
+     }
+    ],
+    "missing-file-ok": [
+     {
+      "correct": [
+       "        return 1"
+      ],
+      "buggy": [
+       "        return 0"
+      ]
+     }
+    ],
+    "split-newline": [
+     {
+      "correct": [
+       "        \"lines\": len(text.splitlines()),"
+      ],
+      "buggy": [
+       "        \"lines\": len(text.split(\"\\n\")),"
+      ]
+     }
+    ],
+    "zero-n-allowed": [
+     {
+      "correct": [
+       "        if top <= 0:"
+      ],
+      "buggy": [
+       "        if top < 0:"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
