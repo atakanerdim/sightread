@@ -26,7 +26,7 @@ import sys
 import tempfile
 import traceback
 
-VERSION = "engine-2"
+VERSION = "engine-3"
 LINE_BUDGET = 300_000     # traced line events allowed per run (stops endless loops)
 REPR_LIMIT = 4_000
 _ADDRESS = re.compile(r" at 0x[0-9A-Fa-f]+")
@@ -130,7 +130,13 @@ def _read_prediction(text):
     candidate = getattr(builtins, text, None) if text.isidentifier() else None
     if isinstance(candidate, type) and issubclass(candidate, BaseException):
         return True, candidate
+    if re.fullmatch(r"[A-Z][A-Za-z0-9]*(Error|Exception)", text):
+        return True, type(text, (Exception,), {})    # an exception that is not a builtin, e.g. FrozenInstanceError: matched by name
     return False, None
+
+
+def _is_exception(value):
+    return isinstance(value, type) and issubclass(value, BaseException)
 
 
 def _show(value):
@@ -157,7 +163,10 @@ def predict(code, text):
         actual, message = TimeoutError, "line budget exceeded"
     except Exception as err:
         actual, message = type(err), str(err)
-    same = type(guess) is type(actual) and guess == actual
+    if _is_exception(guess) and _is_exception(actual):
+        same = guess.__name__ == actual.__name__
+    else:
+        same = type(guess) is type(actual) and guess == actual
     near = False
     if not same:
         try:

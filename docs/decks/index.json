@@ -22,5 +22,17 @@
    "explain": 12,
    "write": 0
   }
+ },
+ {
+  "deck": "objects",
+  "title": "Objects and classes",
+  "version": "objects-d7273c003f",
+  "counts": {
+   "predict": 16,
+   "hunt": 33,
+   "verify": 1,
+   "explain": 12,
+   "write": 1
+  }
  }
 ]

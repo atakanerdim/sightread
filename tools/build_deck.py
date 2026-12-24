@@ -74,14 +74,29 @@ def source_of(source, node):
 
 
 def display_code(mutant_src, mutant_node, spec_src, spec_node):
-    """Header and body from the buggy version, docstring (the specification) from the exercise file."""
-    if docstring_node(mutant_node) is not None or spec_node is None or docstring_node(spec_node) is None:
-        return without_comments(source_of(mutant_src, mutant_node))
-    doc = docstring_node(spec_node)
-    header = lines_of(mutant_src, mutant_node.lineno, mutant_node.body[0].lineno - 1)
-    body = lines_of(mutant_src, mutant_node.body[0].lineno, mutant_node.end_lineno)
-    body = without_comments("\n".join(["if True:"] + body)).splitlines()[1:]
-    return "\n".join(without_comments("\n".join(header)).splitlines() + lines_of(spec_src, doc.lineno, doc.end_lineno) + body)
+    """The buggy version's code without comments, carrying the docstrings (the specification) of the exercise file.
+
+    A class is shown whole, and each of its methods gets the docstring the exercise file gives it.
+    """
+    code = without_comments(source_of(mutant_src, mutant_node))
+    lines = code.splitlines()
+    insertions = []
+
+    def pair(shown, spec):
+        if spec is None or not isinstance(shown, (ast.FunctionDef, ast.ClassDef)):
+            return
+        doc = docstring_node(spec)
+        if doc is not None and docstring_node(shown) is None:
+            insertions.append((shown.body[0].lineno - 1, lines_of(spec_src, doc.lineno, doc.end_lineno)))
+        if isinstance(shown, ast.ClassDef) and isinstance(spec, ast.ClassDef):
+            inner = top_level(spec)
+            for child in shown.body:
+                pair(child, inner.get(getattr(child, "name", None)))
+
+    pair(ast.parse(code).body[0], spec_node)
+    for at, doc_lines in sorted(insertions, reverse=True):
+        lines[at:at] = doc_lines
+    return "\n".join(lines)
 
 
 def diff(correct, buggy):

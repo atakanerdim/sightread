@@ -55,7 +55,7 @@ Nothing in sightread is correct because somebody wrote it down.
 
 Explain is the one exception: a model answer is prose, and you are the judge. Even there, every code example inside a model answer is executed before it ships.
 
-The decks themselves are held to the same standard. `tools/verify.py` runs 383 checks: every predict item must accept its expected value and reject a wrong one, every mutant must be caught by a known experiment that stays quiet on the reference, every verify item must have tests that kill each buggy version on their own, and the hidden checks of every write item must pass on the reference and fail on each mutant. The checks run twice on every push, under CPython and under the Pyodide build the browser uses.
+The decks themselves are held to the same standard. `tools/verify.py` runs 581 checks: every predict item must accept its expected value and reject a wrong one, every mutant must be caught by a known experiment that stays quiet on the reference, every verify item must have tests that kill each buggy version on their own, and the hidden checks of every write item must pass on the reference and fail on each mutant. The checks run twice on every push, under CPython and under the Pyodide build the browser uses.
 
 ## What is in the decks
 
@@ -64,6 +64,7 @@ The decks themselves are held to the same standard. `tools/verify.py` runs 383 c
 |---|---|---|---|---|---|---|---|
 | Op. 1 | *Python core* | 22 | 22 | 2 | 14 | 2 | numbers and floats, names and objects, copies, slicing, dictionaries and sets, loops, default arguments, scope, exceptions, files, the standard library |
 | Op. 2 | *Idiomatic Python* | 24 | 32 |  | 12 |  | comprehensions, generators, Counter and defaultdict, heapq, bisect and deque, sorting, functools and itertools, closures and decorators, context managers, type hints, unpacking and match |
+| Op. 3 | *Objects and classes* | 16 | 33 | 1 | 12 | 1 | class and instance attributes, special methods, properties, dataclasses, inheritance and abstract classes, a data loader, command-line configuration and logging, a replay buffer, an LRU cache |
 <!-- /decks -->
 
 New exercises come from one deck at a time, the one you pick on the title page. Reviews come from everything you have seen.
@@ -100,7 +101,7 @@ A deck is a folder under `content/`, listed in `content/decks.json`: specificati
 
 ## Where this is going
 
-More decks: classes, algorithms, NumPy.
+More decks: algorithms, NumPy.
 
 ## Credits
 
