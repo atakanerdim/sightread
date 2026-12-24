@@ -45,7 +45,7 @@ def count_paths(rows: int, cols: int, blocked: frozenset = frozenset()) -> int:
     count_paths(2, 2) == 2
     count_paths(3, 3, frozenset({(1, 1)})) == 2
     If the start or end cell is blocked, the answer is 0.
-    Must handle count_paths(14, 14) in well under a second: use a memoized recursive helper
+    count_paths(14, 14) has 10,400,600 paths; do not walk them one by one: use a memoized recursive helper
     (@lru_cache) defined inside this function.
     """
     raise NotImplementedError("Write your code here")
