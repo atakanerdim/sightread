@@ -73,6 +73,10 @@ New exercises come from one deck at a time, the one you pick on the title page. 
 
 Exercises you miss come back soon; the ones you get right come back later, and later again. The page arranges that for you and never shows a clock or a calendar.
 
+## The agent track
+
+The five skills are the parts of one job: getting correct code out of a coding agent. [AGENT_TRACK.md](AGENT_TRACK.md) puts them in working order: write the brief, write the tests before reading the code, predict, hunt, explain, and keep the brief and the tests. It also shows how to practise that on the decks, and how to turn generated code that fooled you into an exercise.
+
 ## Your progress is yours
 
 There is no account and no tracking, and nothing you type leaves the page. Progress lives in your browser's local storage. You can save it to a file and load it on another device.
