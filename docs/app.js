@@ -433,6 +433,12 @@ function home() {
   }
 
   const status = el("span", {});
+  const reset = el("span", {});
+  const askReset = () => put(reset, "Erase all progress in this browser? ",
+    el("button", { class: "link", type: "button", text: "Erase", onclick: () => { s.progress = {}; s.drafts = {}; save(KEY_PROGRESS, s.progress); save(KEY_DRAFTS, s.drafts); home(); } }), " ",
+    el("button", { class: "link", type: "button", text: "Keep", onclick: () => put(reset, resetLink()) }));
+  const resetLink = () => el("button", { class: "link", type: "button", text: "Reset progress", onclick: askReset });
+  put(reset, resetLink());
   const picker = el("input", { type: "file", accept: "application/json", hidden: true, onchange: (e) => e.target.files[0] && loadFromFile(e.target.files[0], status) });
   const repo = /\.github\.io$/.test(location.hostname) ? `https://github.com/${location.hostname.split(".")[0]}/${location.pathname.split("/")[1]}` : null;
   const foot = el("footer", {}, el("hr", { class: "rule" }),
@@ -440,6 +446,7 @@ function home() {
     el("div", { class: "row" },
       el("button", { class: "link", type: "button", text: "Save progress to a file", onclick: saveToFile }),
       el("button", { class: "link", type: "button", text: "Load progress from a file", onclick: () => picker.click() }), picker,
+      Object.keys(s.progress).length ? reset : null,
       repo ? el("a", { href: repo, text: "Source and how it works" }) : null), status,
     el("p", { class: "small", text: `Deck ${s.deck.version}. ${s.engine.state === "ready" ? `Python ${s.engine.python}, ${s.engine.note}.` : ""}` }));
   show(title, opus, pitch, set, skills, list, foot);

@@ -105,6 +105,11 @@ def main():
         shot("home-after")
         saved = json.loads(page.evaluate("localStorage.getItem('sightread.progress.v1')"))
         expect("saved items", str(len(saved)), "4")
+        page.click("text=Reset progress"); page.click("text=Keep")
+        expect("reset kept", str(len(json.loads(page.evaluate("localStorage.getItem('sightread.progress.v1')")))), "4")
+        page.click("text=Reset progress"); page.click("text=Erase")
+        expect("reset erased", page.evaluate("localStorage.getItem('sightread.progress.v1')"), "{}")
+        expect("after reset", page.inner_text(".set"), "6 new")
         text = page.inner_text("body")
         for stray in ("null", "undefined", "[object"):
             if stray in text:
