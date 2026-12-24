@@ -10,6 +10,7 @@ content/<deck>/
   exercises/x.py     the specification: signatures and docstrings, bodies raise NotImplementedError
   reference/x.py     a correct solution
 docs/decks/<deck>.json   built from the above; commit it together with your change
+content/decks.json       the decks, in the order the title page lists them
 ```
 
 ## A predict item
@@ -54,8 +55,8 @@ Add an entry to `WRITE`: a `starter`, an optional `prelude` of helpers, and `che
 ## Check your work
 
 ```sh
-python tools/build_deck.py core
-python tools/verify.py core
+python tools/build_deck.py
+python tools/verify.py
 ```
 
 The verifier fails with the item's id if an expected value is wrong, a witness does not catch its mutant, a witness also "catches" the reference, or a version survives the model tests.

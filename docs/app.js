@@ -3,11 +3,12 @@
 // Progress lives only in this browser's localStorage. Nothing is sent anywhere.
 
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
-const DECK = "decks/core.json";
+const DECKS = "decks/";                    // index.json lists the decks; each deck is one file beside it
 const GAPS = [0, 1, 3, 7, 14, 30];        // box -> days until an item comes back (never shown)
 const NEW_PER_DAY = 6;
 const KEY_PROGRESS = "sightread.progress.v1";
 const KEY_DRAFTS = "sightread.drafts.v1";
+const KEY_DECK = "sightread.deck.v1";
 const KINDS = ["predict", "hunt", "verify", "explain", "write"];
 const SKILL = {
   predict: ["Predict", "Say what a snippet leaves in result, before anything runs."],
@@ -17,7 +18,7 @@ const SKILL = {
   write: ["Write", "The small core worth writing from a blank page. Hidden checks judge it."],
 };
 
-const s = { deck: null, items: [], progress: {}, drafts: {}, call: null, engine: { state: "loading", note: "" }, queue: [], at: 0, session: null, view: "home" };
+const s = { decks: [], deck: null, items: [], py: null, loaded: new Set(), progress: {}, drafts: {}, call: null, engine: { state: "loading", note: "" }, queue: [], at: 0, session: null, view: "home" };
 
 // ------------------------------------------------------------------ helpers
 const $ = (id) => document.getElementById(id);
@@ -137,10 +138,38 @@ async function startEngine() {
     const c = call("compare", { reference: decode(hunt.reference), mutant: decode(hunt.reference), cell: decode(hunt.witness) }).status;
     if (a !== "correct" || b !== "caught" || c !== "same") throw new Error(`Engine self-test failed (${a}, ${b}, ${c}).`);
     const id = call("identity");
+    s.py = py;
+    await loadPackages();
     s.call = call;
     s.engine = { state: "ready", python: id.python, note: `Pyodide ${py.version}, ${id.engine}` };
   } catch (err) {
     s.engine = { state: "failed", note: String((err && err.message) || err) };
+  }
+  engineBadge();
+  document.dispatchEvent(new CustomEvent("engine"));
+}
+
+// Some decks need a library (NumPy). It is fetched the first time one of their exercises is opened.
+const missingPackages = () => [...new Set(s.queue.flatMap((item) => s.decks.find((d) => d.deck === item.id.split("/")[0]).packages || []))]
+  .filter((name) => !s.loaded.has(name));
+
+async function loadPackages() {
+  for (let missing = missingPackages(); missing.length; missing = missingPackages()) {
+    await s.py.loadPackage(missing);
+    missing.forEach((name) => s.loaded.add(name));
+  }
+}
+
+async function wantPackages() {
+  if (s.engine.state !== "ready" || !missingPackages().length) return;   // while Python itself is loading, startEngine does this
+  const ready = s.engine;
+  s.engine = { state: "loading", note: `loading ${missingPackages().join(", ")}` };
+  engineBadge();
+  try {
+    await loadPackages();
+    s.engine = ready;
+  } catch (err) {
+    s.engine = { state: "failed", note: "A library this deck needs could not be loaded." };
   }
   engineBadge();
   document.dispatchEvent(new CustomEvent("engine"));
@@ -158,7 +187,7 @@ function needsEngine(button, label) {
 
 // ------------------------------------------------------------------ queue
 function lessonOrder() {
-  const of = (kind) => s.items.filter((i) => i.kind === kind);
+  const of = (kind) => s.deck.items.filter((i) => i.kind === kind);
   const [p, h, v, e, w] = KINDS.map(of);
   const order = [];
   let told = 0;
@@ -184,6 +213,7 @@ function begin(list) {
   s.queue = list.slice();
   s.at = 0;
   s.session = { done: 0, right: 0, again: new Set() };
+  wantPackages();
   next();
 }
 
@@ -491,7 +521,7 @@ function itemName(item) {
 }
 
 function saveToFile() {
-  const blob = new Blob([JSON.stringify({ app: "sightread", deck: s.deck.version, progress: s.progress }, null, 1)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ app: "sightread", decks: s.decks.map((d) => d.version), progress: s.progress }, null, 1)], { type: "application/json" });
   const link = el("a", { href: URL.createObjectURL(blob), download: "sightread-progress.json" });
   document.body.append(link);
   link.click();
@@ -516,11 +546,18 @@ function home() {
   const size = review.length + fresh.length;
   const firstVisit = Object.keys(s.progress).length === 0;
   const start = el("button", { class: "btn", type: "button", text: size ? (firstVisit ? "Begin" : "Continue") : "Nothing due", disabled: !size, onclick: () => begin(review.concat(fresh)) });
-  const more = !size && unseen.length ? el("button", { class: "link", type: "button", text: "Take four new ones anyway", onclick: () => begin(unseen.slice(0, 4)) }) : null;
+  const seenIn = (deck) => deck.items.filter((i) => s.progress[i.id]).length;
+  const nextDeck = s.decks.find((d) => seenIn(d) < d.items.length);
+  const more = size ? null
+    : unseen.length ? el("button", { class: "link", type: "button", text: "Take four new ones anyway", onclick: () => begin(unseen.slice(0, 4)) })
+    : nextDeck ? el("button", { class: "link", type: "button", text: `Open Op. ${s.decks.indexOf(nextDeck) + 1}, ${nextDeck.title}`, onclick: () => openDeck(nextDeck) }) : null;
 
   const title = el("section", { class: "title" }, el("h1", { text: "sightread" }),
     el("p", { class: "sub", text: "Sight-reading practice for Python" }));
-  const opus = el("div", { class: "opus" }, el("span", { text: "Op. 1" }), el("span", { text: s.deck.title }));
+  const opus = el("nav", { class: "opera", "aria-label": "Decks" }, s.decks.map((deck, i) =>
+    el("button", { class: "opus", type: "button", "aria-current": deck === s.deck ? "true" : "false", onclick: () => openDeck(deck) },
+      el("span", { text: `Op. ${i + 1}` }), el("span", { class: "name", text: deck.title }),
+      el("span", { class: "count", text: `${seenIn(deck)} of ${deck.items.length}` }))));
   const pitch = el("p", { class: "lede", text: "When machines write the code, reading it is the job. Musicians train that with sight-reading: play the page correctly the first time you see it. Here the page is Python. Nothing is multiple choice and there is no answer key. Real Python runs in your browser and settles every answer." });
   const set = el("section", { class: "set" },
     el("span", { class: "size", text: size ? `${review.length ? review.length + " to review, " : ""}${fresh.length} new` : "You are done for now" }),
@@ -528,7 +565,8 @@ function home() {
     s.engine.state === "failed" ? el("p", { class: "small", style: "color: var(--red); flex-basis: 100%", text: `Python could not start: ${s.engine.note} Check your connection and reload the page.` }) : null);
 
   const skills = el("section", {}, KINDS.map((kind) => {
-    const all = s.items.filter((i) => i.kind === kind);
+    const all = s.deck.items.filter((i) => i.kind === kind);
+    if (!all.length) return null;
     const seen = all.filter((i) => s.progress[i.id]).length;
     const fluent = all.filter((i) => s.progress[i.id] && s.progress[i.id].box >= 3).length;
     return el("div", { class: "skill" }, el("span", { class: "tempo", text: SKILL[kind][0] }),
@@ -536,10 +574,11 @@ function home() {
       el("p", { text: SKILL[kind][1] }));
   }));
 
-  const list = el("details", {}, el("summary", { text: `All ${s.items.length} exercises` }));
+  const list = el("details", {}, el("summary", { text: `All ${s.deck.items.length} exercises in ${s.deck.title}` }));
   for (const kind of KINDS) {
-    list.append(el("div", { class: "group", text: SKILL[kind][0] }));
-    for (const item of s.items.filter((i) => i.kind === kind)) {
+    const ofKind = s.deck.items.filter((i) => i.kind === kind);
+    if (ofKind.length) list.append(el("div", { class: "group", text: SKILL[kind][0] }));
+    for (const item of ofKind) {
       const record = s.progress[item.id];
       list.append(el("button", { class: "item", type: "button", onclick: () => begin([item]) }, el("span", { text: itemName(item) }),
         el("span", {}, record && record.due <= day() ? el("span", { class: "due", text: "due" }) : null, notes(record ? record.box : 0))));
@@ -566,6 +605,12 @@ function home() {
   show(title, opus, pitch, set, skills, list, foot);
 }
 
+function openDeck(deck) {
+  s.deck = deck;
+  save(KEY_DECK, deck.deck);
+  home();
+}
+
 function finished() {
   const done = s.session || { done: 0, right: 0 };
   s.view = "end";
@@ -580,12 +625,18 @@ async function main() {
   s.drafts = load(KEY_DRAFTS, {});
   $("home-link").addEventListener("click", (event) => { if (s.deck) { event.preventDefault(); home(); } });
   try {
-    const response = await fetch(DECK);
-    if (!response.ok) throw new Error(String(response.status));
-    s.deck = await response.json();
-    s.items = s.deck.items;
+    const get = async (file) => {
+      const response = await fetch(DECKS + file);
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    };
+    s.decks = await Promise.all((await get("index.json")).map((entry) => get(`${entry.deck}.json`)));
+    s.items = s.decks.flatMap((deck) => deck.items);
+    // New exercises come from one deck at a time: the one chosen last, else the first with something unseen.
+    s.deck = s.decks.find((d) => d.deck === load(KEY_DECK, null))
+      || s.decks.find((d) => d.items.some((i) => !s.progress[i.id])) || s.decks[0];
   } catch (err) {
-    show(el("p", { class: "lede", text: "The deck could not be loaded. Check your connection and reload the page." }));
+    show(el("p", { class: "lede", text: "The decks could not be loaded. Check your connection and reload the page." }));
     return;
   }
   document.addEventListener("engine", () => { if (s.view === "home") home(); });

@@ -5,7 +5,7 @@
 **[Open sightread](https://atakanerdim.github.io/sightread/)** &nbsp; [![verify](https://github.com/atakanerdim/sightread/actions/workflows/verify.yml/badge.svg)](https://github.com/atakanerdim/sightread/actions/workflows/verify.yml)
 
 <p>
-  <img src=".github/assets/home.png" width="250" alt="Title page: sightread, Op. 1, Python core">
+  <img src=".github/assets/home.png" width="250" alt="Title page: sightread, with its decks listed as Op. 1 and Op. 2">
   <img src=".github/assets/hunt.png" width="250" alt="A hunt exercise: an experiment catches the bug and the difference is revealed">
   <img src=".github/assets/predict-dark.png" width="250" alt="A predict exercise in the dark theme">
 </p>
@@ -55,11 +55,18 @@ Nothing in sightread is correct because somebody wrote it down.
 
 Explain is the one exception: a model answer is prose, and you are the judge. Even there, every code example inside a model answer is executed before it ships.
 
-The deck itself is held to the same standard. `tools/verify.py` runs 188 checks: every predict item must accept its expected value and reject a wrong one, every mutant must be caught by a known experiment that stays quiet on the reference, every verify item must have tests that kill each buggy version on their own, and the hidden checks of every write item must pass on the reference and fail on each mutant. The checks run twice on every push, under CPython and under the Pyodide build the browser uses.
+The decks themselves are held to the same standard. `tools/verify.py` runs 383 checks: every predict item must accept its expected value and reject a wrong one, every mutant must be caught by a known experiment that stays quiet on the reference, every verify item must have tests that kill each buggy version on their own, and the hidden checks of every write item must pass on the reference and fail on each mutant. The checks run twice on every push, under CPython and under the Pyodide build the browser uses.
 
-## What is in the deck
+## What is in the decks
 
-Op. 1, *Python core*: 22 predict, 22 hunt, 2 verify, 14 explain and 2 write exercises on numbers and floats, names and objects, copies, slicing, dictionaries and sets, loops, default arguments, scope, exceptions, files and the standard library.
+<!-- decks -->
+| | Deck | Predict | Hunt | Verify | Explain | Write | Covers |
+|---|---|---|---|---|---|---|---|
+| Op. 1 | *Python core* | 22 | 22 | 2 | 14 | 2 | numbers and floats, names and objects, copies, slicing, dictionaries and sets, loops, default arguments, scope, exceptions, files, the standard library |
+| Op. 2 | *Idiomatic Python* | 24 | 32 |  | 12 |  | comprehensions, generators, Counter and defaultdict, heapq, bisect and deque, sorting, functools and itertools, closures and decorators, context managers, type hints, unpacking and match |
+<!-- /decks -->
+
+New exercises come from one deck at a time, the one you pick on the title page. Reviews come from everything you have seen.
 
 Exercises you miss come back soon; the ones you get right come back later, and later again. The page arranges that for you and never shows a clock or a calendar.
 
@@ -77,23 +84,23 @@ The site is plain files, with no build step for the page:
 python -m http.server --directory docs
 ```
 
-Rebuild and verify the deck:
+Rebuild and verify every deck:
 
 ```sh
-python tools/build_deck.py core
-python tools/verify.py core
-npm install --no-save pyodide@0.29.5 && node tools/verify_pyodide.cjs core
+python tools/build_deck.py
+python tools/verify.py
+npm install --no-save pyodide@0.29.5 && node tools/verify_pyodide.cjs
 ```
 
 `tools/browser_test.py` drives the whole flow in a real browser at phone size.
 
 ## Add an exercise
 
-A deck is a folder under `content/`: specifications in `exercises/`, solutions in `reference/`, and a `deck.py` that lists predict snippets, mutants (as edits to the reference) with one proving experiment each, questions with model answers, and hidden checks for the exercises to write. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it. The verifier will tell you if your mutant cannot be caught, or if your experiment catches the reference too.
+A deck is a folder under `content/`, listed in `content/decks.json`: specifications in `exercises/`, solutions in `reference/`, and a `deck.py` that lists predict snippets, mutants (as edits to the reference) with one proving experiment each, questions with model answers, and hidden checks for the exercises to write. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it. The verifier will tell you if your mutant cannot be caught, or if your experiment catches the reference too.
 
 ## Where this is going
 
-More decks: idiomatic Python, classes, algorithms, NumPy.
+More decks: classes, algorithms, NumPy.
 
 ## Credits
 

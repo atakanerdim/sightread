@@ -138,7 +138,17 @@ def main(name="core", root=ROOT):
     return summary
 
 
+def everything(root=ROOT):
+    """Verify every deck in content/decks.json. Returns one summary per deck."""
+    names = json.loads((pathlib.Path(root) / "content" / "decks.json").read_text(encoding="utf-8"))
+    return [main(name, root) for name in names]
+
+
 if __name__ == "__main__":
-    result = main(sys.argv[1] if len(sys.argv) > 1 else "core")
-    print(json.dumps(result, ensure_ascii=False, indent=1))
-    sys.exit(0 if result["ok"] else 1)
+    results = [main(sys.argv[1])] if len(sys.argv) > 1 else everything()
+    for result in results:
+        print(json.dumps(result if len(results) == 1 else {k: result[k] for k in ("deck", "counts", "passed", "total", "failures", "ok")},
+                         ensure_ascii=False, indent=1))
+    print(f"{sum(r['passed'] for r in results)} of {sum(r['total'] for r in results)} checks passed "
+          f"on {results[0]['identity']['python']}", file=sys.stderr)
+    sys.exit(0 if all(r["ok"] for r in results) else 1)

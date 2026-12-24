@@ -175,23 +175,36 @@ def build(name):
     assert len(ids) == len(set(ids)), "duplicate item id"
     body = json.dumps(items, ensure_ascii=False, sort_keys=True)
     counts = {kind: sum(item["kind"] == kind for item in items) for kind in ("predict", "hunt", "verify", "explain", "write")}
-    return {"deck": name, "title": deck.TITLE, "version": f"{name}-{hashlib.sha256(body.encode('utf-8')).hexdigest()[:10]}",
-            "counts": counts, "items": items}
+    built = {"deck": name, "title": deck.TITLE, "version": f"{name}-{hashlib.sha256(body.encode('utf-8')).hexdigest()[:10]}",
+             "counts": counts, "items": items}
+    if getattr(deck, "PACKAGES", None):
+        built["packages"] = list(deck.PACKAGES)
+    return built
+
+
+def deck_names():
+    return json.loads((ROOT / "content" / "decks.json").read_text(encoding="utf-8"))
+
+
+def write(target, text, check):
+    if check:
+        if not target.exists() or target.read_text(encoding="utf-8") != text:
+            raise SystemExit(f"{target.relative_to(ROOT)} is out of date: run python tools/build_deck.py")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
 
 
 def main():
-    name = sys.argv[1] if len(sys.argv) > 1 else "core"
-    built = build(name)
-    target = ROOT / "docs" / "decks" / f"{name}.json"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(built, ensure_ascii=False, indent=1) + "\n"
-    if "--check" in sys.argv:
-        if not target.exists() or target.read_text(encoding="utf-8") != text:
-            raise SystemExit(f"{target.relative_to(ROOT)} is out of date: run python tools/build_deck.py {name}")
-        print(f"{target.relative_to(ROOT)} is up to date ({built['version']})")
-        return
-    target.write_text(text, encoding="utf-8")
-    print(built["version"], built["counts"], f"{target.stat().st_size} bytes")
+    """Build every deck named in content/decks.json, and the index the page loads first."""
+    check = "--check" in sys.argv
+    index = []
+    for name in deck_names():
+        built = build(name)
+        write(ROOT / "docs" / "decks" / f"{name}.json", json.dumps(built, ensure_ascii=False, indent=1) + "\n", check)
+        index.append({key: built[key] for key in ("deck", "title", "version", "counts", "packages") if key in built})
+        print(built["version"], built["counts"], "up to date" if check else "built")
+    write(ROOT / "docs" / "decks" / "index.json", json.dumps(index, ensure_ascii=False, indent=1) + "\n", check)
 
 
 if __name__ == "__main__":

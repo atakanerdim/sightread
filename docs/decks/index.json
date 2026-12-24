@@ -1,0 +1,26 @@
+[
+ {
+  "deck": "core",
+  "title": "Python core",
+  "version": "core-8c8422d8c6",
+  "counts": {
+   "predict": 22,
+   "hunt": 22,
+   "verify": 2,
+   "explain": 14,
+   "write": 2
+  }
+ },
+ {
+  "deck": "idioms",
+  "title": "Idiomatic Python",
+  "version": "idioms-82049c6f7b",
+  "counts": {
+   "predict": 24,
+   "hunt": 32,
+   "verify": 0,
+   "explain": 12,
+   "write": 0
+  }
+ }
+]
