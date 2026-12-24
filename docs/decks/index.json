@@ -34,5 +34,17 @@
    "explain": 12,
    "write": 1
   }
+ },
+ {
+  "deck": "algorithms",
+  "title": "Algorithms and complexity",
+  "version": "algorithms-ca44e7cf3d",
+  "counts": {
+   "predict": 12,
+   "hunt": 25,
+   "verify": 0,
+   "explain": 10,
+   "write": 0
+  }
  }
 ]

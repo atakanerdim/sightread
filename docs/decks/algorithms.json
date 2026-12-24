@@ -1,0 +1,899 @@
+{
+ "deck": "algorithms",
+ "title": "Algorithms and complexity",
+ "version": "algorithms-ca44e7cf3d",
+ "counts": {
+  "predict": 12,
+  "hunt": 25,
+  "verify": 0,
+  "explain": 10,
+  "write": 0
+ },
+ "items": [
+  {
+   "id": "algorithms/predict/nested-loops",
+   "kind": "predict",
+   "topic": "quadratic loops",
+   "code": "def work(n):\n    ops = 0\n    for i in range(n):\n        for j in range(n):\n            ops += 1\n    return ops\n\nresult = work(6)",
+   "why": "Two nested loops of n steps each: 6 * 6. Double n and the work is four times as much: O(n^2)."
+  },
+  {
+   "id": "algorithms/predict/triangular-loops",
+   "kind": "predict",
+   "topic": "triangular loops",
+   "code": "def work(n):\n    ops = 0\n    for i in range(n):\n        for j in range(i):\n            ops += 1\n    return ops\n\nresult = work(6)",
+   "why": "The inner loop runs 0, 1, ..., 5 times: 15 in total, about n^2 / 2. Dropping the constant, still O(n^2)."
+  },
+  {
+   "id": "algorithms/predict/halving",
+   "kind": "predict",
+   "topic": "halving",
+   "code": "def work(n):\n    ops = 0\n    i = n\n    while i > 1:\n        i //= 2\n        ops += 1\n    return ops\n\nresult = work(64)",
+   "why": "64 is halved six times before it reaches 1. A loop that halves is O(log n)."
+  },
+  {
+   "id": "algorithms/predict/doubling-inside-a-loop",
+   "kind": "predict",
+   "topic": "n log n",
+   "code": "def work(n):\n    ops = 0\n    for i in range(n):\n        j = 1\n        while j < n:\n            j *= 2\n            ops += 1\n    return ops\n\nresult = work(8)",
+   "why": "The inner loop doubles j three times to reach 8, and it runs once for each of the 8 values of i: O(n log n)."
+  },
+  {
+   "id": "algorithms/predict/loops-in-a-row",
+   "kind": "predict",
+   "topic": "linear",
+   "code": "def work(n):\n    ops = 0\n    for i in range(n):\n        ops += 1\n    for j in range(n):\n        ops += 1\n    return ops\n\nresult = work(10)",
+   "why": "Loops in a row add up: 10 + 10. O(2n) is O(n)."
+  },
+  {
+   "id": "algorithms/predict/constant-work",
+   "kind": "predict",
+   "topic": "constant",
+   "code": "def work(n):\n    ops = 0\n    for i in range(100):\n        ops += 1\n    return ops\n\nresult = work(5)",
+   "why": "The loop never looks at n. A fixed 100 steps is O(1)."
+  },
+  {
+   "id": "algorithms/predict/branching-recursion",
+   "kind": "predict",
+   "topic": "exponential recursion",
+   "code": "def work(n):\n    ops = 0\n    def f(k):\n        nonlocal ops\n        ops += 1\n        if k <= 1:\n            return 1\n        return f(k - 1) + f(k - 2)\n    f(n)\n    return ops\n\nresult = work(5)",
+   "why": "Every call above the base case makes two more calls, so the number of calls grows exponentially with n."
+  },
+  {
+   "id": "algorithms/predict/doubling-outer-loop",
+   "kind": "predict",
+   "topic": "doubling",
+   "code": "def work(n):\n    ops = 0\n    i = 1\n    while i < n:\n        for j in range(i):\n            ops += 1\n        i *= 2\n    return ops\n\nresult = work(16)",
+   "why": "The inner loop runs 1 + 2 + 4 + 8 times. A doubling sum is less than twice its last term, so this is O(n), not O(n log n)."
+  },
+  {
+   "id": "algorithms/predict/merge-sort-steps",
+   "kind": "predict",
+   "topic": "merge sort",
+   "code": "def work(n):\n    ops = 0\n    def merge_sort_steps(size):\n        nonlocal ops\n        if size <= 1:\n            return\n        merge_sort_steps(size // 2)\n        merge_sort_steps(size - size // 2)\n        ops += size            # merging two halves costs `size`\n    merge_sort_steps(n)\n    return ops\n\nresult = work(8)",
+   "why": "Three levels of halving, and every level merges 8 items in total: 3 * 8. This is the O(n log n) of merge sort."
+  },
+  {
+   "id": "algorithms/predict/three-nested-loops",
+   "kind": "predict",
+   "topic": "cubic loops",
+   "code": "def work(n):\n    ops = 0\n    for i in range(n):\n        for j in range(i, n):\n            for k in range(j, n):\n                ops += 1\n    return ops\n\nresult = work(3)",
+   "why": "It counts the triples with i <= j <= k: 10 of them for n = 3, about n^3 / 6 in general. O(n^3)."
+  },
+  {
+   "id": "algorithms/predict/set-per-element",
+   "kind": "predict",
+   "topic": "set operations",
+   "code": "def work(n):\n    ops = 0\n    seen = set()\n    for i in range(n):\n        ops += 1            # one O(1) set lookup per element\n        seen.add(i)\n    return ops\n\nresult = work(7)",
+   "why": "One constant-time set operation per element: O(n)."
+  },
+  {
+   "id": "algorithms/predict/always-right",
+   "kind": "predict",
+   "topic": "binary search",
+   "code": "def work(n):\n    ops = 0\n    lo, hi = 0, n\n    while lo < hi:\n        mid = (lo + hi) // 2\n        ops += 1\n        lo = mid + 1        # always go right\n    return ops\n\nresult = work(16)",
+   "why": "Each step halves what is left of the interval, so 16 needs 4 steps. O(log n), whichever side it keeps."
+  },
+  {
+   "id": "algorithms/hunt/hashing-two-pointers/keeps-last-index",
+   "kind": "hunt",
+   "exercise": "Hash maps and two pointers",
+   "function": "two_sum",
+   "code": "def two_sum(nums: list[int], target: int) -> tuple[int, int] | None:\n    \"\"\"Return indices (i, j) with i < j and nums[i] + nums[j] == target, or\n    None. If several pairs exist, return the one whose j is smallest (the\n    first pair you can complete while scanning left to right) and, for that\n    j, the smallest i. O(n).\n\n    two_sum([3, 8, 11, 5], 13) == (1, 3)\n    \"\"\"\n    seen: dict[int, int] = {}\n    for j, x in enumerate(nums):\n        if target - x in seen:\n            return seen[target - x], j\n        seen[x] = j\n    return None",
+   "others": [
+    {
+     "signature": "def pair_sum_sorted(nums: list[int], target: int) -> tuple[int, int] | None:",
+     "summary": "nums is sorted ascending. Return indices (i, j), i < j, with"
+    },
+    {
+     "signature": "def count_subarrays_with_sum(nums: list[int], k: int) -> int:",
+     "summary": "Count contiguous subarrays whose sum is exactly k. nums may contain"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoYXNoIG1hcHMgYW5kIHR3byBwb2ludGVycy4iIiIKCgpkZWYgdHdvX3N1bShudW1zOiBsaXN0W2ludF0sIHRhcmdldDogaW50KSAtPiB0dXBsZVtpbnQsIGludF0gfCBOb25lOgogICAgc2VlbjogZGljdFtpbnQsIGludF0gPSB7fQogICAgZm9yIGosIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHRhcmdldCAtIHggaW4gc2VlbjoKICAgICAgICAgICAgcmV0dXJuIHNlZW5bdGFyZ2V0IC0geF0sIGoKICAgICAgICBpZiB4IG5vdCBpbiBzZWVuOiAgICAgICAgICAgICAgICAgIyBrZWVwIHRoZSBmaXJzdCBpbmRleCBvZiBlYWNoIHZhbHVlCiAgICAgICAgICAgIHNlZW5beF0gPSBqCiAgICByZXR1cm4gTm9uZQoKCmRlZiBwYWlyX3N1bV9zb3J0ZWQobnVtczogbGlzdFtpbnRdLCB0YXJnZXQ6IGludCkgLT4gdHVwbGVbaW50LCBpbnRdIHwgTm9uZToKICAgIGxvLCBoaSA9IDAsIGxlbihudW1zKSAtIDEKICAgIHdoaWxlIGxvIDwgaGk6CiAgICAgICAgcyA9IG51bXNbbG9dICsgbnVtc1toaV0KICAgICAgICBpZiBzID09IHRhcmdldDoKICAgICAgICAgICAgcmV0dXJuIGxvLCBoaQogICAgICAgIGlmIHMgPCB0YXJnZXQ6CiAgICAgICAgICAgIGxvICs9IDEKICAgICAgICBlbHNlOgogICAgICAgICAgICBoaSAtPSAxCiAgICByZXR1cm4gTm9uZQoKCmRlZiBjb3VudF9zdWJhcnJheXNfd2l0aF9zdW0obnVtczogbGlzdFtpbnRdLCBrOiBpbnQpIC0+IGludDoKICAgIGNvdW50cyA9IHswOiAxfSAgICAgICAgICAgICAgICAgICAgICAgICMgdGhlIGVtcHR5IHByZWZpeAogICAgcHJlZml4ID0gdG90YWwgPSAwCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIHByZWZpeCArPSB4CiAgICAgICAgdG90YWwgKz0gY291bnRzLmdldChwcmVmaXggLSBrLCAwKQogICAgICAgIGNvdW50c1twcmVmaXhdID0gY291bnRzLmdldChwcmVmaXgsIDApICsgMQogICAgcmV0dXJuIHRvdGFsCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoYXNoIG1hcHMgYW5kIHR3byBwb2ludGVycy4iIiIKCgpkZWYgdHdvX3N1bShudW1zOiBsaXN0W2ludF0sIHRhcmdldDogaW50KSAtPiB0dXBsZVtpbnQsIGludF0gfCBOb25lOgogICAgc2VlbjogZGljdFtpbnQsIGludF0gPSB7fQogICAgZm9yIGosIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHRhcmdldCAtIHggaW4gc2VlbjoKICAgICAgICAgICAgcmV0dXJuIHNlZW5bdGFyZ2V0IC0geF0sIGoKICAgICAgICBzZWVuW3hdID0gagogICAgcmV0dXJuIE5vbmUKCgpkZWYgcGFpcl9zdW1fc29ydGVkKG51bXM6IGxpc3RbaW50XSwgdGFyZ2V0OiBpbnQpIC0+IHR1cGxlW2ludCwgaW50XSB8IE5vbmU6CiAgICBsbywgaGkgPSAwLCBsZW4obnVtcykgLSAxCiAgICB3aGlsZSBsbyA8IGhpOgogICAgICAgIHMgPSBudW1zW2xvXSArIG51bXNbaGldCiAgICAgICAgaWYgcyA9PSB0YXJnZXQ6CiAgICAgICAgICAgIHJldHVybiBsbywgaGkKICAgICAgICBpZiBzIDwgdGFyZ2V0OgogICAgICAgICAgICBsbyArPSAxCiAgICAgICAgZWxzZToKICAgICAgICAgICAgaGkgLT0gMQogICAgcmV0dXJuIE5vbmUKCgpkZWYgY291bnRfc3ViYXJyYXlzX3dpdGhfc3VtKG51bXM6IGxpc3RbaW50XSwgazogaW50KSAtPiBpbnQ6CiAgICBjb3VudHMgPSB7MDogMX0gICAgICAgICAgICAgICAgICAgICAgICAjIHRoZSBlbXB0eSBwcmVmaXgKICAgIHByZWZpeCA9IHRvdGFsID0gMAogICAgZm9yIHggaW4gbnVtczoKICAgICAgICBwcmVmaXggKz0geAogICAgICAgIHRvdGFsICs9IGNvdW50cy5nZXQocHJlZml4IC0gaywgMCkKICAgICAgICBjb3VudHNbcHJlZml4XSA9IGNvdW50cy5nZXQocHJlZml4LCAwKSArIDEKICAgIHJldHVybiB0b3RhbAo=",
+   "witness": "dHdvX3N1bShbMywgMywgNl0sIDkpCg==",
+   "diff": [
+    {
+     "correct": [
+      "        if x not in seen:                 # keep the first index of each value",
+      "            seen[x] = j"
+     ],
+     "buggy": [
+      "        seen[x] = j"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/hashing-two-pointers/pairs-with-itself",
+   "kind": "hunt",
+   "exercise": "Hash maps and two pointers",
+   "function": "two_sum",
+   "code": "def two_sum(nums: list[int], target: int) -> tuple[int, int] | None:\n    \"\"\"Return indices (i, j) with i < j and nums[i] + nums[j] == target, or\n    None. If several pairs exist, return the one whose j is smallest (the\n    first pair you can complete while scanning left to right) and, for that\n    j, the smallest i. O(n).\n\n    two_sum([3, 8, 11, 5], 13) == (1, 3)\n    \"\"\"\n    seen: dict[int, int] = {}\n    for j, x in enumerate(nums):\n        if x not in seen:\n            seen[x] = j\n        if target - x in seen and seen[target - x] != j or (target - x in seen and target == 2 * x):\n            return seen[target - x], j\n        if x not in seen:\n            seen[x] = j\n    return None",
+   "others": [
+    {
+     "signature": "def pair_sum_sorted(nums: list[int], target: int) -> tuple[int, int] | None:",
+     "summary": "nums is sorted ascending. Return indices (i, j), i < j, with"
+    },
+    {
+     "signature": "def count_subarrays_with_sum(nums: list[int], k: int) -> int:",
+     "summary": "Count contiguous subarrays whose sum is exactly k. nums may contain"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoYXNoIG1hcHMgYW5kIHR3byBwb2ludGVycy4iIiIKCgpkZWYgdHdvX3N1bShudW1zOiBsaXN0W2ludF0sIHRhcmdldDogaW50KSAtPiB0dXBsZVtpbnQsIGludF0gfCBOb25lOgogICAgc2VlbjogZGljdFtpbnQsIGludF0gPSB7fQogICAgZm9yIGosIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHRhcmdldCAtIHggaW4gc2VlbjoKICAgICAgICAgICAgcmV0dXJuIHNlZW5bdGFyZ2V0IC0geF0sIGoKICAgICAgICBpZiB4IG5vdCBpbiBzZWVuOiAgICAgICAgICAgICAgICAgIyBrZWVwIHRoZSBmaXJzdCBpbmRleCBvZiBlYWNoIHZhbHVlCiAgICAgICAgICAgIHNlZW5beF0gPSBqCiAgICByZXR1cm4gTm9uZQoKCmRlZiBwYWlyX3N1bV9zb3J0ZWQobnVtczogbGlzdFtpbnRdLCB0YXJnZXQ6IGludCkgLT4gdHVwbGVbaW50LCBpbnRdIHwgTm9uZToKICAgIGxvLCBoaSA9IDAsIGxlbihudW1zKSAtIDEKICAgIHdoaWxlIGxvIDwgaGk6CiAgICAgICAgcyA9IG51bXNbbG9dICsgbnVtc1toaV0KICAgICAgICBpZiBzID09IHRhcmdldDoKICAgICAgICAgICAgcmV0dXJuIGxvLCBoaQogICAgICAgIGlmIHMgPCB0YXJnZXQ6CiAgICAgICAgICAgIGxvICs9IDEKICAgICAgICBlbHNlOgogICAgICAgICAgICBoaSAtPSAxCiAgICByZXR1cm4gTm9uZQoKCmRlZiBjb3VudF9zdWJhcnJheXNfd2l0aF9zdW0obnVtczogbGlzdFtpbnRdLCBrOiBpbnQpIC0+IGludDoKICAgIGNvdW50cyA9IHswOiAxfSAgICAgICAgICAgICAgICAgICAgICAgICMgdGhlIGVtcHR5IHByZWZpeAogICAgcHJlZml4ID0gdG90YWwgPSAwCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIHByZWZpeCArPSB4CiAgICAgICAgdG90YWwgKz0gY291bnRzLmdldChwcmVmaXggLSBrLCAwKQogICAgICAgIGNvdW50c1twcmVmaXhdID0gY291bnRzLmdldChwcmVmaXgsIDApICsgMQogICAgcmV0dXJuIHRvdGFsCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoYXNoIG1hcHMgYW5kIHR3byBwb2ludGVycy4iIiIKCgpkZWYgdHdvX3N1bShudW1zOiBsaXN0W2ludF0sIHRhcmdldDogaW50KSAtPiB0dXBsZVtpbnQsIGludF0gfCBOb25lOgogICAgc2VlbjogZGljdFtpbnQsIGludF0gPSB7fQogICAgZm9yIGosIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHggbm90IGluIHNlZW46CiAgICAgICAgICAgIHNlZW5beF0gPSBqCiAgICAgICAgaWYgdGFyZ2V0IC0geCBpbiBzZWVuIGFuZCBzZWVuW3RhcmdldCAtIHhdICE9IGogb3IgKHRhcmdldCAtIHggaW4gc2VlbiBhbmQgdGFyZ2V0ID09IDIgKiB4KToKICAgICAgICAgICAgcmV0dXJuIHNlZW5bdGFyZ2V0IC0geF0sIGoKICAgICAgICBpZiB4IG5vdCBpbiBzZWVuOiAgICAgICAgICAgICAgICAgIyBrZWVwIHRoZSBmaXJzdCBpbmRleCBvZiBlYWNoIHZhbHVlCiAgICAgICAgICAgIHNlZW5beF0gPSBqCiAgICByZXR1cm4gTm9uZQoKCmRlZiBwYWlyX3N1bV9zb3J0ZWQobnVtczogbGlzdFtpbnRdLCB0YXJnZXQ6IGludCkgLT4gdHVwbGVbaW50LCBpbnRdIHwgTm9uZToKICAgIGxvLCBoaSA9IDAsIGxlbihudW1zKSAtIDEKICAgIHdoaWxlIGxvIDwgaGk6CiAgICAgICAgcyA9IG51bXNbbG9dICsgbnVtc1toaV0KICAgICAgICBpZiBzID09IHRhcmdldDoKICAgICAgICAgICAgcmV0dXJuIGxvLCBoaQogICAgICAgIGlmIHMgPCB0YXJnZXQ6CiAgICAgICAgICAgIGxvICs9IDEKICAgICAgICBlbHNlOgogICAgICAgICAgICBoaSAtPSAxCiAgICByZXR1cm4gTm9uZQoKCmRlZiBjb3VudF9zdWJhcnJheXNfd2l0aF9zdW0obnVtczogbGlzdFtpbnRdLCBrOiBpbnQpIC0+IGludDoKICAgIGNvdW50cyA9IHswOiAxfSAgICAgICAgICAgICAgICAgICAgICAgICMgdGhlIGVtcHR5IHByZWZpeAogICAgcHJlZml4ID0gdG90YWwgPSAwCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIHByZWZpeCArPSB4CiAgICAgICAgdG90YWwgKz0gY291bnRzLmdldChwcmVmaXggLSBrLCAwKQogICAgICAgIGNvdW50c1twcmVmaXhdID0gY291bnRzLmdldChwcmVmaXgsIDApICsgMQogICAgcmV0dXJuIHRvdGFsCg==",
+   "witness": "dHdvX3N1bShbNSwgMV0sIDEwKQo=",
+   "diff": [
+    {
+     "correct": [
+      "        if target - x in seen:"
+     ],
+     "buggy": [
+      "        if x not in seen:",
+      "            seen[x] = j",
+      "        if target - x in seen and seen[target - x] != j or (target - x in seen and target == 2 * x):"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/hashing-two-pointers/no-empty-prefix",
+   "kind": "hunt",
+   "exercise": "Hash maps and two pointers",
+   "function": "count_subarrays_with_sum",
+   "code": "def count_subarrays_with_sum(nums: list[int], k: int) -> int:\n    \"\"\"Count contiguous subarrays whose sum is exactly k. nums may contain\n    negative numbers and zeros, so a sliding window does NOT work.\n\n    Use prefix sums + a dict of how often each prefix sum was seen: O(n).\n    count_subarrays_with_sum([1, 1, 1], 2) == 2\n    count_subarrays_with_sum([1, -1, 0], 0) == 3\n    \"\"\"\n    counts = {}\n    prefix = total = 0\n    for x in nums:\n        prefix += x\n        total += counts.get(prefix - k, 0)\n        counts[prefix] = counts.get(prefix, 0) + 1\n    return total",
+   "others": [
+    {
+     "signature": "def two_sum(nums: list[int], target: int) -> tuple[int, int] | None:",
+     "summary": "Return indices (i, j) with i < j and nums[i] + nums[j] == target, or"
+    },
+    {
+     "signature": "def pair_sum_sorted(nums: list[int], target: int) -> tuple[int, int] | None:",
+     "summary": "nums is sorted ascending. Return indices (i, j), i < j, with"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoYXNoIG1hcHMgYW5kIHR3byBwb2ludGVycy4iIiIKCgpkZWYgdHdvX3N1bShudW1zOiBsaXN0W2ludF0sIHRhcmdldDogaW50KSAtPiB0dXBsZVtpbnQsIGludF0gfCBOb25lOgogICAgc2VlbjogZGljdFtpbnQsIGludF0gPSB7fQogICAgZm9yIGosIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHRhcmdldCAtIHggaW4gc2VlbjoKICAgICAgICAgICAgcmV0dXJuIHNlZW5bdGFyZ2V0IC0geF0sIGoKICAgICAgICBpZiB4IG5vdCBpbiBzZWVuOiAgICAgICAgICAgICAgICAgIyBrZWVwIHRoZSBmaXJzdCBpbmRleCBvZiBlYWNoIHZhbHVlCiAgICAgICAgICAgIHNlZW5beF0gPSBqCiAgICByZXR1cm4gTm9uZQoKCmRlZiBwYWlyX3N1bV9zb3J0ZWQobnVtczogbGlzdFtpbnRdLCB0YXJnZXQ6IGludCkgLT4gdHVwbGVbaW50LCBpbnRdIHwgTm9uZToKICAgIGxvLCBoaSA9IDAsIGxlbihudW1zKSAtIDEKICAgIHdoaWxlIGxvIDwgaGk6CiAgICAgICAgcyA9IG51bXNbbG9dICsgbnVtc1toaV0KICAgICAgICBpZiBzID09IHRhcmdldDoKICAgICAgICAgICAgcmV0dXJuIGxvLCBoaQogICAgICAgIGlmIHMgPCB0YXJnZXQ6CiAgICAgICAgICAgIGxvICs9IDEKICAgICAgICBlbHNlOgogICAgICAgICAgICBoaSAtPSAxCiAgICByZXR1cm4gTm9uZQoKCmRlZiBjb3VudF9zdWJhcnJheXNfd2l0aF9zdW0obnVtczogbGlzdFtpbnRdLCBrOiBpbnQpIC0+IGludDoKICAgIGNvdW50cyA9IHswOiAxfSAgICAgICAgICAgICAgICAgICAgICAgICMgdGhlIGVtcHR5IHByZWZpeAogICAgcHJlZml4ID0gdG90YWwgPSAwCiAgICBmb3IgeCBpbiBudW1zOgogICAgICAgIHByZWZpeCArPSB4CiAgICAgICAgdG90YWwgKz0gY291bnRzLmdldChwcmVmaXggLSBrLCAwKQogICAgICAgIGNvdW50c1twcmVmaXhdID0gY291bnRzLmdldChwcmVmaXgsIDApICsgMQogICAgcmV0dXJuIHRvdGFsCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoYXNoIG1hcHMgYW5kIHR3byBwb2ludGVycy4iIiIKCgpkZWYgdHdvX3N1bShudW1zOiBsaXN0W2ludF0sIHRhcmdldDogaW50KSAtPiB0dXBsZVtpbnQsIGludF0gfCBOb25lOgogICAgc2VlbjogZGljdFtpbnQsIGludF0gPSB7fQogICAgZm9yIGosIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIGlmIHRhcmdldCAtIHggaW4gc2VlbjoKICAgICAgICAgICAgcmV0dXJuIHNlZW5bdGFyZ2V0IC0geF0sIGoKICAgICAgICBpZiB4IG5vdCBpbiBzZWVuOiAgICAgICAgICAgICAgICAgIyBrZWVwIHRoZSBmaXJzdCBpbmRleCBvZiBlYWNoIHZhbHVlCiAgICAgICAgICAgIHNlZW5beF0gPSBqCiAgICByZXR1cm4gTm9uZQoKCmRlZiBwYWlyX3N1bV9zb3J0ZWQobnVtczogbGlzdFtpbnRdLCB0YXJnZXQ6IGludCkgLT4gdHVwbGVbaW50LCBpbnRdIHwgTm9uZToKICAgIGxvLCBoaSA9IDAsIGxlbihudW1zKSAtIDEKICAgIHdoaWxlIGxvIDwgaGk6CiAgICAgICAgcyA9IG51bXNbbG9dICsgbnVtc1toaV0KICAgICAgICBpZiBzID09IHRhcmdldDoKICAgICAgICAgICAgcmV0dXJuIGxvLCBoaQogICAgICAgIGlmIHMgPCB0YXJnZXQ6CiAgICAgICAgICAgIGxvICs9IDEKICAgICAgICBlbHNlOgogICAgICAgICAgICBoaSAtPSAxCiAgICByZXR1cm4gTm9uZQoKCmRlZiBjb3VudF9zdWJhcnJheXNfd2l0aF9zdW0obnVtczogbGlzdFtpbnRdLCBrOiBpbnQpIC0+IGludDoKICAgIGNvdW50cyA9IHt9CiAgICBwcmVmaXggPSB0b3RhbCA9IDAKICAgIGZvciB4IGluIG51bXM6CiAgICAgICAgcHJlZml4ICs9IHgKICAgICAgICB0b3RhbCArPSBjb3VudHMuZ2V0KHByZWZpeCAtIGssIDApCiAgICAgICAgY291bnRzW3ByZWZpeF0gPSBjb3VudHMuZ2V0KHByZWZpeCwgMCkgKyAxCiAgICByZXR1cm4gdG90YWwK",
+   "witness": "Y291bnRfc3ViYXJyYXlzX3dpdGhfc3VtKFsxLCAyXSwgMykK",
+   "diff": [
+    {
+     "correct": [
+      "    counts = {0: 1}                        # the empty prefix"
+     ],
+     "buggy": [
+      "    counts = {}"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/sliding-window/stale-repeat",
+   "kind": "hunt",
+   "exercise": "Sliding windows",
+   "function": "longest_unique_substring",
+   "code": "def longest_unique_substring(s: str) -> int:\n    \"\"\"Length of the longest substring without repeated characters.\n\n    longest_unique_substring(\"abcabcbb\") == 3      # \"abc\"\n    longest_unique_substring(\"pwwkew\") == 3        # \"wke\"\n    longest_unique_substring(\"\") == 0\n    \"\"\"\n    last: dict[str, int] = {}\n    start = best = 0\n    for i, ch in enumerate(s):\n        if ch in last:\n            start = last[ch] + 1\n        last[ch] = i\n        best = max(best, i - start + 1)\n    return best",
+   "others": [
+    {
+     "signature": "def max_window_sum(nums: list[int], k: int) -> int:",
+     "summary": "Largest sum of k consecutive elements. Raise ValueError if"
+    },
+    {
+     "signature": "def shortest_window_at_least(nums: list[int], target: int) -> int:",
+     "summary": "nums contains POSITIVE integers. Return the length of the shortest"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzbGlkaW5nIHdpbmRvd3MuIiIiCgoKZGVmIG1heF93aW5kb3dfc3VtKG51bXM6IGxpc3RbaW50XSwgazogaW50KSAtPiBpbnQ6CiAgICBpZiBub3QgMSA8PSBrIDw9IGxlbihudW1zKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYibmVlZCAxIDw9IGsgPD0ge2xlbihudW1zKX0sIGdvdCB7a30iKQogICAgd2luZG93ID0gc3VtKG51bXNbOmtdKQogICAgYmVzdCA9IHdpbmRvdwogICAgZm9yIGkgaW4gcmFuZ2UoaywgbGVuKG51bXMpKToKICAgICAgICB3aW5kb3cgKz0gbnVtc1tpXSAtIG51bXNbaSAtIGtdICAgICAjIGFkZCB0aGUgbmV3IGVsZW1lbnQsIGRyb3AgdGhlIG9sZCBvbmUKICAgICAgICBiZXN0ID0gbWF4KGJlc3QsIHdpbmRvdykKICAgIHJldHVybiBiZXN0CgoKZGVmIGxvbmdlc3RfdW5pcXVlX3N1YnN0cmluZyhzOiBzdHIpIC0+IGludDoKICAgIGxhc3Q6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIHN0YXJ0ID0gYmVzdCA9IDAKICAgIGZvciBpLCBjaCBpbiBlbnVtZXJhdGUocyk6CiAgICAgICAgaWYgY2ggaW4gbGFzdCBhbmQgbGFzdFtjaF0gPj0gc3RhcnQ6CiAgICAgICAgICAgIHN0YXJ0ID0gbGFzdFtjaF0gKyAxCiAgICAgICAgbGFzdFtjaF0gPSBpCiAgICAgICAgYmVzdCA9IG1heChiZXN0LCBpIC0gc3RhcnQgKyAxKQogICAgcmV0dXJuIGJlc3QKCgpkZWYgc2hvcnRlc3Rfd2luZG93X2F0X2xlYXN0KG51bXM6IGxpc3RbaW50XSwgdGFyZ2V0OiBpbnQpIC0+IGludDoKICAgIGJlc3QgPSBmbG9hdCgiaW5mIikKICAgIGxlZnQgPSB0b3RhbCA9IDAKICAgIGZvciByaWdodCwgeCBpbiBlbnVtZXJhdGUobnVtcyk6CiAgICAgICAgdG90YWwgKz0geAogICAgICAgIHdoaWxlIHRvdGFsID49IHRhcmdldDoKICAgICAgICAgICAgYmVzdCA9IG1pbihiZXN0LCByaWdodCAtIGxlZnQgKyAxKQogICAgICAgICAgICB0b3RhbCAtPSBudW1zW2xlZnRdCiAgICAgICAgICAgIGxlZnQgKz0gMQogICAgcmV0dXJuIDAgaWYgYmVzdCA9PSBmbG9hdCgiaW5mIikgZWxzZSBiZXN0Cg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzbGlkaW5nIHdpbmRvd3MuIiIiCgoKZGVmIG1heF93aW5kb3dfc3VtKG51bXM6IGxpc3RbaW50XSwgazogaW50KSAtPiBpbnQ6CiAgICBpZiBub3QgMSA8PSBrIDw9IGxlbihudW1zKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYibmVlZCAxIDw9IGsgPD0ge2xlbihudW1zKX0sIGdvdCB7a30iKQogICAgd2luZG93ID0gc3VtKG51bXNbOmtdKQogICAgYmVzdCA9IHdpbmRvdwogICAgZm9yIGkgaW4gcmFuZ2UoaywgbGVuKG51bXMpKToKICAgICAgICB3aW5kb3cgKz0gbnVtc1tpXSAtIG51bXNbaSAtIGtdICAgICAjIGFkZCB0aGUgbmV3IGVsZW1lbnQsIGRyb3AgdGhlIG9sZCBvbmUKICAgICAgICBiZXN0ID0gbWF4KGJlc3QsIHdpbmRvdykKICAgIHJldHVybiBiZXN0CgoKZGVmIGxvbmdlc3RfdW5pcXVlX3N1YnN0cmluZyhzOiBzdHIpIC0+IGludDoKICAgIGxhc3Q6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIHN0YXJ0ID0gYmVzdCA9IDAKICAgIGZvciBpLCBjaCBpbiBlbnVtZXJhdGUocyk6CiAgICAgICAgaWYgY2ggaW4gbGFzdDoKICAgICAgICAgICAgc3RhcnQgPSBsYXN0W2NoXSArIDEKICAgICAgICBsYXN0W2NoXSA9IGkKICAgICAgICBiZXN0ID0gbWF4KGJlc3QsIGkgLSBzdGFydCArIDEpCiAgICByZXR1cm4gYmVzdAoKCmRlZiBzaG9ydGVzdF93aW5kb3dfYXRfbGVhc3QobnVtczogbGlzdFtpbnRdLCB0YXJnZXQ6IGludCkgLT4gaW50OgogICAgYmVzdCA9IGZsb2F0KCJpbmYiKQogICAgbGVmdCA9IHRvdGFsID0gMAogICAgZm9yIHJpZ2h0LCB4IGluIGVudW1lcmF0ZShudW1zKToKICAgICAgICB0b3RhbCArPSB4CiAgICAgICAgd2hpbGUgdG90YWwgPj0gdGFyZ2V0OgogICAgICAgICAgICBiZXN0ID0gbWluKGJlc3QsIHJpZ2h0IC0gbGVmdCArIDEpCiAgICAgICAgICAgIHRvdGFsIC09IG51bXNbbGVmdF0KICAgICAgICAgICAgbGVmdCArPSAxCiAgICByZXR1cm4gMCBpZiBiZXN0ID09IGZsb2F0KCJpbmYiKSBlbHNlIGJlc3QK",
+   "witness": "bG9uZ2VzdF91bmlxdWVfc3Vic3RyaW5nKCJhYmJhIikK",
+   "diff": [
+    {
+     "correct": [
+      "        if ch in last and last[ch] >= start:"
+     ],
+     "buggy": [
+      "        if ch in last:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/sliding-window/strictly-greater",
+   "kind": "hunt",
+   "exercise": "Sliding windows",
+   "function": "shortest_window_at_least",
+   "code": "def shortest_window_at_least(nums: list[int], target: int) -> int:\n    \"\"\"nums contains POSITIVE integers. Return the length of the shortest\n    contiguous subarray whose sum is >= target, or 0 if there is none.\n\n    shortest_window_at_least([2, 3, 1, 2, 4, 3], 7) == 2    # [4, 3]\n    \"\"\"\n    best = float(\"inf\")\n    left = total = 0\n    for right, x in enumerate(nums):\n        total += x\n        while total > target:\n            best = min(best, right - left + 1)\n            total -= nums[left]\n            left += 1\n    return 0 if best == float(\"inf\") else best",
+   "others": [
+    {
+     "signature": "def max_window_sum(nums: list[int], k: int) -> int:",
+     "summary": "Largest sum of k consecutive elements. Raise ValueError if"
+    },
+    {
+     "signature": "def longest_unique_substring(s: str) -> int:",
+     "summary": "Length of the longest substring without repeated characters."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzbGlkaW5nIHdpbmRvd3MuIiIiCgoKZGVmIG1heF93aW5kb3dfc3VtKG51bXM6IGxpc3RbaW50XSwgazogaW50KSAtPiBpbnQ6CiAgICBpZiBub3QgMSA8PSBrIDw9IGxlbihudW1zKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYibmVlZCAxIDw9IGsgPD0ge2xlbihudW1zKX0sIGdvdCB7a30iKQogICAgd2luZG93ID0gc3VtKG51bXNbOmtdKQogICAgYmVzdCA9IHdpbmRvdwogICAgZm9yIGkgaW4gcmFuZ2UoaywgbGVuKG51bXMpKToKICAgICAgICB3aW5kb3cgKz0gbnVtc1tpXSAtIG51bXNbaSAtIGtdICAgICAjIGFkZCB0aGUgbmV3IGVsZW1lbnQsIGRyb3AgdGhlIG9sZCBvbmUKICAgICAgICBiZXN0ID0gbWF4KGJlc3QsIHdpbmRvdykKICAgIHJldHVybiBiZXN0CgoKZGVmIGxvbmdlc3RfdW5pcXVlX3N1YnN0cmluZyhzOiBzdHIpIC0+IGludDoKICAgIGxhc3Q6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIHN0YXJ0ID0gYmVzdCA9IDAKICAgIGZvciBpLCBjaCBpbiBlbnVtZXJhdGUocyk6CiAgICAgICAgaWYgY2ggaW4gbGFzdCBhbmQgbGFzdFtjaF0gPj0gc3RhcnQ6CiAgICAgICAgICAgIHN0YXJ0ID0gbGFzdFtjaF0gKyAxCiAgICAgICAgbGFzdFtjaF0gPSBpCiAgICAgICAgYmVzdCA9IG1heChiZXN0LCBpIC0gc3RhcnQgKyAxKQogICAgcmV0dXJuIGJlc3QKCgpkZWYgc2hvcnRlc3Rfd2luZG93X2F0X2xlYXN0KG51bXM6IGxpc3RbaW50XSwgdGFyZ2V0OiBpbnQpIC0+IGludDoKICAgIGJlc3QgPSBmbG9hdCgiaW5mIikKICAgIGxlZnQgPSB0b3RhbCA9IDAKICAgIGZvciByaWdodCwgeCBpbiBlbnVtZXJhdGUobnVtcyk6CiAgICAgICAgdG90YWwgKz0geAogICAgICAgIHdoaWxlIHRvdGFsID49IHRhcmdldDoKICAgICAgICAgICAgYmVzdCA9IG1pbihiZXN0LCByaWdodCAtIGxlZnQgKyAxKQogICAgICAgICAgICB0b3RhbCAtPSBudW1zW2xlZnRdCiAgICAgICAgICAgIGxlZnQgKz0gMQogICAgcmV0dXJuIDAgaWYgYmVzdCA9PSBmbG9hdCgiaW5mIikgZWxzZSBiZXN0Cg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzbGlkaW5nIHdpbmRvd3MuIiIiCgoKZGVmIG1heF93aW5kb3dfc3VtKG51bXM6IGxpc3RbaW50XSwgazogaW50KSAtPiBpbnQ6CiAgICBpZiBub3QgMSA8PSBrIDw9IGxlbihudW1zKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYibmVlZCAxIDw9IGsgPD0ge2xlbihudW1zKX0sIGdvdCB7a30iKQogICAgd2luZG93ID0gc3VtKG51bXNbOmtdKQogICAgYmVzdCA9IHdpbmRvdwogICAgZm9yIGkgaW4gcmFuZ2UoaywgbGVuKG51bXMpKToKICAgICAgICB3aW5kb3cgKz0gbnVtc1tpXSAtIG51bXNbaSAtIGtdICAgICAjIGFkZCB0aGUgbmV3IGVsZW1lbnQsIGRyb3AgdGhlIG9sZCBvbmUKICAgICAgICBiZXN0ID0gbWF4KGJlc3QsIHdpbmRvdykKICAgIHJldHVybiBiZXN0CgoKZGVmIGxvbmdlc3RfdW5pcXVlX3N1YnN0cmluZyhzOiBzdHIpIC0+IGludDoKICAgIGxhc3Q6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgIHN0YXJ0ID0gYmVzdCA9IDAKICAgIGZvciBpLCBjaCBpbiBlbnVtZXJhdGUocyk6CiAgICAgICAgaWYgY2ggaW4gbGFzdCBhbmQgbGFzdFtjaF0gPj0gc3RhcnQ6CiAgICAgICAgICAgIHN0YXJ0ID0gbGFzdFtjaF0gKyAxCiAgICAgICAgbGFzdFtjaF0gPSBpCiAgICAgICAgYmVzdCA9IG1heChiZXN0LCBpIC0gc3RhcnQgKyAxKQogICAgcmV0dXJuIGJlc3QKCgpkZWYgc2hvcnRlc3Rfd2luZG93X2F0X2xlYXN0KG51bXM6IGxpc3RbaW50XSwgdGFyZ2V0OiBpbnQpIC0+IGludDoKICAgIGJlc3QgPSBmbG9hdCgiaW5mIikKICAgIGxlZnQgPSB0b3RhbCA9IDAKICAgIGZvciByaWdodCwgeCBpbiBlbnVtZXJhdGUobnVtcyk6CiAgICAgICAgdG90YWwgKz0geAogICAgICAgIHdoaWxlIHRvdGFsID4gdGFyZ2V0OgogICAgICAgICAgICBiZXN0ID0gbWluKGJlc3QsIHJpZ2h0IC0gbGVmdCArIDEpCiAgICAgICAgICAgIHRvdGFsIC09IG51bXNbbGVmdF0KICAgICAgICAgICAgbGVmdCArPSAxCiAgICByZXR1cm4gMCBpZiBiZXN0ID09IGZsb2F0KCJpbmYiKSBlbHNlIGJlc3QK",
+   "witness": "c2hvcnRlc3Rfd2luZG93X2F0X2xlYXN0KFsxLCAyLCAzXSwgMykK",
+   "diff": [
+    {
+     "correct": [
+      "        while total >= target:"
+     ],
+     "buggy": [
+      "        while total > target:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/stacks/floor-division",
+   "kind": "hunt",
+   "exercise": "Stacks",
+   "function": "eval_rpn",
+   "code": "def eval_rpn(tokens: list[str]) -> int:\n    \"\"\"Evaluate an expression in Reverse Polish Notation.\n\n    eval_rpn([\"2\", \"1\", \"+\", \"3\", \"*\"]) == 9          # (2 + 1) * 3\n    eval_rpn([\"7\", \"-2\", \"/\"]) == -3\n    - Operators: + - * /. Numbers are integers (possibly negative).\n    - Division truncates TOWARD ZERO, like C: 7 / -2 -> -3 (careful: Python's\n      // floors, giving -4).\n    - Malformed input (too few operands, leftover numbers, unknown token)\n      -> ValueError.\n    \"\"\"\n    stack: list[int] = []\n    for tok in tokens:\n        if tok in {\"+\", \"-\", \"*\", \"/\"}:\n            if len(stack) < 2:\n                raise ValueError(f\"not enough operands for {tok!r}\")\n            b, a = stack.pop(), stack.pop()\n            if tok == \"+\":\n                stack.append(a + b)\n            elif tok == \"-\":\n                stack.append(a - b)\n            elif tok == \"*\":\n                stack.append(a * b)\n            else:\n                stack.append(a // b)\n        else:\n            try:\n                stack.append(int(tok))\n            except ValueError:\n                raise ValueError(f\"unknown token {tok!r}\") from None\n    if len(stack) != 1:\n        raise ValueError(\"malformed expression\")\n    return stack[0]",
+   "others": [
+    {
+     "signature": "def is_balanced(text: str) -> bool:",
+     "summary": "True if every bracket ()[]{} in text is closed in the right order."
+    },
+    {
+     "signature": "def days_until_warmer(temps: list[float]) -> list[int]:",
+     "summary": "For each day, how many days until a strictly warmer day (0 if never)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFja3MuIiIiCgoKZGVmIGlzX2JhbGFuY2VkKHRleHQ6IHN0cikgLT4gYm9vbDoKICAgIHBhaXJzID0geyIpIjogIigiLCAiXSI6ICJbIiwgIn0iOiAieyJ9CiAgICBzdGFjayA9IFtdCiAgICBmb3IgY2ggaW4gdGV4dDoKICAgICAgICBpZiBjaCBpbiAiKFt7IjoKICAgICAgICAgICAgc3RhY2suYXBwZW5kKGNoKQogICAgICAgIGVsaWYgY2ggaW4gcGFpcnM6CiAgICAgICAgICAgIGlmIG5vdCBzdGFjayBvciBzdGFjay5wb3AoKSAhPSBwYWlyc1tjaF06CiAgICAgICAgICAgICAgICByZXR1cm4gRmFsc2UKICAgIHJldHVybiBub3Qgc3RhY2sKCgpkZWYgZXZhbF9ycG4odG9rZW5zOiBsaXN0W3N0cl0pIC0+IGludDoKICAgIHN0YWNrOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHRvayBpbiB0b2tlbnM6CiAgICAgICAgaWYgdG9rIGluIHsiKyIsICItIiwgIioiLCAiLyJ9OgogICAgICAgICAgICBpZiBsZW4oc3RhY2spIDwgMjoKICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJub3QgZW5vdWdoIG9wZXJhbmRzIGZvciB7dG9rIXJ9IikKICAgICAgICAgICAgYiwgYSA9IHN0YWNrLnBvcCgpLCBzdGFjay5wb3AoKQogICAgICAgICAgICBpZiB0b2sgPT0gIisiOgogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKGEgKyBiKQogICAgICAgICAgICBlbGlmIHRvayA9PSAiLSI6CiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQoYSAtIGIpCiAgICAgICAgICAgIGVsaWYgdG9rID09ICIqIjoKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChhICogYikKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIHEgPSBhYnMoYSkgLy8gYWJzKGIpCiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQocSBpZiAoYSA+PSAwKSA9PSAoYiA+IDApIGVsc2UgLXEpICAgIyB0cnVuY2F0ZSB0b3dhcmQgemVybwogICAgICAgIGVsc2U6CiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChpbnQodG9rKSkKICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biB0b2tlbiB7dG9rIXJ9IikgZnJvbSBOb25lCiAgICBpZiBsZW4oc3RhY2spICE9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigibWFsZm9ybWVkIGV4cHJlc3Npb24iKQogICAgcmV0dXJuIHN0YWNrWzBdCgoKZGVmIGRheXNfdW50aWxfd2FybWVyKHRlbXBzOiBsaXN0W2Zsb2F0XSkgLT4gbGlzdFtpbnRdOgogICAgb3V0ID0gWzBdICogbGVuKHRlbXBzKQogICAgc3RhY2s6IGxpc3RbaW50XSA9IFtdICAgICAgICAgICAgICAgICAgIyBpbmRpY2VzIG9mIGRheXMgc3RpbGwgd2FpdGluZywgdGVtcHMgZGVjcmVhc2luZwogICAgZm9yIGksIHQgaW4gZW51bWVyYXRlKHRlbXBzKToKICAgICAgICB3aGlsZSBzdGFjayBhbmQgdGVtcHNbc3RhY2tbLTFdXSA8IHQ6CiAgICAgICAgICAgIGogPSBzdGFjay5wb3AoKQogICAgICAgICAgICBvdXRbal0gPSBpIC0gagogICAgICAgIHN0YWNrLmFwcGVuZChpKQogICAgcmV0dXJuIG91dAo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFja3MuIiIiCgoKZGVmIGlzX2JhbGFuY2VkKHRleHQ6IHN0cikgLT4gYm9vbDoKICAgIHBhaXJzID0geyIpIjogIigiLCAiXSI6ICJbIiwgIn0iOiAieyJ9CiAgICBzdGFjayA9IFtdCiAgICBmb3IgY2ggaW4gdGV4dDoKICAgICAgICBpZiBjaCBpbiAiKFt7IjoKICAgICAgICAgICAgc3RhY2suYXBwZW5kKGNoKQogICAgICAgIGVsaWYgY2ggaW4gcGFpcnM6CiAgICAgICAgICAgIGlmIG5vdCBzdGFjayBvciBzdGFjay5wb3AoKSAhPSBwYWlyc1tjaF06CiAgICAgICAgICAgICAgICByZXR1cm4gRmFsc2UKICAgIHJldHVybiBub3Qgc3RhY2sKCgpkZWYgZXZhbF9ycG4odG9rZW5zOiBsaXN0W3N0cl0pIC0+IGludDoKICAgIHN0YWNrOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHRvayBpbiB0b2tlbnM6CiAgICAgICAgaWYgdG9rIGluIHsiKyIsICItIiwgIioiLCAiLyJ9OgogICAgICAgICAgICBpZiBsZW4oc3RhY2spIDwgMjoKICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJub3QgZW5vdWdoIG9wZXJhbmRzIGZvciB7dG9rIXJ9IikKICAgICAgICAgICAgYiwgYSA9IHN0YWNrLnBvcCgpLCBzdGFjay5wb3AoKQogICAgICAgICAgICBpZiB0b2sgPT0gIisiOgogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKGEgKyBiKQogICAgICAgICAgICBlbGlmIHRvayA9PSAiLSI6CiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQoYSAtIGIpCiAgICAgICAgICAgIGVsaWYgdG9rID09ICIqIjoKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChhICogYikKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChhIC8vIGIpCiAgICAgICAgZWxzZToKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKGludCh0b2spKQogICAgICAgICAgICBleGNlcHQgVmFsdWVFcnJvcjoKICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJ1bmtub3duIHRva2VuIHt0b2shcn0iKSBmcm9tIE5vbmUKICAgIGlmIGxlbihzdGFjaykgIT0gMToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJtYWxmb3JtZWQgZXhwcmVzc2lvbiIpCiAgICByZXR1cm4gc3RhY2tbMF0KCgpkZWYgZGF5c191bnRpbF93YXJtZXIodGVtcHM6IGxpc3RbZmxvYXRdKSAtPiBsaXN0W2ludF06CiAgICBvdXQgPSBbMF0gKiBsZW4odGVtcHMpCiAgICBzdGFjazogbGlzdFtpbnRdID0gW10gICAgICAgICAgICAgICAgICAjIGluZGljZXMgb2YgZGF5cyBzdGlsbCB3YWl0aW5nLCB0ZW1wcyBkZWNyZWFzaW5nCiAgICBmb3IgaSwgdCBpbiBlbnVtZXJhdGUodGVtcHMpOgogICAgICAgIHdoaWxlIHN0YWNrIGFuZCB0ZW1wc1tzdGFja1stMV1dIDwgdDoKICAgICAgICAgICAgaiA9IHN0YWNrLnBvcCgpCiAgICAgICAgICAgIG91dFtqXSA9IGkgLSBqCiAgICAgICAgc3RhY2suYXBwZW5kKGkpCiAgICByZXR1cm4gb3V0Cg==",
+   "witness": "ZXZhbF9ycG4oWyItNyIsICIyIiwgIi8iXSkK",
+   "diff": [
+    {
+     "correct": [
+      "                q = abs(a) // abs(b)",
+      "                stack.append(q if (a >= 0) == (b > 0) else -q)   # truncate toward zero"
+     ],
+     "buggy": [
+      "                stack.append(a // b)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/stacks/no-leftover-check",
+   "kind": "hunt",
+   "exercise": "Stacks",
+   "function": "eval_rpn",
+   "code": "def eval_rpn(tokens: list[str]) -> int:\n    \"\"\"Evaluate an expression in Reverse Polish Notation.\n\n    eval_rpn([\"2\", \"1\", \"+\", \"3\", \"*\"]) == 9          # (2 + 1) * 3\n    eval_rpn([\"7\", \"-2\", \"/\"]) == -3\n    - Operators: + - * /. Numbers are integers (possibly negative).\n    - Division truncates TOWARD ZERO, like C: 7 / -2 -> -3 (careful: Python's\n      // floors, giving -4).\n    - Malformed input (too few operands, leftover numbers, unknown token)\n      -> ValueError.\n    \"\"\"\n    stack: list[int] = []\n    for tok in tokens:\n        if tok in {\"+\", \"-\", \"*\", \"/\"}:\n            if len(stack) < 2:\n                raise ValueError(f\"not enough operands for {tok!r}\")\n            b, a = stack.pop(), stack.pop()\n            if tok == \"+\":\n                stack.append(a + b)\n            elif tok == \"-\":\n                stack.append(a - b)\n            elif tok == \"*\":\n                stack.append(a * b)\n            else:\n                q = abs(a) // abs(b)\n                stack.append(q if (a >= 0) == (b > 0) else -q)\n        else:\n            try:\n                stack.append(int(tok))\n            except ValueError:\n                raise ValueError(f\"unknown token {tok!r}\") from None\n    return stack[0]",
+   "others": [
+    {
+     "signature": "def is_balanced(text: str) -> bool:",
+     "summary": "True if every bracket ()[]{} in text is closed in the right order."
+    },
+    {
+     "signature": "def days_until_warmer(temps: list[float]) -> list[int]:",
+     "summary": "For each day, how many days until a strictly warmer day (0 if never)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFja3MuIiIiCgoKZGVmIGlzX2JhbGFuY2VkKHRleHQ6IHN0cikgLT4gYm9vbDoKICAgIHBhaXJzID0geyIpIjogIigiLCAiXSI6ICJbIiwgIn0iOiAieyJ9CiAgICBzdGFjayA9IFtdCiAgICBmb3IgY2ggaW4gdGV4dDoKICAgICAgICBpZiBjaCBpbiAiKFt7IjoKICAgICAgICAgICAgc3RhY2suYXBwZW5kKGNoKQogICAgICAgIGVsaWYgY2ggaW4gcGFpcnM6CiAgICAgICAgICAgIGlmIG5vdCBzdGFjayBvciBzdGFjay5wb3AoKSAhPSBwYWlyc1tjaF06CiAgICAgICAgICAgICAgICByZXR1cm4gRmFsc2UKICAgIHJldHVybiBub3Qgc3RhY2sKCgpkZWYgZXZhbF9ycG4odG9rZW5zOiBsaXN0W3N0cl0pIC0+IGludDoKICAgIHN0YWNrOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHRvayBpbiB0b2tlbnM6CiAgICAgICAgaWYgdG9rIGluIHsiKyIsICItIiwgIioiLCAiLyJ9OgogICAgICAgICAgICBpZiBsZW4oc3RhY2spIDwgMjoKICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJub3QgZW5vdWdoIG9wZXJhbmRzIGZvciB7dG9rIXJ9IikKICAgICAgICAgICAgYiwgYSA9IHN0YWNrLnBvcCgpLCBzdGFjay5wb3AoKQogICAgICAgICAgICBpZiB0b2sgPT0gIisiOgogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKGEgKyBiKQogICAgICAgICAgICBlbGlmIHRvayA9PSAiLSI6CiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQoYSAtIGIpCiAgICAgICAgICAgIGVsaWYgdG9rID09ICIqIjoKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChhICogYikKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIHEgPSBhYnMoYSkgLy8gYWJzKGIpCiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQocSBpZiAoYSA+PSAwKSA9PSAoYiA+IDApIGVsc2UgLXEpICAgIyB0cnVuY2F0ZSB0b3dhcmQgemVybwogICAgICAgIGVsc2U6CiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChpbnQodG9rKSkKICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biB0b2tlbiB7dG9rIXJ9IikgZnJvbSBOb25lCiAgICBpZiBsZW4oc3RhY2spICE9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigibWFsZm9ybWVkIGV4cHJlc3Npb24iKQogICAgcmV0dXJuIHN0YWNrWzBdCgoKZGVmIGRheXNfdW50aWxfd2FybWVyKHRlbXBzOiBsaXN0W2Zsb2F0XSkgLT4gbGlzdFtpbnRdOgogICAgb3V0ID0gWzBdICogbGVuKHRlbXBzKQogICAgc3RhY2s6IGxpc3RbaW50XSA9IFtdICAgICAgICAgICAgICAgICAgIyBpbmRpY2VzIG9mIGRheXMgc3RpbGwgd2FpdGluZywgdGVtcHMgZGVjcmVhc2luZwogICAgZm9yIGksIHQgaW4gZW51bWVyYXRlKHRlbXBzKToKICAgICAgICB3aGlsZSBzdGFjayBhbmQgdGVtcHNbc3RhY2tbLTFdXSA8IHQ6CiAgICAgICAgICAgIGogPSBzdGFjay5wb3AoKQogICAgICAgICAgICBvdXRbal0gPSBpIC0gagogICAgICAgIHN0YWNrLmFwcGVuZChpKQogICAgcmV0dXJuIG91dAo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFja3MuIiIiCgoKZGVmIGlzX2JhbGFuY2VkKHRleHQ6IHN0cikgLT4gYm9vbDoKICAgIHBhaXJzID0geyIpIjogIigiLCAiXSI6ICJbIiwgIn0iOiAieyJ9CiAgICBzdGFjayA9IFtdCiAgICBmb3IgY2ggaW4gdGV4dDoKICAgICAgICBpZiBjaCBpbiAiKFt7IjoKICAgICAgICAgICAgc3RhY2suYXBwZW5kKGNoKQogICAgICAgIGVsaWYgY2ggaW4gcGFpcnM6CiAgICAgICAgICAgIGlmIG5vdCBzdGFjayBvciBzdGFjay5wb3AoKSAhPSBwYWlyc1tjaF06CiAgICAgICAgICAgICAgICByZXR1cm4gRmFsc2UKICAgIHJldHVybiBub3Qgc3RhY2sKCgpkZWYgZXZhbF9ycG4odG9rZW5zOiBsaXN0W3N0cl0pIC0+IGludDoKICAgIHN0YWNrOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHRvayBpbiB0b2tlbnM6CiAgICAgICAgaWYgdG9rIGluIHsiKyIsICItIiwgIioiLCAiLyJ9OgogICAgICAgICAgICBpZiBsZW4oc3RhY2spIDwgMjoKICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJub3QgZW5vdWdoIG9wZXJhbmRzIGZvciB7dG9rIXJ9IikKICAgICAgICAgICAgYiwgYSA9IHN0YWNrLnBvcCgpLCBzdGFjay5wb3AoKQogICAgICAgICAgICBpZiB0b2sgPT0gIisiOgogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKGEgKyBiKQogICAgICAgICAgICBlbGlmIHRvayA9PSAiLSI6CiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQoYSAtIGIpCiAgICAgICAgICAgIGVsaWYgdG9rID09ICIqIjoKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChhICogYikKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIHEgPSBhYnMoYSkgLy8gYWJzKGIpCiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQocSBpZiAoYSA+PSAwKSA9PSAoYiA+IDApIGVsc2UgLXEpICAgIyB0cnVuY2F0ZSB0b3dhcmQgemVybwogICAgICAgIGVsc2U6CiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChpbnQodG9rKSkKICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biB0b2tlbiB7dG9rIXJ9IikgZnJvbSBOb25lCiAgICByZXR1cm4gc3RhY2tbMF0KCgpkZWYgZGF5c191bnRpbF93YXJtZXIodGVtcHM6IGxpc3RbZmxvYXRdKSAtPiBsaXN0W2ludF06CiAgICBvdXQgPSBbMF0gKiBsZW4odGVtcHMpCiAgICBzdGFjazogbGlzdFtpbnRdID0gW10gICAgICAgICAgICAgICAgICAjIGluZGljZXMgb2YgZGF5cyBzdGlsbCB3YWl0aW5nLCB0ZW1wcyBkZWNyZWFzaW5nCiAgICBmb3IgaSwgdCBpbiBlbnVtZXJhdGUodGVtcHMpOgogICAgICAgIHdoaWxlIHN0YWNrIGFuZCB0ZW1wc1tzdGFja1stMV1dIDwgdDoKICAgICAgICAgICAgaiA9IHN0YWNrLnBvcCgpCiAgICAgICAgICAgIG91dFtqXSA9IGkgLSBqCiAgICAgICAgc3RhY2suYXBwZW5kKGkpCiAgICByZXR1cm4gb3V0Cg==",
+   "witness": "ZXZhbF9ycG4oWyIxIiwgIjIiXSkK",
+   "diff": [
+    {
+     "correct": [
+      "    if len(stack) != 1:",
+      "        raise ValueError(\"malformed expression\")"
+     ],
+     "buggy": []
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/stacks/pops-on-equal",
+   "kind": "hunt",
+   "exercise": "Stacks",
+   "function": "days_until_warmer",
+   "code": "def days_until_warmer(temps: list[float]) -> list[int]:\n    \"\"\"For each day, how many days until a strictly warmer day (0 if never).\n\n    days_until_warmer([73, 74, 75, 71, 69, 72, 76, 73]) == [1, 1, 4, 2, 1, 1, 0, 0]\n    Use a monotonic stack: O(n).\n    \"\"\"\n    out = [0] * len(temps)\n    stack: list[int] = []\n    for i, t in enumerate(temps):\n        while stack and temps[stack[-1]] <= t:\n            j = stack.pop()\n            out[j] = i - j\n        stack.append(i)\n    return out",
+   "others": [
+    {
+     "signature": "def is_balanced(text: str) -> bool:",
+     "summary": "True if every bracket ()[]{} in text is closed in the right order."
+    },
+    {
+     "signature": "def eval_rpn(tokens: list[str]) -> int:",
+     "summary": "Evaluate an expression in Reverse Polish Notation."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFja3MuIiIiCgoKZGVmIGlzX2JhbGFuY2VkKHRleHQ6IHN0cikgLT4gYm9vbDoKICAgIHBhaXJzID0geyIpIjogIigiLCAiXSI6ICJbIiwgIn0iOiAieyJ9CiAgICBzdGFjayA9IFtdCiAgICBmb3IgY2ggaW4gdGV4dDoKICAgICAgICBpZiBjaCBpbiAiKFt7IjoKICAgICAgICAgICAgc3RhY2suYXBwZW5kKGNoKQogICAgICAgIGVsaWYgY2ggaW4gcGFpcnM6CiAgICAgICAgICAgIGlmIG5vdCBzdGFjayBvciBzdGFjay5wb3AoKSAhPSBwYWlyc1tjaF06CiAgICAgICAgICAgICAgICByZXR1cm4gRmFsc2UKICAgIHJldHVybiBub3Qgc3RhY2sKCgpkZWYgZXZhbF9ycG4odG9rZW5zOiBsaXN0W3N0cl0pIC0+IGludDoKICAgIHN0YWNrOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHRvayBpbiB0b2tlbnM6CiAgICAgICAgaWYgdG9rIGluIHsiKyIsICItIiwgIioiLCAiLyJ9OgogICAgICAgICAgICBpZiBsZW4oc3RhY2spIDwgMjoKICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJub3QgZW5vdWdoIG9wZXJhbmRzIGZvciB7dG9rIXJ9IikKICAgICAgICAgICAgYiwgYSA9IHN0YWNrLnBvcCgpLCBzdGFjay5wb3AoKQogICAgICAgICAgICBpZiB0b2sgPT0gIisiOgogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKGEgKyBiKQogICAgICAgICAgICBlbGlmIHRvayA9PSAiLSI6CiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQoYSAtIGIpCiAgICAgICAgICAgIGVsaWYgdG9rID09ICIqIjoKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChhICogYikKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIHEgPSBhYnMoYSkgLy8gYWJzKGIpCiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQocSBpZiAoYSA+PSAwKSA9PSAoYiA+IDApIGVsc2UgLXEpICAgIyB0cnVuY2F0ZSB0b3dhcmQgemVybwogICAgICAgIGVsc2U6CiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChpbnQodG9rKSkKICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biB0b2tlbiB7dG9rIXJ9IikgZnJvbSBOb25lCiAgICBpZiBsZW4oc3RhY2spICE9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigibWFsZm9ybWVkIGV4cHJlc3Npb24iKQogICAgcmV0dXJuIHN0YWNrWzBdCgoKZGVmIGRheXNfdW50aWxfd2FybWVyKHRlbXBzOiBsaXN0W2Zsb2F0XSkgLT4gbGlzdFtpbnRdOgogICAgb3V0ID0gWzBdICogbGVuKHRlbXBzKQogICAgc3RhY2s6IGxpc3RbaW50XSA9IFtdICAgICAgICAgICAgICAgICAgIyBpbmRpY2VzIG9mIGRheXMgc3RpbGwgd2FpdGluZywgdGVtcHMgZGVjcmVhc2luZwogICAgZm9yIGksIHQgaW4gZW51bWVyYXRlKHRlbXBzKToKICAgICAgICB3aGlsZSBzdGFjayBhbmQgdGVtcHNbc3RhY2tbLTFdXSA8IHQ6CiAgICAgICAgICAgIGogPSBzdGFjay5wb3AoKQogICAgICAgICAgICBvdXRbal0gPSBpIC0gagogICAgICAgIHN0YWNrLmFwcGVuZChpKQogICAgcmV0dXJuIG91dAo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFja3MuIiIiCgoKZGVmIGlzX2JhbGFuY2VkKHRleHQ6IHN0cikgLT4gYm9vbDoKICAgIHBhaXJzID0geyIpIjogIigiLCAiXSI6ICJbIiwgIn0iOiAieyJ9CiAgICBzdGFjayA9IFtdCiAgICBmb3IgY2ggaW4gdGV4dDoKICAgICAgICBpZiBjaCBpbiAiKFt7IjoKICAgICAgICAgICAgc3RhY2suYXBwZW5kKGNoKQogICAgICAgIGVsaWYgY2ggaW4gcGFpcnM6CiAgICAgICAgICAgIGlmIG5vdCBzdGFjayBvciBzdGFjay5wb3AoKSAhPSBwYWlyc1tjaF06CiAgICAgICAgICAgICAgICByZXR1cm4gRmFsc2UKICAgIHJldHVybiBub3Qgc3RhY2sKCgpkZWYgZXZhbF9ycG4odG9rZW5zOiBsaXN0W3N0cl0pIC0+IGludDoKICAgIHN0YWNrOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHRvayBpbiB0b2tlbnM6CiAgICAgICAgaWYgdG9rIGluIHsiKyIsICItIiwgIioiLCAiLyJ9OgogICAgICAgICAgICBpZiBsZW4oc3RhY2spIDwgMjoKICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJub3QgZW5vdWdoIG9wZXJhbmRzIGZvciB7dG9rIXJ9IikKICAgICAgICAgICAgYiwgYSA9IHN0YWNrLnBvcCgpLCBzdGFjay5wb3AoKQogICAgICAgICAgICBpZiB0b2sgPT0gIisiOgogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKGEgKyBiKQogICAgICAgICAgICBlbGlmIHRvayA9PSAiLSI6CiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQoYSAtIGIpCiAgICAgICAgICAgIGVsaWYgdG9rID09ICIqIjoKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChhICogYikKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIHEgPSBhYnMoYSkgLy8gYWJzKGIpCiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQocSBpZiAoYSA+PSAwKSA9PSAoYiA+IDApIGVsc2UgLXEpICAgIyB0cnVuY2F0ZSB0b3dhcmQgemVybwogICAgICAgIGVsc2U6CiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChpbnQodG9rKSkKICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biB0b2tlbiB7dG9rIXJ9IikgZnJvbSBOb25lCiAgICBpZiBsZW4oc3RhY2spICE9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigibWFsZm9ybWVkIGV4cHJlc3Npb24iKQogICAgcmV0dXJuIHN0YWNrWzBdCgoKZGVmIGRheXNfdW50aWxfd2FybWVyKHRlbXBzOiBsaXN0W2Zsb2F0XSkgLT4gbGlzdFtpbnRdOgogICAgb3V0ID0gWzBdICogbGVuKHRlbXBzKQogICAgc3RhY2s6IGxpc3RbaW50XSA9IFtdICAgICAgICAgICAgICAgICAgIyBpbmRpY2VzIG9mIGRheXMgc3RpbGwgd2FpdGluZywgdGVtcHMgZGVjcmVhc2luZwogICAgZm9yIGksIHQgaW4gZW51bWVyYXRlKHRlbXBzKToKICAgICAgICB3aGlsZSBzdGFjayBhbmQgdGVtcHNbc3RhY2tbLTFdXSA8PSB0OgogICAgICAgICAgICBqID0gc3RhY2sucG9wKCkKICAgICAgICAgICAgb3V0W2pdID0gaSAtIGoKICAgICAgICBzdGFjay5hcHBlbmQoaSkKICAgIHJldHVybiBvdXQK",
+   "witness": "ZGF5c191bnRpbF93YXJtZXIoWzcwLCA3MCwgNzVdKQo=",
+   "diff": [
+    {
+     "correct": [
+      "        while stack and temps[stack[-1]] < t:"
+     ],
+     "buggy": [
+      "        while stack and temps[stack[-1]] <= t:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/stacks/ignores-open-brackets",
+   "kind": "hunt",
+   "exercise": "Stacks",
+   "function": "is_balanced",
+   "code": "def is_balanced(text: str) -> bool:\n    \"\"\"True if every bracket ()[]{} in text is closed in the right order.\n    Other characters are ignored.\n\n    is_balanced(\"f(x[0]) {}\") is True;  is_balanced(\"(]\") is False\n    \"\"\"\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in text:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return True",
+   "others": [
+    {
+     "signature": "def eval_rpn(tokens: list[str]) -> int:",
+     "summary": "Evaluate an expression in Reverse Polish Notation."
+    },
+    {
+     "signature": "def days_until_warmer(temps: list[float]) -> list[int]:",
+     "summary": "For each day, how many days until a strictly warmer day (0 if never)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFja3MuIiIiCgoKZGVmIGlzX2JhbGFuY2VkKHRleHQ6IHN0cikgLT4gYm9vbDoKICAgIHBhaXJzID0geyIpIjogIigiLCAiXSI6ICJbIiwgIn0iOiAieyJ9CiAgICBzdGFjayA9IFtdCiAgICBmb3IgY2ggaW4gdGV4dDoKICAgICAgICBpZiBjaCBpbiAiKFt7IjoKICAgICAgICAgICAgc3RhY2suYXBwZW5kKGNoKQogICAgICAgIGVsaWYgY2ggaW4gcGFpcnM6CiAgICAgICAgICAgIGlmIG5vdCBzdGFjayBvciBzdGFjay5wb3AoKSAhPSBwYWlyc1tjaF06CiAgICAgICAgICAgICAgICByZXR1cm4gRmFsc2UKICAgIHJldHVybiBub3Qgc3RhY2sKCgpkZWYgZXZhbF9ycG4odG9rZW5zOiBsaXN0W3N0cl0pIC0+IGludDoKICAgIHN0YWNrOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHRvayBpbiB0b2tlbnM6CiAgICAgICAgaWYgdG9rIGluIHsiKyIsICItIiwgIioiLCAiLyJ9OgogICAgICAgICAgICBpZiBsZW4oc3RhY2spIDwgMjoKICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJub3QgZW5vdWdoIG9wZXJhbmRzIGZvciB7dG9rIXJ9IikKICAgICAgICAgICAgYiwgYSA9IHN0YWNrLnBvcCgpLCBzdGFjay5wb3AoKQogICAgICAgICAgICBpZiB0b2sgPT0gIisiOgogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKGEgKyBiKQogICAgICAgICAgICBlbGlmIHRvayA9PSAiLSI6CiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQoYSAtIGIpCiAgICAgICAgICAgIGVsaWYgdG9rID09ICIqIjoKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChhICogYikKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIHEgPSBhYnMoYSkgLy8gYWJzKGIpCiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQocSBpZiAoYSA+PSAwKSA9PSAoYiA+IDApIGVsc2UgLXEpICAgIyB0cnVuY2F0ZSB0b3dhcmQgemVybwogICAgICAgIGVsc2U6CiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChpbnQodG9rKSkKICAgICAgICAgICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biB0b2tlbiB7dG9rIXJ9IikgZnJvbSBOb25lCiAgICBpZiBsZW4oc3RhY2spICE9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigibWFsZm9ybWVkIGV4cHJlc3Npb24iKQogICAgcmV0dXJuIHN0YWNrWzBdCgoKZGVmIGRheXNfdW50aWxfd2FybWVyKHRlbXBzOiBsaXN0W2Zsb2F0XSkgLT4gbGlzdFtpbnRdOgogICAgb3V0ID0gWzBdICogbGVuKHRlbXBzKQogICAgc3RhY2s6IGxpc3RbaW50XSA9IFtdICAgICAgICAgICAgICAgICAgIyBpbmRpY2VzIG9mIGRheXMgc3RpbGwgd2FpdGluZywgdGVtcHMgZGVjcmVhc2luZwogICAgZm9yIGksIHQgaW4gZW51bWVyYXRlKHRlbXBzKToKICAgICAgICB3aGlsZSBzdGFjayBhbmQgdGVtcHNbc3RhY2tbLTFdXSA8IHQ6CiAgICAgICAgICAgIGogPSBzdGFjay5wb3AoKQogICAgICAgICAgICBvdXRbal0gPSBpIC0gagogICAgICAgIHN0YWNrLmFwcGVuZChpKQogICAgcmV0dXJuIG91dAo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdGFja3MuIiIiCgoKZGVmIGlzX2JhbGFuY2VkKHRleHQ6IHN0cikgLT4gYm9vbDoKICAgIHBhaXJzID0geyIpIjogIigiLCAiXSI6ICJbIiwgIn0iOiAieyJ9CiAgICBzdGFjayA9IFtdCiAgICBmb3IgY2ggaW4gdGV4dDoKICAgICAgICBpZiBjaCBpbiAiKFt7IjoKICAgICAgICAgICAgc3RhY2suYXBwZW5kKGNoKQogICAgICAgIGVsaWYgY2ggaW4gcGFpcnM6CiAgICAgICAgICAgIGlmIG5vdCBzdGFjayBvciBzdGFjay5wb3AoKSAhPSBwYWlyc1tjaF06CiAgICAgICAgICAgICAgICByZXR1cm4gRmFsc2UKICAgIHJldHVybiBUcnVlCgoKZGVmIGV2YWxfcnBuKHRva2VuczogbGlzdFtzdHJdKSAtPiBpbnQ6CiAgICBzdGFjazogbGlzdFtpbnRdID0gW10KICAgIGZvciB0b2sgaW4gdG9rZW5zOgogICAgICAgIGlmIHRvayBpbiB7IisiLCAiLSIsICIqIiwgIi8ifToKICAgICAgICAgICAgaWYgbGVuKHN0YWNrKSA8IDI6CiAgICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYibm90IGVub3VnaCBvcGVyYW5kcyBmb3Ige3RvayFyfSIpCiAgICAgICAgICAgIGIsIGEgPSBzdGFjay5wb3AoKSwgc3RhY2sucG9wKCkKICAgICAgICAgICAgaWYgdG9rID09ICIrIjoKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZChhICsgYikKICAgICAgICAgICAgZWxpZiB0b2sgPT0gIi0iOgogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKGEgLSBiKQogICAgICAgICAgICBlbGlmIHRvayA9PSAiKiI6CiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQoYSAqIGIpCiAgICAgICAgICAgIGVsc2U6CiAgICAgICAgICAgICAgICBxID0gYWJzKGEpIC8vIGFicyhiKQogICAgICAgICAgICAgICAgc3RhY2suYXBwZW5kKHEgaWYgKGEgPj0gMCkgPT0gKGIgPiAwKSBlbHNlIC1xKSAgICMgdHJ1bmNhdGUgdG93YXJkIHplcm8KICAgICAgICBlbHNlOgogICAgICAgICAgICB0cnk6CiAgICAgICAgICAgICAgICBzdGFjay5hcHBlbmQoaW50KHRvaykpCiAgICAgICAgICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgICAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmInVua25vd24gdG9rZW4ge3RvayFyfSIpIGZyb20gTm9uZQogICAgaWYgbGVuKHN0YWNrKSAhPSAxOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIm1hbGZvcm1lZCBleHByZXNzaW9uIikKICAgIHJldHVybiBzdGFja1swXQoKCmRlZiBkYXlzX3VudGlsX3dhcm1lcih0ZW1wczogbGlzdFtmbG9hdF0pIC0+IGxpc3RbaW50XToKICAgIG91dCA9IFswXSAqIGxlbih0ZW1wcykKICAgIHN0YWNrOiBsaXN0W2ludF0gPSBbXSAgICAgICAgICAgICAgICAgICMgaW5kaWNlcyBvZiBkYXlzIHN0aWxsIHdhaXRpbmcsIHRlbXBzIGRlY3JlYXNpbmcKICAgIGZvciBpLCB0IGluIGVudW1lcmF0ZSh0ZW1wcyk6CiAgICAgICAgd2hpbGUgc3RhY2sgYW5kIHRlbXBzW3N0YWNrWy0xXV0gPCB0OgogICAgICAgICAgICBqID0gc3RhY2sucG9wKCkKICAgICAgICAgICAgb3V0W2pdID0gaSAtIGoKICAgICAgICBzdGFjay5hcHBlbmQoaSkKICAgIHJldHVybiBvdXQK",
+   "witness": "aXNfYmFsYW5jZWQoIigiKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    return not stack"
+     ],
+     "buggy": [
+      "    return True"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/graphs/diagonal-neighbours",
+   "kind": "hunt",
+   "exercise": "Graphs: islands and topological order",
+   "function": "count_islands",
+   "code": "def count_islands(grid: list[list[int]]) -> int:\n    \"\"\"Count groups of 1-cells connected up/down/left/right (not diagonally).\n\n    count_islands([[1, 1, 0],\n                   [0, 1, 0],\n                   [1, 0, 1]]) == 3\n    The input grid must NOT be modified. An empty grid has 0 islands.\n    Use an explicit stack or queue (recursion can hit Python's depth limit\n    on a 1000 x 1000 island).\n    \"\"\"\n    if not grid or not grid[0]:\n        return 0\n    rows, cols = len(grid), len(grid[0])\n    seen = [[False] * cols for _ in range(rows)]\n    islands = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] != 1 or seen[r][c]:\n                continue\n            islands += 1\n            seen[r][c] = True\n            q = deque([(r, c)])\n            while q:\n                cr, cc = q.popleft()\n                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1)):\n                    nr, nc = cr + dr, cc + dc\n                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1 and not seen[nr][nc]:\n                        seen[nr][nc] = True\n                        q.append((nr, nc))\n    return islands",
+   "others": [
+    {
+     "signature": "def topological_order(deps: dict[str, list[str]]) -> list[str]:",
+     "summary": "deps[task] = the tasks that must come BEFORE `task`."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBncmFwaHM6IGlzbGFuZHMgYW5kIHRvcG9sb2dpY2FsIG9yZGVyLiIiIgoKaW1wb3J0IGhlYXBxCmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IGRlcXVlCgoKZGVmIGNvdW50X2lzbGFuZHMoZ3JpZDogbGlzdFtsaXN0W2ludF1dKSAtPiBpbnQ6CiAgICBpZiBub3QgZ3JpZCBvciBub3QgZ3JpZFswXToKICAgICAgICByZXR1cm4gMAogICAgcm93cywgY29scyA9IGxlbihncmlkKSwgbGVuKGdyaWRbMF0pCiAgICBzZWVuID0gW1tGYWxzZV0gKiBjb2xzIGZvciBfIGluIHJhbmdlKHJvd3MpXQogICAgaXNsYW5kcyA9IDAKICAgIGZvciByIGluIHJhbmdlKHJvd3MpOgogICAgICAgIGZvciBjIGluIHJhbmdlKGNvbHMpOgogICAgICAgICAgICBpZiBncmlkW3JdW2NdICE9IDEgb3Igc2VlbltyXVtjXToKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIGlzbGFuZHMgKz0gMQogICAgICAgICAgICBzZWVuW3JdW2NdID0gVHJ1ZQogICAgICAgICAgICBxID0gZGVxdWUoWyhyLCBjKV0pCiAgICAgICAgICAgIHdoaWxlIHE6CiAgICAgICAgICAgICAgICBjciwgY2MgPSBxLnBvcGxlZnQoKQogICAgICAgICAgICAgICAgZm9yIGRyLCBkYyBpbiAoKDEsIDApLCAoLTEsIDApLCAoMCwgMSksICgwLCAtMSkpOgogICAgICAgICAgICAgICAgICAgIG5yLCBuYyA9IGNyICsgZHIsIGNjICsgZGMKICAgICAgICAgICAgICAgICAgICBpZiAwIDw9IG5yIDwgcm93cyBhbmQgMCA8PSBuYyA8IGNvbHMgYW5kIGdyaWRbbnJdW25jXSA9PSAxIGFuZCBub3Qgc2Vlbltucl1bbmNdOgogICAgICAgICAgICAgICAgICAgICAgICBzZWVuW25yXVtuY10gPSBUcnVlCiAgICAgICAgICAgICAgICAgICAgICAgIHEuYXBwZW5kKChuciwgbmMpKQogICAgcmV0dXJuIGlzbGFuZHMKCgpkZWYgdG9wb2xvZ2ljYWxfb3JkZXIoZGVwczogZGljdFtzdHIsIGxpc3Rbc3RyXV0pIC0+IGxpc3Rbc3RyXToKICAgIG5vZGVzID0gc2V0KGRlcHMpIHwge2QgZm9yIGRzIGluIGRlcHMudmFsdWVzKCkgZm9yIGQgaW4gZHN9CiAgICBpbmRlZ3JlZSA9IHtuOiAwIGZvciBuIGluIG5vZGVzfQogICAgY2hpbGRyZW46IGRpY3Rbc3RyLCBsaXN0W3N0cl1dID0ge246IFtdIGZvciBuIGluIG5vZGVzfQogICAgZm9yIHRhc2ssIGJlZm9yZSBpbiBkZXBzLml0ZW1zKCk6CiAgICAgICAgZm9yIGIgaW4gc2V0KGJlZm9yZSk6CiAgICAgICAgICAgIGNoaWxkcmVuW2JdLmFwcGVuZCh0YXNrKQogICAgICAgICAgICBpbmRlZ3JlZVt0YXNrXSArPSAxCiAgICByZWFkeSA9IFtuIGZvciBuIGluIG5vZGVzIGlmIGluZGVncmVlW25dID09IDBdCiAgICBoZWFwcS5oZWFwaWZ5KHJlYWR5KQogICAgb3JkZXIgPSBbXQogICAgd2hpbGUgcmVhZHk6CiAgICAgICAgbiA9IGhlYXBxLmhlYXBwb3AocmVhZHkpCiAgICAgICAgb3JkZXIuYXBwZW5kKG4pCiAgICAgICAgZm9yIGNoIGluIGNoaWxkcmVuW25dOgogICAgICAgICAgICBpbmRlZ3JlZVtjaF0gLT0gMQogICAgICAgICAgICBpZiBpbmRlZ3JlZVtjaF0gPT0gMDoKICAgICAgICAgICAgICAgIGhlYXBxLmhlYXBwdXNoKHJlYWR5LCBjaCkKICAgIGlmIGxlbihvcmRlcikgIT0gbGVuKG5vZGVzKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJkZXBlbmRlbmN5IGN5Y2xlIikKICAgIHJldHVybiBvcmRlcgo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBncmFwaHM6IGlzbGFuZHMgYW5kIHRvcG9sb2dpY2FsIG9yZGVyLiIiIgoKaW1wb3J0IGhlYXBxCmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IGRlcXVlCgoKZGVmIGNvdW50X2lzbGFuZHMoZ3JpZDogbGlzdFtsaXN0W2ludF1dKSAtPiBpbnQ6CiAgICBpZiBub3QgZ3JpZCBvciBub3QgZ3JpZFswXToKICAgICAgICByZXR1cm4gMAogICAgcm93cywgY29scyA9IGxlbihncmlkKSwgbGVuKGdyaWRbMF0pCiAgICBzZWVuID0gW1tGYWxzZV0gKiBjb2xzIGZvciBfIGluIHJhbmdlKHJvd3MpXQogICAgaXNsYW5kcyA9IDAKICAgIGZvciByIGluIHJhbmdlKHJvd3MpOgogICAgICAgIGZvciBjIGluIHJhbmdlKGNvbHMpOgogICAgICAgICAgICBpZiBncmlkW3JdW2NdICE9IDEgb3Igc2VlbltyXVtjXToKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIGlzbGFuZHMgKz0gMQogICAgICAgICAgICBzZWVuW3JdW2NdID0gVHJ1ZQogICAgICAgICAgICBxID0gZGVxdWUoWyhyLCBjKV0pCiAgICAgICAgICAgIHdoaWxlIHE6CiAgICAgICAgICAgICAgICBjciwgY2MgPSBxLnBvcGxlZnQoKQogICAgICAgICAgICAgICAgZm9yIGRyLCBkYyBpbiAoKDEsIDApLCAoLTEsIDApLCAoMCwgMSksICgwLCAtMSksICgxLCAxKSk6CiAgICAgICAgICAgICAgICAgICAgbnIsIG5jID0gY3IgKyBkciwgY2MgKyBkYwogICAgICAgICAgICAgICAgICAgIGlmIDAgPD0gbnIgPCByb3dzIGFuZCAwIDw9IG5jIDwgY29scyBhbmQgZ3JpZFtucl1bbmNdID09IDEgYW5kIG5vdCBzZWVuW25yXVtuY106CiAgICAgICAgICAgICAgICAgICAgICAgIHNlZW5bbnJdW25jXSA9IFRydWUKICAgICAgICAgICAgICAgICAgICAgICAgcS5hcHBlbmQoKG5yLCBuYykpCiAgICByZXR1cm4gaXNsYW5kcwoKCmRlZiB0b3BvbG9naWNhbF9vcmRlcihkZXBzOiBkaWN0W3N0ciwgbGlzdFtzdHJdXSkgLT4gbGlzdFtzdHJdOgogICAgbm9kZXMgPSBzZXQoZGVwcykgfCB7ZCBmb3IgZHMgaW4gZGVwcy52YWx1ZXMoKSBmb3IgZCBpbiBkc30KICAgIGluZGVncmVlID0ge246IDAgZm9yIG4gaW4gbm9kZXN9CiAgICBjaGlsZHJlbjogZGljdFtzdHIsIGxpc3Rbc3RyXV0gPSB7bjogW10gZm9yIG4gaW4gbm9kZXN9CiAgICBmb3IgdGFzaywgYmVmb3JlIGluIGRlcHMuaXRlbXMoKToKICAgICAgICBmb3IgYiBpbiBzZXQoYmVmb3JlKToKICAgICAgICAgICAgY2hpbGRyZW5bYl0uYXBwZW5kKHRhc2spCiAgICAgICAgICAgIGluZGVncmVlW3Rhc2tdICs9IDEKICAgIHJlYWR5ID0gW24gZm9yIG4gaW4gbm9kZXMgaWYgaW5kZWdyZWVbbl0gPT0gMF0KICAgIGhlYXBxLmhlYXBpZnkocmVhZHkpCiAgICBvcmRlciA9IFtdCiAgICB3aGlsZSByZWFkeToKICAgICAgICBuID0gaGVhcHEuaGVhcHBvcChyZWFkeSkKICAgICAgICBvcmRlci5hcHBlbmQobikKICAgICAgICBmb3IgY2ggaW4gY2hpbGRyZW5bbl06CiAgICAgICAgICAgIGluZGVncmVlW2NoXSAtPSAxCiAgICAgICAgICAgIGlmIGluZGVncmVlW2NoXSA9PSAwOgogICAgICAgICAgICAgICAgaGVhcHEuaGVhcHB1c2gocmVhZHksIGNoKQogICAgaWYgbGVuKG9yZGVyKSAhPSBsZW4obm9kZXMpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoImRlcGVuZGVuY3kgY3ljbGUiKQogICAgcmV0dXJuIG9yZGVyCg==",
+   "witness": "Y291bnRfaXNsYW5kcyhbWzEsIDBdLCBbMCwgMV1dKQo=",
+   "diff": [
+    {
+     "correct": [
+      "                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):"
+     ],
+     "buggy": [
+      "                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1)):"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/graphs/no-cycle-check",
+   "kind": "hunt",
+   "exercise": "Graphs: islands and topological order",
+   "function": "topological_order",
+   "code": "def topological_order(deps: dict[str, list[str]]) -> list[str]:\n    \"\"\"deps[task] = the tasks that must come BEFORE `task`.\n\n    Return all tasks (every name that appears as a key or inside a list) in\n    an order that respects every dependency. When several tasks are ready\n    at the same time, take the alphabetically smallest first, so the answer\n    is unique. If the dependencies contain a cycle, raise ValueError.\n\n    topological_order({\"train\": [\"load\", \"tokenize\"], \"tokenize\": [\"load\"],\n                       \"eval\": [\"train\"]})\n        == [\"load\", \"tokenize\", \"train\", \"eval\"]\n    \"\"\"\n    nodes = set(deps) | {d for ds in deps.values() for d in ds}\n    indegree = {n: 0 for n in nodes}\n    children: dict[str, list[str]] = {n: [] for n in nodes}\n    for task, before in deps.items():\n        for b in set(before):\n            children[b].append(task)\n            indegree[task] += 1\n    ready = [n for n in nodes if indegree[n] == 0]\n    heapq.heapify(ready)\n    order = []\n    while ready:\n        n = heapq.heappop(ready)\n        order.append(n)\n        for ch in children[n]:\n            indegree[ch] -= 1\n            if indegree[ch] == 0:\n                heapq.heappush(ready, ch)\n    return order",
+   "others": [
+    {
+     "signature": "def count_islands(grid: list[list[int]]) -> int:",
+     "summary": "Count groups of 1-cells connected up/down/left/right (not diagonally)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBncmFwaHM6IGlzbGFuZHMgYW5kIHRvcG9sb2dpY2FsIG9yZGVyLiIiIgoKaW1wb3J0IGhlYXBxCmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IGRlcXVlCgoKZGVmIGNvdW50X2lzbGFuZHMoZ3JpZDogbGlzdFtsaXN0W2ludF1dKSAtPiBpbnQ6CiAgICBpZiBub3QgZ3JpZCBvciBub3QgZ3JpZFswXToKICAgICAgICByZXR1cm4gMAogICAgcm93cywgY29scyA9IGxlbihncmlkKSwgbGVuKGdyaWRbMF0pCiAgICBzZWVuID0gW1tGYWxzZV0gKiBjb2xzIGZvciBfIGluIHJhbmdlKHJvd3MpXQogICAgaXNsYW5kcyA9IDAKICAgIGZvciByIGluIHJhbmdlKHJvd3MpOgogICAgICAgIGZvciBjIGluIHJhbmdlKGNvbHMpOgogICAgICAgICAgICBpZiBncmlkW3JdW2NdICE9IDEgb3Igc2VlbltyXVtjXToKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIGlzbGFuZHMgKz0gMQogICAgICAgICAgICBzZWVuW3JdW2NdID0gVHJ1ZQogICAgICAgICAgICBxID0gZGVxdWUoWyhyLCBjKV0pCiAgICAgICAgICAgIHdoaWxlIHE6CiAgICAgICAgICAgICAgICBjciwgY2MgPSBxLnBvcGxlZnQoKQogICAgICAgICAgICAgICAgZm9yIGRyLCBkYyBpbiAoKDEsIDApLCAoLTEsIDApLCAoMCwgMSksICgwLCAtMSkpOgogICAgICAgICAgICAgICAgICAgIG5yLCBuYyA9IGNyICsgZHIsIGNjICsgZGMKICAgICAgICAgICAgICAgICAgICBpZiAwIDw9IG5yIDwgcm93cyBhbmQgMCA8PSBuYyA8IGNvbHMgYW5kIGdyaWRbbnJdW25jXSA9PSAxIGFuZCBub3Qgc2Vlbltucl1bbmNdOgogICAgICAgICAgICAgICAgICAgICAgICBzZWVuW25yXVtuY10gPSBUcnVlCiAgICAgICAgICAgICAgICAgICAgICAgIHEuYXBwZW5kKChuciwgbmMpKQogICAgcmV0dXJuIGlzbGFuZHMKCgpkZWYgdG9wb2xvZ2ljYWxfb3JkZXIoZGVwczogZGljdFtzdHIsIGxpc3Rbc3RyXV0pIC0+IGxpc3Rbc3RyXToKICAgIG5vZGVzID0gc2V0KGRlcHMpIHwge2QgZm9yIGRzIGluIGRlcHMudmFsdWVzKCkgZm9yIGQgaW4gZHN9CiAgICBpbmRlZ3JlZSA9IHtuOiAwIGZvciBuIGluIG5vZGVzfQogICAgY2hpbGRyZW46IGRpY3Rbc3RyLCBsaXN0W3N0cl1dID0ge246IFtdIGZvciBuIGluIG5vZGVzfQogICAgZm9yIHRhc2ssIGJlZm9yZSBpbiBkZXBzLml0ZW1zKCk6CiAgICAgICAgZm9yIGIgaW4gc2V0KGJlZm9yZSk6CiAgICAgICAgICAgIGNoaWxkcmVuW2JdLmFwcGVuZCh0YXNrKQogICAgICAgICAgICBpbmRlZ3JlZVt0YXNrXSArPSAxCiAgICByZWFkeSA9IFtuIGZvciBuIGluIG5vZGVzIGlmIGluZGVncmVlW25dID09IDBdCiAgICBoZWFwcS5oZWFwaWZ5KHJlYWR5KQogICAgb3JkZXIgPSBbXQogICAgd2hpbGUgcmVhZHk6CiAgICAgICAgbiA9IGhlYXBxLmhlYXBwb3AocmVhZHkpCiAgICAgICAgb3JkZXIuYXBwZW5kKG4pCiAgICAgICAgZm9yIGNoIGluIGNoaWxkcmVuW25dOgogICAgICAgICAgICBpbmRlZ3JlZVtjaF0gLT0gMQogICAgICAgICAgICBpZiBpbmRlZ3JlZVtjaF0gPT0gMDoKICAgICAgICAgICAgICAgIGhlYXBxLmhlYXBwdXNoKHJlYWR5LCBjaCkKICAgIGlmIGxlbihvcmRlcikgIT0gbGVuKG5vZGVzKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJkZXBlbmRlbmN5IGN5Y2xlIikKICAgIHJldHVybiBvcmRlcgo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBncmFwaHM6IGlzbGFuZHMgYW5kIHRvcG9sb2dpY2FsIG9yZGVyLiIiIgoKaW1wb3J0IGhlYXBxCmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IGRlcXVlCgoKZGVmIGNvdW50X2lzbGFuZHMoZ3JpZDogbGlzdFtsaXN0W2ludF1dKSAtPiBpbnQ6CiAgICBpZiBub3QgZ3JpZCBvciBub3QgZ3JpZFswXToKICAgICAgICByZXR1cm4gMAogICAgcm93cywgY29scyA9IGxlbihncmlkKSwgbGVuKGdyaWRbMF0pCiAgICBzZWVuID0gW1tGYWxzZV0gKiBjb2xzIGZvciBfIGluIHJhbmdlKHJvd3MpXQogICAgaXNsYW5kcyA9IDAKICAgIGZvciByIGluIHJhbmdlKHJvd3MpOgogICAgICAgIGZvciBjIGluIHJhbmdlKGNvbHMpOgogICAgICAgICAgICBpZiBncmlkW3JdW2NdICE9IDEgb3Igc2VlbltyXVtjXToKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIGlzbGFuZHMgKz0gMQogICAgICAgICAgICBzZWVuW3JdW2NdID0gVHJ1ZQogICAgICAgICAgICBxID0gZGVxdWUoWyhyLCBjKV0pCiAgICAgICAgICAgIHdoaWxlIHE6CiAgICAgICAgICAgICAgICBjciwgY2MgPSBxLnBvcGxlZnQoKQogICAgICAgICAgICAgICAgZm9yIGRyLCBkYyBpbiAoKDEsIDApLCAoLTEsIDApLCAoMCwgMSksICgwLCAtMSkpOgogICAgICAgICAgICAgICAgICAgIG5yLCBuYyA9IGNyICsgZHIsIGNjICsgZGMKICAgICAgICAgICAgICAgICAgICBpZiAwIDw9IG5yIDwgcm93cyBhbmQgMCA8PSBuYyA8IGNvbHMgYW5kIGdyaWRbbnJdW25jXSA9PSAxIGFuZCBub3Qgc2Vlbltucl1bbmNdOgogICAgICAgICAgICAgICAgICAgICAgICBzZWVuW25yXVtuY10gPSBUcnVlCiAgICAgICAgICAgICAgICAgICAgICAgIHEuYXBwZW5kKChuciwgbmMpKQogICAgcmV0dXJuIGlzbGFuZHMKCgpkZWYgdG9wb2xvZ2ljYWxfb3JkZXIoZGVwczogZGljdFtzdHIsIGxpc3Rbc3RyXV0pIC0+IGxpc3Rbc3RyXToKICAgIG5vZGVzID0gc2V0KGRlcHMpIHwge2QgZm9yIGRzIGluIGRlcHMudmFsdWVzKCkgZm9yIGQgaW4gZHN9CiAgICBpbmRlZ3JlZSA9IHtuOiAwIGZvciBuIGluIG5vZGVzfQogICAgY2hpbGRyZW46IGRpY3Rbc3RyLCBsaXN0W3N0cl1dID0ge246IFtdIGZvciBuIGluIG5vZGVzfQogICAgZm9yIHRhc2ssIGJlZm9yZSBpbiBkZXBzLml0ZW1zKCk6CiAgICAgICAgZm9yIGIgaW4gc2V0KGJlZm9yZSk6CiAgICAgICAgICAgIGNoaWxkcmVuW2JdLmFwcGVuZCh0YXNrKQogICAgICAgICAgICBpbmRlZ3JlZVt0YXNrXSArPSAxCiAgICByZWFkeSA9IFtuIGZvciBuIGluIG5vZGVzIGlmIGluZGVncmVlW25dID09IDBdCiAgICBoZWFwcS5oZWFwaWZ5KHJlYWR5KQogICAgb3JkZXIgPSBbXQogICAgd2hpbGUgcmVhZHk6CiAgICAgICAgbiA9IGhlYXBxLmhlYXBwb3AocmVhZHkpCiAgICAgICAgb3JkZXIuYXBwZW5kKG4pCiAgICAgICAgZm9yIGNoIGluIGNoaWxkcmVuW25dOgogICAgICAgICAgICBpbmRlZ3JlZVtjaF0gLT0gMQogICAgICAgICAgICBpZiBpbmRlZ3JlZVtjaF0gPT0gMDoKICAgICAgICAgICAgICAgIGhlYXBxLmhlYXBwdXNoKHJlYWR5LCBjaCkKICAgIHJldHVybiBvcmRlcgo=",
+   "witness": "dG9wb2xvZ2ljYWxfb3JkZXIoeyJhIjogWyJiIl0sICJiIjogWyJhIl19KQo=",
+   "diff": [
+    {
+     "correct": [
+      "    if len(order) != len(nodes):",
+      "        raise ValueError(\"dependency cycle\")"
+     ],
+     "buggy": []
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/graphs/empty-graph",
+   "kind": "hunt",
+   "exercise": "Graphs: islands and topological order",
+   "function": "topological_order",
+   "code": "def topological_order(deps: dict[str, list[str]]) -> list[str]:\n    \"\"\"deps[task] = the tasks that must come BEFORE `task`.\n\n    Return all tasks (every name that appears as a key or inside a list) in\n    an order that respects every dependency. When several tasks are ready\n    at the same time, take the alphabetically smallest first, so the answer\n    is unique. If the dependencies contain a cycle, raise ValueError.\n\n    topological_order({\"train\": [\"load\", \"tokenize\"], \"tokenize\": [\"load\"],\n                       \"eval\": [\"train\"]})\n        == [\"load\", \"tokenize\", \"train\", \"eval\"]\n    \"\"\"\n    nodes = set(deps) | {d for ds in deps.values() for d in ds}\n    indegree = {n: 0 for n in nodes}\n    children: dict[str, list[str]] = {n: [] for n in nodes}\n    for task, before in deps.items():\n        for b in set(before):\n            children[b].append(task)\n            indegree[task] += 1\n    ready = sorted(n for n in nodes if indegree[n] == 0)[::-1]\n    heapq.heapify(ready)\n    ready = [ready[0]] + ready[1:]\n    order = []\n    while ready:\n        n = heapq.heappop(ready)\n        order.append(n)\n        for ch in children[n]:\n            indegree[ch] -= 1\n            if indegree[ch] == 0:\n                heapq.heappush(ready, ch)\n    if len(order) != len(nodes):\n        raise ValueError(\"dependency cycle\")\n    return order",
+   "others": [
+    {
+     "signature": "def count_islands(grid: list[list[int]]) -> int:",
+     "summary": "Count groups of 1-cells connected up/down/left/right (not diagonally)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBncmFwaHM6IGlzbGFuZHMgYW5kIHRvcG9sb2dpY2FsIG9yZGVyLiIiIgoKaW1wb3J0IGhlYXBxCmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IGRlcXVlCgoKZGVmIGNvdW50X2lzbGFuZHMoZ3JpZDogbGlzdFtsaXN0W2ludF1dKSAtPiBpbnQ6CiAgICBpZiBub3QgZ3JpZCBvciBub3QgZ3JpZFswXToKICAgICAgICByZXR1cm4gMAogICAgcm93cywgY29scyA9IGxlbihncmlkKSwgbGVuKGdyaWRbMF0pCiAgICBzZWVuID0gW1tGYWxzZV0gKiBjb2xzIGZvciBfIGluIHJhbmdlKHJvd3MpXQogICAgaXNsYW5kcyA9IDAKICAgIGZvciByIGluIHJhbmdlKHJvd3MpOgogICAgICAgIGZvciBjIGluIHJhbmdlKGNvbHMpOgogICAgICAgICAgICBpZiBncmlkW3JdW2NdICE9IDEgb3Igc2VlbltyXVtjXToKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIGlzbGFuZHMgKz0gMQogICAgICAgICAgICBzZWVuW3JdW2NdID0gVHJ1ZQogICAgICAgICAgICBxID0gZGVxdWUoWyhyLCBjKV0pCiAgICAgICAgICAgIHdoaWxlIHE6CiAgICAgICAgICAgICAgICBjciwgY2MgPSBxLnBvcGxlZnQoKQogICAgICAgICAgICAgICAgZm9yIGRyLCBkYyBpbiAoKDEsIDApLCAoLTEsIDApLCAoMCwgMSksICgwLCAtMSkpOgogICAgICAgICAgICAgICAgICAgIG5yLCBuYyA9IGNyICsgZHIsIGNjICsgZGMKICAgICAgICAgICAgICAgICAgICBpZiAwIDw9IG5yIDwgcm93cyBhbmQgMCA8PSBuYyA8IGNvbHMgYW5kIGdyaWRbbnJdW25jXSA9PSAxIGFuZCBub3Qgc2Vlbltucl1bbmNdOgogICAgICAgICAgICAgICAgICAgICAgICBzZWVuW25yXVtuY10gPSBUcnVlCiAgICAgICAgICAgICAgICAgICAgICAgIHEuYXBwZW5kKChuciwgbmMpKQogICAgcmV0dXJuIGlzbGFuZHMKCgpkZWYgdG9wb2xvZ2ljYWxfb3JkZXIoZGVwczogZGljdFtzdHIsIGxpc3Rbc3RyXV0pIC0+IGxpc3Rbc3RyXToKICAgIG5vZGVzID0gc2V0KGRlcHMpIHwge2QgZm9yIGRzIGluIGRlcHMudmFsdWVzKCkgZm9yIGQgaW4gZHN9CiAgICBpbmRlZ3JlZSA9IHtuOiAwIGZvciBuIGluIG5vZGVzfQogICAgY2hpbGRyZW46IGRpY3Rbc3RyLCBsaXN0W3N0cl1dID0ge246IFtdIGZvciBuIGluIG5vZGVzfQogICAgZm9yIHRhc2ssIGJlZm9yZSBpbiBkZXBzLml0ZW1zKCk6CiAgICAgICAgZm9yIGIgaW4gc2V0KGJlZm9yZSk6CiAgICAgICAgICAgIGNoaWxkcmVuW2JdLmFwcGVuZCh0YXNrKQogICAgICAgICAgICBpbmRlZ3JlZVt0YXNrXSArPSAxCiAgICByZWFkeSA9IFtuIGZvciBuIGluIG5vZGVzIGlmIGluZGVncmVlW25dID09IDBdCiAgICBoZWFwcS5oZWFwaWZ5KHJlYWR5KQogICAgb3JkZXIgPSBbXQogICAgd2hpbGUgcmVhZHk6CiAgICAgICAgbiA9IGhlYXBxLmhlYXBwb3AocmVhZHkpCiAgICAgICAgb3JkZXIuYXBwZW5kKG4pCiAgICAgICAgZm9yIGNoIGluIGNoaWxkcmVuW25dOgogICAgICAgICAgICBpbmRlZ3JlZVtjaF0gLT0gMQogICAgICAgICAgICBpZiBpbmRlZ3JlZVtjaF0gPT0gMDoKICAgICAgICAgICAgICAgIGhlYXBxLmhlYXBwdXNoKHJlYWR5LCBjaCkKICAgIGlmIGxlbihvcmRlcikgIT0gbGVuKG5vZGVzKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJkZXBlbmRlbmN5IGN5Y2xlIikKICAgIHJldHVybiBvcmRlcgo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBncmFwaHM6IGlzbGFuZHMgYW5kIHRvcG9sb2dpY2FsIG9yZGVyLiIiIgoKaW1wb3J0IGhlYXBxCmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IGRlcXVlCgoKZGVmIGNvdW50X2lzbGFuZHMoZ3JpZDogbGlzdFtsaXN0W2ludF1dKSAtPiBpbnQ6CiAgICBpZiBub3QgZ3JpZCBvciBub3QgZ3JpZFswXToKICAgICAgICByZXR1cm4gMAogICAgcm93cywgY29scyA9IGxlbihncmlkKSwgbGVuKGdyaWRbMF0pCiAgICBzZWVuID0gW1tGYWxzZV0gKiBjb2xzIGZvciBfIGluIHJhbmdlKHJvd3MpXQogICAgaXNsYW5kcyA9IDAKICAgIGZvciByIGluIHJhbmdlKHJvd3MpOgogICAgICAgIGZvciBjIGluIHJhbmdlKGNvbHMpOgogICAgICAgICAgICBpZiBncmlkW3JdW2NdICE9IDEgb3Igc2VlbltyXVtjXToKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIGlzbGFuZHMgKz0gMQogICAgICAgICAgICBzZWVuW3JdW2NdID0gVHJ1ZQogICAgICAgICAgICBxID0gZGVxdWUoWyhyLCBjKV0pCiAgICAgICAgICAgIHdoaWxlIHE6CiAgICAgICAgICAgICAgICBjciwgY2MgPSBxLnBvcGxlZnQoKQogICAgICAgICAgICAgICAgZm9yIGRyLCBkYyBpbiAoKDEsIDApLCAoLTEsIDApLCAoMCwgMSksICgwLCAtMSkpOgogICAgICAgICAgICAgICAgICAgIG5yLCBuYyA9IGNyICsgZHIsIGNjICsgZGMKICAgICAgICAgICAgICAgICAgICBpZiAwIDw9IG5yIDwgcm93cyBhbmQgMCA8PSBuYyA8IGNvbHMgYW5kIGdyaWRbbnJdW25jXSA9PSAxIGFuZCBub3Qgc2Vlbltucl1bbmNdOgogICAgICAgICAgICAgICAgICAgICAgICBzZWVuW25yXVtuY10gPSBUcnVlCiAgICAgICAgICAgICAgICAgICAgICAgIHEuYXBwZW5kKChuciwgbmMpKQogICAgcmV0dXJuIGlzbGFuZHMKCgpkZWYgdG9wb2xvZ2ljYWxfb3JkZXIoZGVwczogZGljdFtzdHIsIGxpc3Rbc3RyXV0pIC0+IGxpc3Rbc3RyXToKICAgIG5vZGVzID0gc2V0KGRlcHMpIHwge2QgZm9yIGRzIGluIGRlcHMudmFsdWVzKCkgZm9yIGQgaW4gZHN9CiAgICBpbmRlZ3JlZSA9IHtuOiAwIGZvciBuIGluIG5vZGVzfQogICAgY2hpbGRyZW46IGRpY3Rbc3RyLCBsaXN0W3N0cl1dID0ge246IFtdIGZvciBuIGluIG5vZGVzfQogICAgZm9yIHRhc2ssIGJlZm9yZSBpbiBkZXBzLml0ZW1zKCk6CiAgICAgICAgZm9yIGIgaW4gc2V0KGJlZm9yZSk6CiAgICAgICAgICAgIGNoaWxkcmVuW2JdLmFwcGVuZCh0YXNrKQogICAgICAgICAgICBpbmRlZ3JlZVt0YXNrXSArPSAxCiAgICByZWFkeSA9IHNvcnRlZChuIGZvciBuIGluIG5vZGVzIGlmIGluZGVncmVlW25dID09IDApWzo6LTFdCiAgICBoZWFwcS5oZWFwaWZ5KHJlYWR5KQogICAgcmVhZHkgPSBbcmVhZHlbMF1dICsgcmVhZHlbMTpdCiAgICBvcmRlciA9IFtdCiAgICB3aGlsZSByZWFkeToKICAgICAgICBuID0gaGVhcHEuaGVhcHBvcChyZWFkeSkKICAgICAgICBvcmRlci5hcHBlbmQobikKICAgICAgICBmb3IgY2ggaW4gY2hpbGRyZW5bbl06CiAgICAgICAgICAgIGluZGVncmVlW2NoXSAtPSAxCiAgICAgICAgICAgIGlmIGluZGVncmVlW2NoXSA9PSAwOgogICAgICAgICAgICAgICAgaGVhcHEuaGVhcHB1c2gocmVhZHksIGNoKQogICAgaWYgbGVuKG9yZGVyKSAhPSBsZW4obm9kZXMpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoImRlcGVuZGVuY3kgY3ljbGUiKQogICAgcmV0dXJuIG9yZGVyCg==",
+   "witness": "dG9wb2xvZ2ljYWxfb3JkZXIoe30pCg==",
+   "diff": [
+    {
+     "correct": [
+      "    ready = [n for n in nodes if indegree[n] == 0]"
+     ],
+     "buggy": [
+      "    ready = sorted(n for n in nodes if indegree[n] == 0)[::-1]"
+     ]
+    },
+    {
+     "correct": [],
+     "buggy": [
+      "    ready = [ready[0]] + ready[1:]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/heaps/tie-order",
+   "kind": "hunt",
+   "exercise": "Heaps",
+   "function": "k_closest",
+   "code": "def k_closest(points: list[tuple[float, float]], k: int) -> list[tuple[float, float]]:\n    \"\"\"Return the k points closest to the origin (0, 0), closest first.\n    Ties in distance: keep the order in which the points appear in the input.\n    Use a heap: O(n log k). k <= 0 -> []; k > n -> all points.\n\n    k_closest([(1, 3), (-2, 2), (5, 8), (0, 1)], 2) == [(0, 1), (-2, 2)]\n    \"\"\"\n    if k <= 0:\n        return []\n    heap: list[tuple[float, int, tuple[float, float]]] = []\n    for i, (x, y) in enumerate(points):\n        entry = (-(x * x + y * y), i, (x, y))\n        if len(heap) < k:\n            heapq.heappush(heap, entry)\n        elif entry > heap[0]:\n            heapq.heapreplace(heap, entry)\n    best = sorted(heap, reverse=True)\n    return [p for _, _, p in best]",
+   "others": [
+    {
+     "signature": "def min_rooms(meetings: list[tuple[int, int]]) -> int:",
+     "summary": "Minimum number of rooms so that no two meetings in the same room"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoZWFwcy4iIiIKCmltcG9ydCBoZWFwcQoKCmRlZiBrX2Nsb3Nlc3QocG9pbnRzOiBsaXN0W3R1cGxlW2Zsb2F0LCBmbG9hdF1dLCBrOiBpbnQpIC0+IGxpc3RbdHVwbGVbZmxvYXQsIGZsb2F0XV06CiAgICBpZiBrIDw9IDA6CiAgICAgICAgcmV0dXJuIFtdCiAgICBoZWFwOiBsaXN0W3R1cGxlW2Zsb2F0LCBpbnQsIHR1cGxlW2Zsb2F0LCBmbG9hdF1dXSA9IFtdICAgIyBtYXgtaGVhcCB2aWEgbmVnYXRpb24KICAgIGZvciBpLCAoeCwgeSkgaW4gZW51bWVyYXRlKHBvaW50cyk6CiAgICAgICAgZW50cnkgPSAoLSh4ICogeCArIHkgKiB5KSwgLWksICh4LCB5KSkgICAjIC1pOiBhbW9uZyBlcXVhbCBkaXN0YW5jZXMsIHRoZSBMQVRFUiBwb2ludCBpcyAid29yc2UiCiAgICAgICAgaWYgbGVuKGhlYXApIDwgazoKICAgICAgICAgICAgaGVhcHEuaGVhcHB1c2goaGVhcCwgZW50cnkpCiAgICAgICAgZWxpZiBlbnRyeSA+IGhlYXBbMF06CiAgICAgICAgICAgIGhlYXBxLmhlYXByZXBsYWNlKGhlYXAsIGVudHJ5KQogICAgYmVzdCA9IHNvcnRlZChoZWFwLCByZXZlcnNlPVRydWUpICAgICAgICAgICAgIyBjbG9zZXN0IGZpcnN0LCBlYXJsaWVyIGluZGV4IGZpcnN0CiAgICByZXR1cm4gW3AgZm9yIF8sIF8sIHAgaW4gYmVzdF0KCgpkZWYgbWluX3Jvb21zKG1lZXRpbmdzOiBsaXN0W3R1cGxlW2ludCwgaW50XV0pIC0+IGludDoKICAgIGVuZHM6IGxpc3RbaW50XSA9IFtdCiAgICBmb3Igc3RhcnQsIGVuZCBpbiBzb3J0ZWQobWVldGluZ3MpOgogICAgICAgIGlmIGVuZHMgYW5kIGVuZHNbMF0gPD0gc3RhcnQ6CiAgICAgICAgICAgIGhlYXBxLmhlYXByZXBsYWNlKGVuZHMsIGVuZCkKICAgICAgICBlbHNlOgogICAgICAgICAgICBoZWFwcS5oZWFwcHVzaChlbmRzLCBlbmQpCiAgICByZXR1cm4gbGVuKGVuZHMpCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoZWFwcy4iIiIKCmltcG9ydCBoZWFwcQoKCmRlZiBrX2Nsb3Nlc3QocG9pbnRzOiBsaXN0W3R1cGxlW2Zsb2F0LCBmbG9hdF1dLCBrOiBpbnQpIC0+IGxpc3RbdHVwbGVbZmxvYXQsIGZsb2F0XV06CiAgICBpZiBrIDw9IDA6CiAgICAgICAgcmV0dXJuIFtdCiAgICBoZWFwOiBsaXN0W3R1cGxlW2Zsb2F0LCBpbnQsIHR1cGxlW2Zsb2F0LCBmbG9hdF1dXSA9IFtdICAgIyBtYXgtaGVhcCB2aWEgbmVnYXRpb24KICAgIGZvciBpLCAoeCwgeSkgaW4gZW51bWVyYXRlKHBvaW50cyk6CiAgICAgICAgZW50cnkgPSAoLSh4ICogeCArIHkgKiB5KSwgaSwgKHgsIHkpKSAgICMgLWk6IGFtb25nIGVxdWFsIGRpc3RhbmNlcywgdGhlIExBVEVSIHBvaW50IGlzICJ3b3JzZSIKICAgICAgICBpZiBsZW4oaGVhcCkgPCBrOgogICAgICAgICAgICBoZWFwcS5oZWFwcHVzaChoZWFwLCBlbnRyeSkKICAgICAgICBlbGlmIGVudHJ5ID4gaGVhcFswXToKICAgICAgICAgICAgaGVhcHEuaGVhcHJlcGxhY2UoaGVhcCwgZW50cnkpCiAgICBiZXN0ID0gc29ydGVkKGhlYXAsIHJldmVyc2U9VHJ1ZSkgICAgICAgICAgICAjIGNsb3Nlc3QgZmlyc3QsIGVhcmxpZXIgaW5kZXggZmlyc3QKICAgIHJldHVybiBbcCBmb3IgXywgXywgcCBpbiBiZXN0XQoKCmRlZiBtaW5fcm9vbXMobWVldGluZ3M6IGxpc3RbdHVwbGVbaW50LCBpbnRdXSkgLT4gaW50OgogICAgZW5kczogbGlzdFtpbnRdID0gW10KICAgIGZvciBzdGFydCwgZW5kIGluIHNvcnRlZChtZWV0aW5ncyk6CiAgICAgICAgaWYgZW5kcyBhbmQgZW5kc1swXSA8PSBzdGFydDoKICAgICAgICAgICAgaGVhcHEuaGVhcHJlcGxhY2UoZW5kcywgZW5kKQogICAgICAgIGVsc2U6CiAgICAgICAgICAgIGhlYXBxLmhlYXBwdXNoKGVuZHMsIGVuZCkKICAgIHJldHVybiBsZW4oZW5kcykK",
+   "witness": "a19jbG9zZXN0KFsoMSwgMCksICgwLCAxKV0sIDEpCg==",
+   "diff": [
+    {
+     "correct": [
+      "        entry = (-(x * x + y * y), -i, (x, y))   # -i: among equal distances, the LATER point is \"worse\""
+     ],
+     "buggy": [
+      "        entry = (-(x * x + y * y), i, (x, y))   # -i: among equal distances, the LATER point is \"worse\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/heaps/touching-needs-room",
+   "kind": "hunt",
+   "exercise": "Heaps",
+   "function": "min_rooms",
+   "code": "def min_rooms(meetings: list[tuple[int, int]]) -> int:\n    \"\"\"Minimum number of rooms so that no two meetings in the same room\n    overlap. A meeting is (start, end) with start < end; a meeting that ends\n    at t and one that starts at t can use the same room.\n\n    min_rooms([(0, 30), (5, 10), (15, 20)]) == 2\n    \"\"\"\n    ends: list[int] = []\n    for start, end in sorted(meetings):\n        if ends and ends[0] < start:\n            heapq.heapreplace(ends, end)\n        else:\n            heapq.heappush(ends, end)\n    return len(ends)",
+   "others": [
+    {
+     "signature": "def k_closest(points: list[tuple[float, float]], k: int) -> list[tuple[float, float]]:",
+     "summary": "Return the k points closest to the origin (0, 0), closest first."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoZWFwcy4iIiIKCmltcG9ydCBoZWFwcQoKCmRlZiBrX2Nsb3Nlc3QocG9pbnRzOiBsaXN0W3R1cGxlW2Zsb2F0LCBmbG9hdF1dLCBrOiBpbnQpIC0+IGxpc3RbdHVwbGVbZmxvYXQsIGZsb2F0XV06CiAgICBpZiBrIDw9IDA6CiAgICAgICAgcmV0dXJuIFtdCiAgICBoZWFwOiBsaXN0W3R1cGxlW2Zsb2F0LCBpbnQsIHR1cGxlW2Zsb2F0LCBmbG9hdF1dXSA9IFtdICAgIyBtYXgtaGVhcCB2aWEgbmVnYXRpb24KICAgIGZvciBpLCAoeCwgeSkgaW4gZW51bWVyYXRlKHBvaW50cyk6CiAgICAgICAgZW50cnkgPSAoLSh4ICogeCArIHkgKiB5KSwgLWksICh4LCB5KSkgICAjIC1pOiBhbW9uZyBlcXVhbCBkaXN0YW5jZXMsIHRoZSBMQVRFUiBwb2ludCBpcyAid29yc2UiCiAgICAgICAgaWYgbGVuKGhlYXApIDwgazoKICAgICAgICAgICAgaGVhcHEuaGVhcHB1c2goaGVhcCwgZW50cnkpCiAgICAgICAgZWxpZiBlbnRyeSA+IGhlYXBbMF06CiAgICAgICAgICAgIGhlYXBxLmhlYXByZXBsYWNlKGhlYXAsIGVudHJ5KQogICAgYmVzdCA9IHNvcnRlZChoZWFwLCByZXZlcnNlPVRydWUpICAgICAgICAgICAgIyBjbG9zZXN0IGZpcnN0LCBlYXJsaWVyIGluZGV4IGZpcnN0CiAgICByZXR1cm4gW3AgZm9yIF8sIF8sIHAgaW4gYmVzdF0KCgpkZWYgbWluX3Jvb21zKG1lZXRpbmdzOiBsaXN0W3R1cGxlW2ludCwgaW50XV0pIC0+IGludDoKICAgIGVuZHM6IGxpc3RbaW50XSA9IFtdCiAgICBmb3Igc3RhcnQsIGVuZCBpbiBzb3J0ZWQobWVldGluZ3MpOgogICAgICAgIGlmIGVuZHMgYW5kIGVuZHNbMF0gPD0gc3RhcnQ6CiAgICAgICAgICAgIGhlYXBxLmhlYXByZXBsYWNlKGVuZHMsIGVuZCkKICAgICAgICBlbHNlOgogICAgICAgICAgICBoZWFwcS5oZWFwcHVzaChlbmRzLCBlbmQpCiAgICByZXR1cm4gbGVuKGVuZHMpCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBoZWFwcy4iIiIKCmltcG9ydCBoZWFwcQoKCmRlZiBrX2Nsb3Nlc3QocG9pbnRzOiBsaXN0W3R1cGxlW2Zsb2F0LCBmbG9hdF1dLCBrOiBpbnQpIC0+IGxpc3RbdHVwbGVbZmxvYXQsIGZsb2F0XV06CiAgICBpZiBrIDw9IDA6CiAgICAgICAgcmV0dXJuIFtdCiAgICBoZWFwOiBsaXN0W3R1cGxlW2Zsb2F0LCBpbnQsIHR1cGxlW2Zsb2F0LCBmbG9hdF1dXSA9IFtdICAgIyBtYXgtaGVhcCB2aWEgbmVnYXRpb24KICAgIGZvciBpLCAoeCwgeSkgaW4gZW51bWVyYXRlKHBvaW50cyk6CiAgICAgICAgZW50cnkgPSAoLSh4ICogeCArIHkgKiB5KSwgLWksICh4LCB5KSkgICAjIC1pOiBhbW9uZyBlcXVhbCBkaXN0YW5jZXMsIHRoZSBMQVRFUiBwb2ludCBpcyAid29yc2UiCiAgICAgICAgaWYgbGVuKGhlYXApIDwgazoKICAgICAgICAgICAgaGVhcHEuaGVhcHB1c2goaGVhcCwgZW50cnkpCiAgICAgICAgZWxpZiBlbnRyeSA+IGhlYXBbMF06CiAgICAgICAgICAgIGhlYXBxLmhlYXByZXBsYWNlKGhlYXAsIGVudHJ5KQogICAgYmVzdCA9IHNvcnRlZChoZWFwLCByZXZlcnNlPVRydWUpICAgICAgICAgICAgIyBjbG9zZXN0IGZpcnN0LCBlYXJsaWVyIGluZGV4IGZpcnN0CiAgICByZXR1cm4gW3AgZm9yIF8sIF8sIHAgaW4gYmVzdF0KCgpkZWYgbWluX3Jvb21zKG1lZXRpbmdzOiBsaXN0W3R1cGxlW2ludCwgaW50XV0pIC0+IGludDoKICAgIGVuZHM6IGxpc3RbaW50XSA9IFtdCiAgICBmb3Igc3RhcnQsIGVuZCBpbiBzb3J0ZWQobWVldGluZ3MpOgogICAgICAgIGlmIGVuZHMgYW5kIGVuZHNbMF0gPCBzdGFydDoKICAgICAgICAgICAgaGVhcHEuaGVhcHJlcGxhY2UoZW5kcywgZW5kKQogICAgICAgIGVsc2U6CiAgICAgICAgICAgIGhlYXBxLmhlYXBwdXNoKGVuZHMsIGVuZCkKICAgIHJldHVybiBsZW4oZW5kcykK",
+   "witness": "bWluX3Jvb21zKFsoMSwgMiksICgyLCAzKV0pCg==",
+   "diff": [
+    {
+     "correct": [
+      "        if ends and ends[0] <= start:"
+     ],
+     "buggy": [
+      "        if ends and ends[0] < start:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/binary-search/float-sqrt",
+   "kind": "hunt",
+   "exercise": "Binary search",
+   "function": "int_sqrt",
+   "code": "def int_sqrt(n: int) -> int:\n    \"\"\"The largest integer r with r * r <= n, for any n >= 0 (also 10**30).\n    Raise ValueError for negative n. Use integers only: float sqrt loses\n    precision for large n.\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be >= 0\")\n    return int(n ** 0.5)",
+   "others": [
+    {
+     "signature": "def lower_bound(nums: list[int], target: int) -> int:",
+     "summary": "nums is sorted ascending. Return the first index i with"
+    },
+    {
+     "signature": "def min_ship_capacity(weights: list[int], days: int) -> int:",
+     "summary": "Packages must be shipped IN ORDER. Each day the ship carries a prefix"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBiaW5hcnkgc2VhcmNoLiIiIgoKCmRlZiBfZmlyc3RfdHJ1ZShsbzogaW50LCBoaTogaW50LCBwcmVkKSAtPiBpbnQ6CiAgICB3aGlsZSBsbyA8IGhpOgogICAgICAgIG1pZCA9IChsbyArIGhpKSAvLyAyCiAgICAgICAgaWYgcHJlZChtaWQpOgogICAgICAgICAgICBoaSA9IG1pZAogICAgICAgIGVsc2U6CiAgICAgICAgICAgIGxvID0gbWlkICsgMQogICAgcmV0dXJuIGxvCgoKZGVmIGxvd2VyX2JvdW5kKG51bXM6IGxpc3RbaW50XSwgdGFyZ2V0OiBpbnQpIC0+IGludDoKICAgIHJldHVybiBfZmlyc3RfdHJ1ZSgwLCBsZW4obnVtcyksIGxhbWJkYSBpOiBudW1zW2ldID49IHRhcmdldCkKCgpkZWYgaW50X3NxcnQobjogaW50KSAtPiBpbnQ6CiAgICBpZiBuIDwgMDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJuIG11c3QgYmUgPj0gMCIpCiAgICAjIGZpcnN0IHIgd2hvc2Ugc3F1YXJlIGV4Y2VlZHMgbiwgbWludXMgb25lCiAgICByZXR1cm4gX2ZpcnN0X3RydWUoMCwgbiArIDIsIGxhbWJkYSByOiByICogciA+IG4pIC0gMQoKCmRlZiBtaW5fc2hpcF9jYXBhY2l0eSh3ZWlnaHRzOiBsaXN0W2ludF0sIGRheXM6IGludCkgLT4gaW50OgogICAgZGVmIGNhbl9zaGlwKGNhcDogaW50KSAtPiBib29sOgogICAgICAgIHVzZWQsIGxvYWQgPSAxLCAwCiAgICAgICAgZm9yIHcgaW4gd2VpZ2h0czoKICAgICAgICAgICAgaWYgbG9hZCArIHcgPiBjYXA6CiAgICAgICAgICAgICAgICB1c2VkICs9IDEKICAgICAgICAgICAgICAgIGxvYWQgPSAwCiAgICAgICAgICAgIGxvYWQgKz0gdwogICAgICAgIHJldHVybiB1c2VkIDw9IGRheXMKCiAgICByZXR1cm4gX2ZpcnN0X3RydWUobWF4KHdlaWdodHMpLCBzdW0od2VpZ2h0cykgKyAxLCBjYW5fc2hpcCkK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBiaW5hcnkgc2VhcmNoLiIiIgoKCmRlZiBfZmlyc3RfdHJ1ZShsbzogaW50LCBoaTogaW50LCBwcmVkKSAtPiBpbnQ6CiAgICB3aGlsZSBsbyA8IGhpOgogICAgICAgIG1pZCA9IChsbyArIGhpKSAvLyAyCiAgICAgICAgaWYgcHJlZChtaWQpOgogICAgICAgICAgICBoaSA9IG1pZAogICAgICAgIGVsc2U6CiAgICAgICAgICAgIGxvID0gbWlkICsgMQogICAgcmV0dXJuIGxvCgoKZGVmIGxvd2VyX2JvdW5kKG51bXM6IGxpc3RbaW50XSwgdGFyZ2V0OiBpbnQpIC0+IGludDoKICAgIHJldHVybiBfZmlyc3RfdHJ1ZSgwLCBsZW4obnVtcyksIGxhbWJkYSBpOiBudW1zW2ldID49IHRhcmdldCkKCgpkZWYgaW50X3NxcnQobjogaW50KSAtPiBpbnQ6CiAgICBpZiBuIDwgMDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJuIG11c3QgYmUgPj0gMCIpCiAgICAjIGZpcnN0IHIgd2hvc2Ugc3F1YXJlIGV4Y2VlZHMgbiwgbWludXMgb25lCiAgICByZXR1cm4gaW50KG4gKiogMC41KQoKCmRlZiBtaW5fc2hpcF9jYXBhY2l0eSh3ZWlnaHRzOiBsaXN0W2ludF0sIGRheXM6IGludCkgLT4gaW50OgogICAgZGVmIGNhbl9zaGlwKGNhcDogaW50KSAtPiBib29sOgogICAgICAgIHVzZWQsIGxvYWQgPSAxLCAwCiAgICAgICAgZm9yIHcgaW4gd2VpZ2h0czoKICAgICAgICAgICAgaWYgbG9hZCArIHcgPiBjYXA6CiAgICAgICAgICAgICAgICB1c2VkICs9IDEKICAgICAgICAgICAgICAgIGxvYWQgPSAwCiAgICAgICAgICAgIGxvYWQgKz0gdwogICAgICAgIHJldHVybiB1c2VkIDw9IGRheXMKCiAgICByZXR1cm4gX2ZpcnN0X3RydWUobWF4KHdlaWdodHMpLCBzdW0od2VpZ2h0cykgKyAxLCBjYW5fc2hpcCkK",
+   "witness": "aW50X3NxcnQoMTAqKjE2IC0gMSkK",
+   "diff": [
+    {
+     "correct": [
+      "    return _first_true(0, n + 2, lambda r: r * r > n) - 1"
+     ],
+     "buggy": [
+      "    return int(n ** 0.5)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/binary-search/lower-bound-off",
+   "kind": "hunt",
+   "exercise": "Binary search",
+   "function": "min_ship_capacity",
+   "code": "def min_ship_capacity(weights: list[int], days: int) -> int:\n    \"\"\"Packages must be shipped IN ORDER. Each day the ship carries a prefix\n    of the remaining packages whose total weight is <= capacity. Return the\n    smallest capacity that ships everything within `days` days.\n\n    min_ship_capacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5) == 15\n    Hint: \"can we ship with capacity c?\" is False and then True as c grows,\n    so binary search over c in [max(weights), sum(weights)].\n    \"\"\"\n    def can_ship(cap: int) -> bool:\n        used, load = 1, 0\n        for w in weights:\n            if load + w > cap:\n                used += 1\n                load = 0\n            load += w\n        return used <= days\n\n    return _first_true(max(weights) + 1, sum(weights) + 1, can_ship)",
+   "others": [
+    {
+     "signature": "def lower_bound(nums: list[int], target: int) -> int:",
+     "summary": "nums is sorted ascending. Return the first index i with"
+    },
+    {
+     "signature": "def int_sqrt(n: int) -> int:",
+     "summary": "The largest integer r with r * r <= n, for any n >= 0 (also 10**30)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBiaW5hcnkgc2VhcmNoLiIiIgoKCmRlZiBfZmlyc3RfdHJ1ZShsbzogaW50LCBoaTogaW50LCBwcmVkKSAtPiBpbnQ6CiAgICB3aGlsZSBsbyA8IGhpOgogICAgICAgIG1pZCA9IChsbyArIGhpKSAvLyAyCiAgICAgICAgaWYgcHJlZChtaWQpOgogICAgICAgICAgICBoaSA9IG1pZAogICAgICAgIGVsc2U6CiAgICAgICAgICAgIGxvID0gbWlkICsgMQogICAgcmV0dXJuIGxvCgoKZGVmIGxvd2VyX2JvdW5kKG51bXM6IGxpc3RbaW50XSwgdGFyZ2V0OiBpbnQpIC0+IGludDoKICAgIHJldHVybiBfZmlyc3RfdHJ1ZSgwLCBsZW4obnVtcyksIGxhbWJkYSBpOiBudW1zW2ldID49IHRhcmdldCkKCgpkZWYgaW50X3NxcnQobjogaW50KSAtPiBpbnQ6CiAgICBpZiBuIDwgMDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJuIG11c3QgYmUgPj0gMCIpCiAgICAjIGZpcnN0IHIgd2hvc2Ugc3F1YXJlIGV4Y2VlZHMgbiwgbWludXMgb25lCiAgICByZXR1cm4gX2ZpcnN0X3RydWUoMCwgbiArIDIsIGxhbWJkYSByOiByICogciA+IG4pIC0gMQoKCmRlZiBtaW5fc2hpcF9jYXBhY2l0eSh3ZWlnaHRzOiBsaXN0W2ludF0sIGRheXM6IGludCkgLT4gaW50OgogICAgZGVmIGNhbl9zaGlwKGNhcDogaW50KSAtPiBib29sOgogICAgICAgIHVzZWQsIGxvYWQgPSAxLCAwCiAgICAgICAgZm9yIHcgaW4gd2VpZ2h0czoKICAgICAgICAgICAgaWYgbG9hZCArIHcgPiBjYXA6CiAgICAgICAgICAgICAgICB1c2VkICs9IDEKICAgICAgICAgICAgICAgIGxvYWQgPSAwCiAgICAgICAgICAgIGxvYWQgKz0gdwogICAgICAgIHJldHVybiB1c2VkIDw9IGRheXMKCiAgICByZXR1cm4gX2ZpcnN0X3RydWUobWF4KHdlaWdodHMpLCBzdW0od2VpZ2h0cykgKyAxLCBjYW5fc2hpcCkK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBiaW5hcnkgc2VhcmNoLiIiIgoKCmRlZiBfZmlyc3RfdHJ1ZShsbzogaW50LCBoaTogaW50LCBwcmVkKSAtPiBpbnQ6CiAgICB3aGlsZSBsbyA8IGhpOgogICAgICAgIG1pZCA9IChsbyArIGhpKSAvLyAyCiAgICAgICAgaWYgcHJlZChtaWQpOgogICAgICAgICAgICBoaSA9IG1pZAogICAgICAgIGVsc2U6CiAgICAgICAgICAgIGxvID0gbWlkICsgMQogICAgcmV0dXJuIGxvCgoKZGVmIGxvd2VyX2JvdW5kKG51bXM6IGxpc3RbaW50XSwgdGFyZ2V0OiBpbnQpIC0+IGludDoKICAgIHJldHVybiBfZmlyc3RfdHJ1ZSgwLCBsZW4obnVtcyksIGxhbWJkYSBpOiBudW1zW2ldID49IHRhcmdldCkKCgpkZWYgaW50X3NxcnQobjogaW50KSAtPiBpbnQ6CiAgICBpZiBuIDwgMDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJuIG11c3QgYmUgPj0gMCIpCiAgICAjIGZpcnN0IHIgd2hvc2Ugc3F1YXJlIGV4Y2VlZHMgbiwgbWludXMgb25lCiAgICByZXR1cm4gX2ZpcnN0X3RydWUoMCwgbiArIDIsIGxhbWJkYSByOiByICogciA+IG4pIC0gMQoKCmRlZiBtaW5fc2hpcF9jYXBhY2l0eSh3ZWlnaHRzOiBsaXN0W2ludF0sIGRheXM6IGludCkgLT4gaW50OgogICAgZGVmIGNhbl9zaGlwKGNhcDogaW50KSAtPiBib29sOgogICAgICAgIHVzZWQsIGxvYWQgPSAxLCAwCiAgICAgICAgZm9yIHcgaW4gd2VpZ2h0czoKICAgICAgICAgICAgaWYgbG9hZCArIHcgPiBjYXA6CiAgICAgICAgICAgICAgICB1c2VkICs9IDEKICAgICAgICAgICAgICAgIGxvYWQgPSAwCiAgICAgICAgICAgIGxvYWQgKz0gdwogICAgICAgIHJldHVybiB1c2VkIDw9IGRheXMKCiAgICByZXR1cm4gX2ZpcnN0X3RydWUobWF4KHdlaWdodHMpICsgMSwgc3VtKHdlaWdodHMpICsgMSwgY2FuX3NoaXApCg==",
+   "witness": "bWluX3NoaXBfY2FwYWNpdHkoWzVdLCAxKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    return _first_true(max(weights), sum(weights) + 1, can_ship)"
+     ],
+     "buggy": [
+      "    return _first_true(max(weights) + 1, sum(weights) + 1, can_ship)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/dynamic-programming/greedy",
+   "kind": "hunt",
+   "exercise": "Dynamic programming",
+   "function": "coin_change",
+   "code": "def coin_change(coins: list[int], amount: int) -> int:\n    \"\"\"Fewest coins (unlimited supply of each value) that add up to amount,\n    or -1 if impossible. amount 0 needs 0 coins.\n\n    coin_change([1, 5, 6, 9], 11) == 2       # 5 + 6; greedy would give 3\n    \"\"\"\n    left, used = amount, 0\n    for c in sorted(coins, reverse=True):\n        used += left // c\n        left %= c\n    return used if left == 0 else -1\n    INF = float(\"inf\")\n    dp = [0] + [INF] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and dp[a - c] + 1 < dp[a]:\n                dp[a] = dp[a - c] + 1\n    return -1 if dp[amount] == INF else int(dp[amount])",
+   "others": [
+    {
+     "signature": "def edit_distance(a: str, b: str) -> int:",
+     "summary": "Levenshtein distance: the minimum number of single-character"
+    },
+    {
+     "signature": "def lis_length(nums: list[int]) -> int:",
+     "summary": "Length of the longest STRICTLY increasing subsequence (not necessarily"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkeW5hbWljIHByb2dyYW1taW5nLiIiIgoKaW1wb3J0IGJpc2VjdAoKCmRlZiBjb2luX2NoYW5nZShjb2luczogbGlzdFtpbnRdLCBhbW91bnQ6IGludCkgLT4gaW50OgogICAgIyBzdGF0ZTogZHBbYV0gPSBmZXdlc3QgY29pbnMgZm9yIGFtb3VudCBhOyBiYXNlOiBkcFswXSA9IDA7IGFuc3dlcjogZHBbYW1vdW50XQogICAgSU5GID0gZmxvYXQoImluZiIpCiAgICBkcCA9IFswXSArIFtJTkZdICogYW1vdW50CiAgICBmb3IgYSBpbiByYW5nZSgxLCBhbW91bnQgKyAxKToKICAgICAgICBmb3IgYyBpbiBjb2luczoKICAgICAgICAgICAgaWYgYyA8PSBhIGFuZCBkcFthIC0gY10gKyAxIDwgZHBbYV06CiAgICAgICAgICAgICAgICBkcFthXSA9IGRwW2EgLSBjXSArIDEKICAgIHJldHVybiAtMSBpZiBkcFthbW91bnRdID09IElORiBlbHNlIGludChkcFthbW91bnRdKQoKCmRlZiBlZGl0X2Rpc3RhbmNlKGE6IHN0ciwgYjogc3RyKSAtPiBpbnQ6CiAgICAjIHN0YXRlOiByb3dbal0gPSBkaXN0YW5jZSBiZXR3ZWVuIGFbOmldIGFuZCBiWzpqXTsgdHdvIHJvd3MgLT4gTyhsZW4oYikpIG1lbW9yeQogICAgcHJldiA9IGxpc3QocmFuZ2UobGVuKGIpICsgMSkpICAgICAgICAgICAjIGkgPSAwOiBqIGluc2VydGlvbnMKICAgIGZvciBpIGluIHJhbmdlKDEsIGxlbihhKSArIDEpOgogICAgICAgIGN1ciA9IFtpXSArIFswXSAqIGxlbihiKSAgICAgICAgICAgICAjIGogPSAwOiBpIGRlbGV0aW9ucwogICAgICAgIGZvciBqIGluIHJhbmdlKDEsIGxlbihiKSArIDEpOgogICAgICAgICAgICBjb3N0ID0gMCBpZiBhW2kgLSAxXSA9PSBiW2ogLSAxXSBlbHNlIDEKICAgICAgICAgICAgY3VyW2pdID0gbWluKHByZXZbal0gKyAxLCAgICAgICAgIyBkZWxldGUgYVtpLTFdCiAgICAgICAgICAgICAgICAgICAgICAgICBjdXJbaiAtIDFdICsgMSwgICAgICMgaW5zZXJ0IGJbai0xXQogICAgICAgICAgICAgICAgICAgICAgICAgcHJldltqIC0gMV0gKyBjb3N0KSAjIHN1YnN0aXR1dGUgKG9yIG1hdGNoKQogICAgICAgIHByZXYgPSBjdXIKICAgIHJldHVybiBwcmV2Wy0xXQoKCmRlZiBsaXNfbGVuZ3RoKG51bXM6IGxpc3RbaW50XSkgLT4gaW50OgogICAgIyB0YWlsc1trXSA9IHNtYWxsZXN0IHBvc3NpYmxlIHRhaWwgb2YgYW4gaW5jcmVhc2luZyBzdWJzZXF1ZW5jZSBvZiBsZW5ndGggayArIDEKICAgIHRhaWxzOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHggaW4gbnVtczoKICAgICAgICBpID0gYmlzZWN0LmJpc2VjdF9sZWZ0KHRhaWxzLCB4KSAgICAgIyBiaXNlY3RfbGVmdDogc3RyaWN0bHkgaW5jcmVhc2luZwogICAgICAgIGlmIGkgPT0gbGVuKHRhaWxzKToKICAgICAgICAgICAgdGFpbHMuYXBwZW5kKHgpCiAgICAgICAgZWxzZToKICAgICAgICAgICAgdGFpbHNbaV0gPSB4CiAgICByZXR1cm4gbGVuKHRhaWxzKQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkeW5hbWljIHByb2dyYW1taW5nLiIiIgoKaW1wb3J0IGJpc2VjdAoKCmRlZiBjb2luX2NoYW5nZShjb2luczogbGlzdFtpbnRdLCBhbW91bnQ6IGludCkgLT4gaW50OgogICAgIyBzdGF0ZTogZHBbYV0gPSBmZXdlc3QgY29pbnMgZm9yIGFtb3VudCBhOyBiYXNlOiBkcFswXSA9IDA7IGFuc3dlcjogZHBbYW1vdW50XQogICAgbGVmdCwgdXNlZCA9IGFtb3VudCwgMAogICAgZm9yIGMgaW4gc29ydGVkKGNvaW5zLCByZXZlcnNlPVRydWUpOgogICAgICAgIHVzZWQgKz0gbGVmdCAvLyBjCiAgICAgICAgbGVmdCAlPSBjCiAgICByZXR1cm4gdXNlZCBpZiBsZWZ0ID09IDAgZWxzZSAtMQogICAgSU5GID0gZmxvYXQoImluZiIpCiAgICBkcCA9IFswXSArIFtJTkZdICogYW1vdW50CiAgICBmb3IgYSBpbiByYW5nZSgxLCBhbW91bnQgKyAxKToKICAgICAgICBmb3IgYyBpbiBjb2luczoKICAgICAgICAgICAgaWYgYyA8PSBhIGFuZCBkcFthIC0gY10gKyAxIDwgZHBbYV06CiAgICAgICAgICAgICAgICBkcFthXSA9IGRwW2EgLSBjXSArIDEKICAgIHJldHVybiAtMSBpZiBkcFthbW91bnRdID09IElORiBlbHNlIGludChkcFthbW91bnRdKQoKCmRlZiBlZGl0X2Rpc3RhbmNlKGE6IHN0ciwgYjogc3RyKSAtPiBpbnQ6CiAgICAjIHN0YXRlOiByb3dbal0gPSBkaXN0YW5jZSBiZXR3ZWVuIGFbOmldIGFuZCBiWzpqXTsgdHdvIHJvd3MgLT4gTyhsZW4oYikpIG1lbW9yeQogICAgcHJldiA9IGxpc3QocmFuZ2UobGVuKGIpICsgMSkpICAgICAgICAgICAjIGkgPSAwOiBqIGluc2VydGlvbnMKICAgIGZvciBpIGluIHJhbmdlKDEsIGxlbihhKSArIDEpOgogICAgICAgIGN1ciA9IFtpXSArIFswXSAqIGxlbihiKSAgICAgICAgICAgICAjIGogPSAwOiBpIGRlbGV0aW9ucwogICAgICAgIGZvciBqIGluIHJhbmdlKDEsIGxlbihiKSArIDEpOgogICAgICAgICAgICBjb3N0ID0gMCBpZiBhW2kgLSAxXSA9PSBiW2ogLSAxXSBlbHNlIDEKICAgICAgICAgICAgY3VyW2pdID0gbWluKHByZXZbal0gKyAxLCAgICAgICAgIyBkZWxldGUgYVtpLTFdCiAgICAgICAgICAgICAgICAgICAgICAgICBjdXJbaiAtIDFdICsgMSwgICAgICMgaW5zZXJ0IGJbai0xXQogICAgICAgICAgICAgICAgICAgICAgICAgcHJldltqIC0gMV0gKyBjb3N0KSAjIHN1YnN0aXR1dGUgKG9yIG1hdGNoKQogICAgICAgIHByZXYgPSBjdXIKICAgIHJldHVybiBwcmV2Wy0xXQoKCmRlZiBsaXNfbGVuZ3RoKG51bXM6IGxpc3RbaW50XSkgLT4gaW50OgogICAgIyB0YWlsc1trXSA9IHNtYWxsZXN0IHBvc3NpYmxlIHRhaWwgb2YgYW4gaW5jcmVhc2luZyBzdWJzZXF1ZW5jZSBvZiBsZW5ndGggayArIDEKICAgIHRhaWxzOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHggaW4gbnVtczoKICAgICAgICBpID0gYmlzZWN0LmJpc2VjdF9sZWZ0KHRhaWxzLCB4KSAgICAgIyBiaXNlY3RfbGVmdDogc3RyaWN0bHkgaW5jcmVhc2luZwogICAgICAgIGlmIGkgPT0gbGVuKHRhaWxzKToKICAgICAgICAgICAgdGFpbHMuYXBwZW5kKHgpCiAgICAgICAgZWxzZToKICAgICAgICAgICAgdGFpbHNbaV0gPSB4CiAgICByZXR1cm4gbGVuKHRhaWxzKQo=",
+   "witness": "Y29pbl9jaGFuZ2UoWzEsIDMsIDRdLCA2KQo=",
+   "diff": [
+    {
+     "correct": [],
+     "buggy": [
+      "    left, used = amount, 0",
+      "    for c in sorted(coins, reverse=True):",
+      "        used += left // c",
+      "        left %= c",
+      "    return used if left == 0 else -1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/dynamic-programming/substitution-costs-two",
+   "kind": "hunt",
+   "exercise": "Dynamic programming",
+   "function": "edit_distance",
+   "code": "def edit_distance(a: str, b: str) -> int:\n    \"\"\"Levenshtein distance: the minimum number of single-character\n    insertions, deletions and substitutions that turn a into b.\n\n    edit_distance(\"kitten\", \"sitting\") == 3\n    This is the core of the word error rate (WER) in speech recognition.\n    \"\"\"\n    prev = list(range(len(b) + 1))\n    for i in range(1, len(a) + 1):\n        cur = [i] + [0] * len(b)\n        for j in range(1, len(b) + 1):\n            cost = 0 if a[i - 1] == b[j - 1] else 2\n            cur[j] = min(prev[j] + 1,\n                         cur[j - 1] + 1,\n                         prev[j - 1] + cost)\n        prev = cur\n    return prev[-1]",
+   "others": [
+    {
+     "signature": "def coin_change(coins: list[int], amount: int) -> int:",
+     "summary": "Fewest coins (unlimited supply of each value) that add up to amount,"
+    },
+    {
+     "signature": "def lis_length(nums: list[int]) -> int:",
+     "summary": "Length of the longest STRICTLY increasing subsequence (not necessarily"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkeW5hbWljIHByb2dyYW1taW5nLiIiIgoKaW1wb3J0IGJpc2VjdAoKCmRlZiBjb2luX2NoYW5nZShjb2luczogbGlzdFtpbnRdLCBhbW91bnQ6IGludCkgLT4gaW50OgogICAgIyBzdGF0ZTogZHBbYV0gPSBmZXdlc3QgY29pbnMgZm9yIGFtb3VudCBhOyBiYXNlOiBkcFswXSA9IDA7IGFuc3dlcjogZHBbYW1vdW50XQogICAgSU5GID0gZmxvYXQoImluZiIpCiAgICBkcCA9IFswXSArIFtJTkZdICogYW1vdW50CiAgICBmb3IgYSBpbiByYW5nZSgxLCBhbW91bnQgKyAxKToKICAgICAgICBmb3IgYyBpbiBjb2luczoKICAgICAgICAgICAgaWYgYyA8PSBhIGFuZCBkcFthIC0gY10gKyAxIDwgZHBbYV06CiAgICAgICAgICAgICAgICBkcFthXSA9IGRwW2EgLSBjXSArIDEKICAgIHJldHVybiAtMSBpZiBkcFthbW91bnRdID09IElORiBlbHNlIGludChkcFthbW91bnRdKQoKCmRlZiBlZGl0X2Rpc3RhbmNlKGE6IHN0ciwgYjogc3RyKSAtPiBpbnQ6CiAgICAjIHN0YXRlOiByb3dbal0gPSBkaXN0YW5jZSBiZXR3ZWVuIGFbOmldIGFuZCBiWzpqXTsgdHdvIHJvd3MgLT4gTyhsZW4oYikpIG1lbW9yeQogICAgcHJldiA9IGxpc3QocmFuZ2UobGVuKGIpICsgMSkpICAgICAgICAgICAjIGkgPSAwOiBqIGluc2VydGlvbnMKICAgIGZvciBpIGluIHJhbmdlKDEsIGxlbihhKSArIDEpOgogICAgICAgIGN1ciA9IFtpXSArIFswXSAqIGxlbihiKSAgICAgICAgICAgICAjIGogPSAwOiBpIGRlbGV0aW9ucwogICAgICAgIGZvciBqIGluIHJhbmdlKDEsIGxlbihiKSArIDEpOgogICAgICAgICAgICBjb3N0ID0gMCBpZiBhW2kgLSAxXSA9PSBiW2ogLSAxXSBlbHNlIDEKICAgICAgICAgICAgY3VyW2pdID0gbWluKHByZXZbal0gKyAxLCAgICAgICAgIyBkZWxldGUgYVtpLTFdCiAgICAgICAgICAgICAgICAgICAgICAgICBjdXJbaiAtIDFdICsgMSwgICAgICMgaW5zZXJ0IGJbai0xXQogICAgICAgICAgICAgICAgICAgICAgICAgcHJldltqIC0gMV0gKyBjb3N0KSAjIHN1YnN0aXR1dGUgKG9yIG1hdGNoKQogICAgICAgIHByZXYgPSBjdXIKICAgIHJldHVybiBwcmV2Wy0xXQoKCmRlZiBsaXNfbGVuZ3RoKG51bXM6IGxpc3RbaW50XSkgLT4gaW50OgogICAgIyB0YWlsc1trXSA9IHNtYWxsZXN0IHBvc3NpYmxlIHRhaWwgb2YgYW4gaW5jcmVhc2luZyBzdWJzZXF1ZW5jZSBvZiBsZW5ndGggayArIDEKICAgIHRhaWxzOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHggaW4gbnVtczoKICAgICAgICBpID0gYmlzZWN0LmJpc2VjdF9sZWZ0KHRhaWxzLCB4KSAgICAgIyBiaXNlY3RfbGVmdDogc3RyaWN0bHkgaW5jcmVhc2luZwogICAgICAgIGlmIGkgPT0gbGVuKHRhaWxzKToKICAgICAgICAgICAgdGFpbHMuYXBwZW5kKHgpCiAgICAgICAgZWxzZToKICAgICAgICAgICAgdGFpbHNbaV0gPSB4CiAgICByZXR1cm4gbGVuKHRhaWxzKQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkeW5hbWljIHByb2dyYW1taW5nLiIiIgoKaW1wb3J0IGJpc2VjdAoKCmRlZiBjb2luX2NoYW5nZShjb2luczogbGlzdFtpbnRdLCBhbW91bnQ6IGludCkgLT4gaW50OgogICAgIyBzdGF0ZTogZHBbYV0gPSBmZXdlc3QgY29pbnMgZm9yIGFtb3VudCBhOyBiYXNlOiBkcFswXSA9IDA7IGFuc3dlcjogZHBbYW1vdW50XQogICAgSU5GID0gZmxvYXQoImluZiIpCiAgICBkcCA9IFswXSArIFtJTkZdICogYW1vdW50CiAgICBmb3IgYSBpbiByYW5nZSgxLCBhbW91bnQgKyAxKToKICAgICAgICBmb3IgYyBpbiBjb2luczoKICAgICAgICAgICAgaWYgYyA8PSBhIGFuZCBkcFthIC0gY10gKyAxIDwgZHBbYV06CiAgICAgICAgICAgICAgICBkcFthXSA9IGRwW2EgLSBjXSArIDEKICAgIHJldHVybiAtMSBpZiBkcFthbW91bnRdID09IElORiBlbHNlIGludChkcFthbW91bnRdKQoKCmRlZiBlZGl0X2Rpc3RhbmNlKGE6IHN0ciwgYjogc3RyKSAtPiBpbnQ6CiAgICAjIHN0YXRlOiByb3dbal0gPSBkaXN0YW5jZSBiZXR3ZWVuIGFbOmldIGFuZCBiWzpqXTsgdHdvIHJvd3MgLT4gTyhsZW4oYikpIG1lbW9yeQogICAgcHJldiA9IGxpc3QocmFuZ2UobGVuKGIpICsgMSkpICAgICAgICAgICAjIGkgPSAwOiBqIGluc2VydGlvbnMKICAgIGZvciBpIGluIHJhbmdlKDEsIGxlbihhKSArIDEpOgogICAgICAgIGN1ciA9IFtpXSArIFswXSAqIGxlbihiKSAgICAgICAgICAgICAjIGogPSAwOiBpIGRlbGV0aW9ucwogICAgICAgIGZvciBqIGluIHJhbmdlKDEsIGxlbihiKSArIDEpOgogICAgICAgICAgICBjb3N0ID0gMCBpZiBhW2kgLSAxXSA9PSBiW2ogLSAxXSBlbHNlIDIKICAgICAgICAgICAgY3VyW2pdID0gbWluKHByZXZbal0gKyAxLCAgICAgICAgIyBkZWxldGUgYVtpLTFdCiAgICAgICAgICAgICAgICAgICAgICAgICBjdXJbaiAtIDFdICsgMSwgICAgICMgaW5zZXJ0IGJbai0xXQogICAgICAgICAgICAgICAgICAgICAgICAgcHJldltqIC0gMV0gKyBjb3N0KSAjIHN1YnN0aXR1dGUgKG9yIG1hdGNoKQogICAgICAgIHByZXYgPSBjdXIKICAgIHJldHVybiBwcmV2Wy0xXQoKCmRlZiBsaXNfbGVuZ3RoKG51bXM6IGxpc3RbaW50XSkgLT4gaW50OgogICAgIyB0YWlsc1trXSA9IHNtYWxsZXN0IHBvc3NpYmxlIHRhaWwgb2YgYW4gaW5jcmVhc2luZyBzdWJzZXF1ZW5jZSBvZiBsZW5ndGggayArIDEKICAgIHRhaWxzOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHggaW4gbnVtczoKICAgICAgICBpID0gYmlzZWN0LmJpc2VjdF9sZWZ0KHRhaWxzLCB4KSAgICAgIyBiaXNlY3RfbGVmdDogc3RyaWN0bHkgaW5jcmVhc2luZwogICAgICAgIGlmIGkgPT0gbGVuKHRhaWxzKToKICAgICAgICAgICAgdGFpbHMuYXBwZW5kKHgpCiAgICAgICAgZWxzZToKICAgICAgICAgICAgdGFpbHNbaV0gPSB4CiAgICByZXR1cm4gbGVuKHRhaWxzKQo=",
+   "witness": "ZWRpdF9kaXN0YW5jZSgiYSIsICJiIikK",
+   "diff": [
+    {
+     "correct": [
+      "            cost = 0 if a[i - 1] == b[j - 1] else 1"
+     ],
+     "buggy": [
+      "            cost = 0 if a[i - 1] == b[j - 1] else 2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/dynamic-programming/non-strict",
+   "kind": "hunt",
+   "exercise": "Dynamic programming",
+   "function": "lis_length",
+   "code": "def lis_length(nums: list[int]) -> int:\n    \"\"\"Length of the longest STRICTLY increasing subsequence (not necessarily\n    contiguous).\n\n    lis_length([10, 9, 2, 5, 3, 7, 101, 18]) == 4     # e.g. 2, 3, 7, 18\n    O(n^2) DP is fine; O(n log n) with bisect is a bonus.\n    \"\"\"\n    tails: list[int] = []\n    for x in nums:\n        i = bisect.bisect_right(tails, x)\n        if i == len(tails):\n            tails.append(x)\n        else:\n            tails[i] = x\n    return len(tails)",
+   "others": [
+    {
+     "signature": "def coin_change(coins: list[int], amount: int) -> int:",
+     "summary": "Fewest coins (unlimited supply of each value) that add up to amount,"
+    },
+    {
+     "signature": "def edit_distance(a: str, b: str) -> int:",
+     "summary": "Levenshtein distance: the minimum number of single-character"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkeW5hbWljIHByb2dyYW1taW5nLiIiIgoKaW1wb3J0IGJpc2VjdAoKCmRlZiBjb2luX2NoYW5nZShjb2luczogbGlzdFtpbnRdLCBhbW91bnQ6IGludCkgLT4gaW50OgogICAgIyBzdGF0ZTogZHBbYV0gPSBmZXdlc3QgY29pbnMgZm9yIGFtb3VudCBhOyBiYXNlOiBkcFswXSA9IDA7IGFuc3dlcjogZHBbYW1vdW50XQogICAgSU5GID0gZmxvYXQoImluZiIpCiAgICBkcCA9IFswXSArIFtJTkZdICogYW1vdW50CiAgICBmb3IgYSBpbiByYW5nZSgxLCBhbW91bnQgKyAxKToKICAgICAgICBmb3IgYyBpbiBjb2luczoKICAgICAgICAgICAgaWYgYyA8PSBhIGFuZCBkcFthIC0gY10gKyAxIDwgZHBbYV06CiAgICAgICAgICAgICAgICBkcFthXSA9IGRwW2EgLSBjXSArIDEKICAgIHJldHVybiAtMSBpZiBkcFthbW91bnRdID09IElORiBlbHNlIGludChkcFthbW91bnRdKQoKCmRlZiBlZGl0X2Rpc3RhbmNlKGE6IHN0ciwgYjogc3RyKSAtPiBpbnQ6CiAgICAjIHN0YXRlOiByb3dbal0gPSBkaXN0YW5jZSBiZXR3ZWVuIGFbOmldIGFuZCBiWzpqXTsgdHdvIHJvd3MgLT4gTyhsZW4oYikpIG1lbW9yeQogICAgcHJldiA9IGxpc3QocmFuZ2UobGVuKGIpICsgMSkpICAgICAgICAgICAjIGkgPSAwOiBqIGluc2VydGlvbnMKICAgIGZvciBpIGluIHJhbmdlKDEsIGxlbihhKSArIDEpOgogICAgICAgIGN1ciA9IFtpXSArIFswXSAqIGxlbihiKSAgICAgICAgICAgICAjIGogPSAwOiBpIGRlbGV0aW9ucwogICAgICAgIGZvciBqIGluIHJhbmdlKDEsIGxlbihiKSArIDEpOgogICAgICAgICAgICBjb3N0ID0gMCBpZiBhW2kgLSAxXSA9PSBiW2ogLSAxXSBlbHNlIDEKICAgICAgICAgICAgY3VyW2pdID0gbWluKHByZXZbal0gKyAxLCAgICAgICAgIyBkZWxldGUgYVtpLTFdCiAgICAgICAgICAgICAgICAgICAgICAgICBjdXJbaiAtIDFdICsgMSwgICAgICMgaW5zZXJ0IGJbai0xXQogICAgICAgICAgICAgICAgICAgICAgICAgcHJldltqIC0gMV0gKyBjb3N0KSAjIHN1YnN0aXR1dGUgKG9yIG1hdGNoKQogICAgICAgIHByZXYgPSBjdXIKICAgIHJldHVybiBwcmV2Wy0xXQoKCmRlZiBsaXNfbGVuZ3RoKG51bXM6IGxpc3RbaW50XSkgLT4gaW50OgogICAgIyB0YWlsc1trXSA9IHNtYWxsZXN0IHBvc3NpYmxlIHRhaWwgb2YgYW4gaW5jcmVhc2luZyBzdWJzZXF1ZW5jZSBvZiBsZW5ndGggayArIDEKICAgIHRhaWxzOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHggaW4gbnVtczoKICAgICAgICBpID0gYmlzZWN0LmJpc2VjdF9sZWZ0KHRhaWxzLCB4KSAgICAgIyBiaXNlY3RfbGVmdDogc3RyaWN0bHkgaW5jcmVhc2luZwogICAgICAgIGlmIGkgPT0gbGVuKHRhaWxzKToKICAgICAgICAgICAgdGFpbHMuYXBwZW5kKHgpCiAgICAgICAgZWxzZToKICAgICAgICAgICAgdGFpbHNbaV0gPSB4CiAgICByZXR1cm4gbGVuKHRhaWxzKQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBkeW5hbWljIHByb2dyYW1taW5nLiIiIgoKaW1wb3J0IGJpc2VjdAoKCmRlZiBjb2luX2NoYW5nZShjb2luczogbGlzdFtpbnRdLCBhbW91bnQ6IGludCkgLT4gaW50OgogICAgIyBzdGF0ZTogZHBbYV0gPSBmZXdlc3QgY29pbnMgZm9yIGFtb3VudCBhOyBiYXNlOiBkcFswXSA9IDA7IGFuc3dlcjogZHBbYW1vdW50XQogICAgSU5GID0gZmxvYXQoImluZiIpCiAgICBkcCA9IFswXSArIFtJTkZdICogYW1vdW50CiAgICBmb3IgYSBpbiByYW5nZSgxLCBhbW91bnQgKyAxKToKICAgICAgICBmb3IgYyBpbiBjb2luczoKICAgICAgICAgICAgaWYgYyA8PSBhIGFuZCBkcFthIC0gY10gKyAxIDwgZHBbYV06CiAgICAgICAgICAgICAgICBkcFthXSA9IGRwW2EgLSBjXSArIDEKICAgIHJldHVybiAtMSBpZiBkcFthbW91bnRdID09IElORiBlbHNlIGludChkcFthbW91bnRdKQoKCmRlZiBlZGl0X2Rpc3RhbmNlKGE6IHN0ciwgYjogc3RyKSAtPiBpbnQ6CiAgICAjIHN0YXRlOiByb3dbal0gPSBkaXN0YW5jZSBiZXR3ZWVuIGFbOmldIGFuZCBiWzpqXTsgdHdvIHJvd3MgLT4gTyhsZW4oYikpIG1lbW9yeQogICAgcHJldiA9IGxpc3QocmFuZ2UobGVuKGIpICsgMSkpICAgICAgICAgICAjIGkgPSAwOiBqIGluc2VydGlvbnMKICAgIGZvciBpIGluIHJhbmdlKDEsIGxlbihhKSArIDEpOgogICAgICAgIGN1ciA9IFtpXSArIFswXSAqIGxlbihiKSAgICAgICAgICAgICAjIGogPSAwOiBpIGRlbGV0aW9ucwogICAgICAgIGZvciBqIGluIHJhbmdlKDEsIGxlbihiKSArIDEpOgogICAgICAgICAgICBjb3N0ID0gMCBpZiBhW2kgLSAxXSA9PSBiW2ogLSAxXSBlbHNlIDEKICAgICAgICAgICAgY3VyW2pdID0gbWluKHByZXZbal0gKyAxLCAgICAgICAgIyBkZWxldGUgYVtpLTFdCiAgICAgICAgICAgICAgICAgICAgICAgICBjdXJbaiAtIDFdICsgMSwgICAgICMgaW5zZXJ0IGJbai0xXQogICAgICAgICAgICAgICAgICAgICAgICAgcHJldltqIC0gMV0gKyBjb3N0KSAjIHN1YnN0aXR1dGUgKG9yIG1hdGNoKQogICAgICAgIHByZXYgPSBjdXIKICAgIHJldHVybiBwcmV2Wy0xXQoKCmRlZiBsaXNfbGVuZ3RoKG51bXM6IGxpc3RbaW50XSkgLT4gaW50OgogICAgIyB0YWlsc1trXSA9IHNtYWxsZXN0IHBvc3NpYmxlIHRhaWwgb2YgYW4gaW5jcmVhc2luZyBzdWJzZXF1ZW5jZSBvZiBsZW5ndGggayArIDEKICAgIHRhaWxzOiBsaXN0W2ludF0gPSBbXQogICAgZm9yIHggaW4gbnVtczoKICAgICAgICBpID0gYmlzZWN0LmJpc2VjdF9yaWdodCh0YWlscywgeCkKICAgICAgICBpZiBpID09IGxlbih0YWlscyk6CiAgICAgICAgICAgIHRhaWxzLmFwcGVuZCh4KQogICAgICAgIGVsc2U6CiAgICAgICAgICAgIHRhaWxzW2ldID0geAogICAgcmV0dXJuIGxlbih0YWlscykK",
+   "witness": "bGlzX2xlbmd0aChbMiwgMl0pCg==",
+   "diff": [
+    {
+     "correct": [
+      "        i = bisect.bisect_left(tails, x)     # bisect_left: strictly increasing"
+     ],
+     "buggy": [
+      "        i = bisect.bisect_right(tails, x)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/longest-consecutive/sorted-with-duplicates",
+   "kind": "hunt",
+   "exercise": "Longest consecutive run",
+   "function": "longest_consecutive",
+   "code": "def longest_consecutive(nums: list[int]) -> int:\n    \"\"\"Length of the longest run of consecutive integers that can be formed\n    from the values in nums. Order does not matter; duplicates count once.\n\n    longest_consecutive([100, 4, 200, 1, 3, 2]) == 4       # 1, 2, 3, 4\n    longest_consecutive([]) == 0\n    Must be O(n): no sorting.\n    \"\"\"\n    s = sorted(nums)\n    best = run = 1 if s else 0\n    for a, b in zip(s, s[1:]):\n        run = run + 1 if b == a + 1 else 1\n        best = max(best, run)\n    return best",
+   "others": [],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsb25nZXN0IGNvbnNlY3V0aXZlIHJ1bi4iIiIKCgpkZWYgbG9uZ2VzdF9jb25zZWN1dGl2ZShudW1zOiBsaXN0W2ludF0pIC0+IGludDoKICAgIHZhbHVlcyA9IHNldChudW1zKQogICAgYmVzdCA9IDAKICAgIGZvciB4IGluIHZhbHVlczoKICAgICAgICBpZiB4IC0gMSBub3QgaW4gdmFsdWVzOiAgICAgICAgICAgICAgIyB4IHN0YXJ0cyBhIHJ1bjogZWFjaCBydW4gaXMgd2Fsa2VkIG9uY2UgLT4gTyhuKQogICAgICAgICAgICBsZW5ndGggPSAxCiAgICAgICAgICAgIHdoaWxlIHggKyBsZW5ndGggaW4gdmFsdWVzOgogICAgICAgICAgICAgICAgbGVuZ3RoICs9IDEKICAgICAgICAgICAgYmVzdCA9IG1heChiZXN0LCBsZW5ndGgpCiAgICByZXR1cm4gYmVzdAo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsb25nZXN0IGNvbnNlY3V0aXZlIHJ1bi4iIiIKCgpkZWYgbG9uZ2VzdF9jb25zZWN1dGl2ZShudW1zOiBsaXN0W2ludF0pIC0+IGludDoKICAgIHMgPSBzb3J0ZWQobnVtcykKICAgIGJlc3QgPSBydW4gPSAxIGlmIHMgZWxzZSAwCiAgICBmb3IgYSwgYiBpbiB6aXAocywgc1sxOl0pOgogICAgICAgIHJ1biA9IHJ1biArIDEgaWYgYiA9PSBhICsgMSBlbHNlIDEKICAgICAgICBiZXN0ID0gbWF4KGJlc3QsIHJ1bikKICAgIHJldHVybiBiZXN0Cg==",
+   "witness": "bG9uZ2VzdF9jb25zZWN1dGl2ZShbMSwgMiwgMiwgM10pCg==",
+   "diff": [
+    {
+     "correct": [
+      "    values = set(nums)",
+      "    best = 0",
+      "    for x in values:",
+      "        if x - 1 not in values:              # x starts a run: each run is walked once -> O(n)",
+      "            length = 1",
+      "            while x + length in values:",
+      "                length += 1",
+      "            best = max(best, length)"
+     ],
+     "buggy": [
+      "    s = sorted(nums)",
+      "    best = run = 1 if s else 0",
+      "    for a, b in zip(s, s[1:]):",
+      "        run = run + 1 if b == a + 1 else 1",
+      "        best = max(best, run)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/grid-path/blocked-goal",
+   "kind": "hunt",
+   "exercise": "Shortest path on a grid",
+   "function": "grid_shortest_path",
+   "code": "def grid_shortest_path(grid: list[list[int]], start: tuple[int, int], goal: tuple[int, int]) -> int:\n    \"\"\"Length of the shortest path from start to goal on a 0/1 grid, moving\n    up, down, left or right.\n\n    grid[r][c] == 0 is free, 1 is an obstacle; start and goal are (row, col).\n    The answer is the number of moves, so start == goal gives 0.\n    If start or goal is an obstacle, or goal cannot be reached, return -1.\n    The search must be O(rows * cols).\n    \"\"\"\n    rows, cols = len(grid), len(grid[0])\n    if grid[start[0]][start[1]]:\n        return -1\n    if grid[goal[0]][goal[1]]:\n        return 0\n    q = deque([(start, 0)])\n    seen = {start}\n    while q:\n        (r, c), d = q.popleft()\n        if (r, c) == goal:\n            return d\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols and not grid[nr][nc] and (nr, nc) not in seen:\n                seen.add((nr, nc))\n                q.append(((nr, nc), d + 1))\n    return -1",
+   "others": [],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzaG9ydGVzdCBwYXRoIG9uIGEgZ3JpZC4iIiIKCmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IGRlcXVlCgoKZGVmIGdyaWRfc2hvcnRlc3RfcGF0aChncmlkOiBsaXN0W2xpc3RbaW50XV0sIHN0YXJ0OiB0dXBsZVtpbnQsIGludF0sIGdvYWw6IHR1cGxlW2ludCwgaW50XSkgLT4gaW50OgogICAgcm93cywgY29scyA9IGxlbihncmlkKSwgbGVuKGdyaWRbMF0pCiAgICBpZiBncmlkW3N0YXJ0WzBdXVtzdGFydFsxXV0gb3IgZ3JpZFtnb2FsWzBdXVtnb2FsWzFdXToKICAgICAgICByZXR1cm4gLTEKICAgIHEgPSBkZXF1ZShbKHN0YXJ0LCAwKV0pCiAgICBzZWVuID0ge3N0YXJ0fQogICAgd2hpbGUgcToKICAgICAgICAociwgYyksIGQgPSBxLnBvcGxlZnQoKQogICAgICAgIGlmIChyLCBjKSA9PSBnb2FsOgogICAgICAgICAgICByZXR1cm4gZAogICAgICAgIGZvciBkciwgZGMgaW4gKCgxLCAwKSwgKC0xLCAwKSwgKDAsIDEpLCAoMCwgLTEpKToKICAgICAgICAgICAgbnIsIG5jID0gciArIGRyLCBjICsgZGMKICAgICAgICAgICAgaWYgMCA8PSBuciA8IHJvd3MgYW5kIDAgPD0gbmMgPCBjb2xzIGFuZCBub3QgZ3JpZFtucl1bbmNdIGFuZCAobnIsIG5jKSBub3QgaW4gc2VlbjoKICAgICAgICAgICAgICAgIHNlZW4uYWRkKChuciwgbmMpKSAgICAgICAgICAjIG1hcmsgd2hlbiBwdXNoaW5nLCBub3Qgd2hlbiBwb3BwaW5nCiAgICAgICAgICAgICAgICBxLmFwcGVuZCgoKG5yLCBuYyksIGQgKyAxKSkKICAgIHJldHVybiAtMQoKCmRlZiBfc2VsZl90ZXN0KCkgLT4gTm9uZToKICAgIG9wZW5fZ3JpZCA9IFtbMCwgMCwgMF0sIFswLCAwLCAwXSwgWzAsIDAsIDBdXQogICAgYXNzZXJ0IGdyaWRfc2hvcnRlc3RfcGF0aChvcGVuX2dyaWQsICgwLCAwKSwgKDIsIDIpKSA9PSA0CiAgICBhc3NlcnQgZ3JpZF9zaG9ydGVzdF9wYXRoKG9wZW5fZ3JpZCwgKDAsIDApLCAoMiwgMCkpID09IDIgICAgICAgICAgICMgYSBERlMgY2FuIHdhbmRlciBhbmQgcmV0dXJuIDYKICAgIHdhbGwgPSBbWzAsIDEsIDBdLCBbMCwgMSwgMF0sIFswLCAwLCAwXV0KICAgIGFzc2VydCBncmlkX3Nob3J0ZXN0X3BhdGgod2FsbCwgKDAsIDApLCAoMCwgMikpID09IDYgICAgICAgICAgICMgYXJvdW5kIHRoZSB3YWxsCiAgICBjbG9zZWQgPSBbWzAsIDEsIDBdLCBbMSwgMSwgMF0sIFswLCAwLCAwXV0KICAgIGFzc2VydCBncmlkX3Nob3J0ZXN0X3BhdGgoY2xvc2VkLCAoMCwgMCksICgyLCAyKSkgPT0gLTEgICAgICAgICAjIHVucmVhY2hhYmxlCiAgICBhc3NlcnQgZ3JpZF9zaG9ydGVzdF9wYXRoKG9wZW5fZ3JpZCwgKDEsIDEpLCAoMSwgMSkpID09IDAgICAgICAgIyBzdGFydCA9PSBnb2FsCiAgICBhc3NlcnQgZ3JpZF9zaG9ydGVzdF9wYXRoKFtbMSwgMF1dLCAoMCwgMCksICgwLCAxKSkgPT0gLTEgICAgICAgICMgYmxvY2tlZCBzdGFydAoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBfc2VsZl90ZXN0KCkKICAgIHByaW50KCJvayIpCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzaG9ydGVzdCBwYXRoIG9uIGEgZ3JpZC4iIiIKCmZyb20gY29sbGVjdGlvbnMgaW1wb3J0IGRlcXVlCgoKZGVmIGdyaWRfc2hvcnRlc3RfcGF0aChncmlkOiBsaXN0W2xpc3RbaW50XV0sIHN0YXJ0OiB0dXBsZVtpbnQsIGludF0sIGdvYWw6IHR1cGxlW2ludCwgaW50XSkgLT4gaW50OgogICAgcm93cywgY29scyA9IGxlbihncmlkKSwgbGVuKGdyaWRbMF0pCiAgICBpZiBncmlkW3N0YXJ0WzBdXVtzdGFydFsxXV06CiAgICAgICAgcmV0dXJuIC0xCiAgICBpZiBncmlkW2dvYWxbMF1dW2dvYWxbMV1dOgogICAgICAgIHJldHVybiAwCiAgICBxID0gZGVxdWUoWyhzdGFydCwgMCldKQogICAgc2VlbiA9IHtzdGFydH0KICAgIHdoaWxlIHE6CiAgICAgICAgKHIsIGMpLCBkID0gcS5wb3BsZWZ0KCkKICAgICAgICBpZiAociwgYykgPT0gZ29hbDoKICAgICAgICAgICAgcmV0dXJuIGQKICAgICAgICBmb3IgZHIsIGRjIGluICgoMSwgMCksICgtMSwgMCksICgwLCAxKSwgKDAsIC0xKSk6CiAgICAgICAgICAgIG5yLCBuYyA9IHIgKyBkciwgYyArIGRjCiAgICAgICAgICAgIGlmIDAgPD0gbnIgPCByb3dzIGFuZCAwIDw9IG5jIDwgY29scyBhbmQgbm90IGdyaWRbbnJdW25jXSBhbmQgKG5yLCBuYykgbm90IGluIHNlZW46CiAgICAgICAgICAgICAgICBzZWVuLmFkZCgobnIsIG5jKSkgICAgICAgICAgIyBtYXJrIHdoZW4gcHVzaGluZywgbm90IHdoZW4gcG9wcGluZwogICAgICAgICAgICAgICAgcS5hcHBlbmQoKChuciwgbmMpLCBkICsgMSkpCiAgICByZXR1cm4gLTEKCgpkZWYgX3NlbGZfdGVzdCgpIC0+IE5vbmU6CiAgICBvcGVuX2dyaWQgPSBbWzAsIDAsIDBdLCBbMCwgMCwgMF0sIFswLCAwLCAwXV0KICAgIGFzc2VydCBncmlkX3Nob3J0ZXN0X3BhdGgob3Blbl9ncmlkLCAoMCwgMCksICgyLCAyKSkgPT0gNAogICAgYXNzZXJ0IGdyaWRfc2hvcnRlc3RfcGF0aChvcGVuX2dyaWQsICgwLCAwKSwgKDIsIDApKSA9PSAyICAgICAgICAgICAjIGEgREZTIGNhbiB3YW5kZXIgYW5kIHJldHVybiA2CiAgICB3YWxsID0gW1swLCAxLCAwXSwgWzAsIDEsIDBdLCBbMCwgMCwgMF1dCiAgICBhc3NlcnQgZ3JpZF9zaG9ydGVzdF9wYXRoKHdhbGwsICgwLCAwKSwgKDAsIDIpKSA9PSA2ICAgICAgICAgICAjIGFyb3VuZCB0aGUgd2FsbAogICAgY2xvc2VkID0gW1swLCAxLCAwXSwgWzEsIDEsIDBdLCBbMCwgMCwgMF1dCiAgICBhc3NlcnQgZ3JpZF9zaG9ydGVzdF9wYXRoKGNsb3NlZCwgKDAsIDApLCAoMiwgMikpID09IC0xICAgICAgICAgIyB1bnJlYWNoYWJsZQogICAgYXNzZXJ0IGdyaWRfc2hvcnRlc3RfcGF0aChvcGVuX2dyaWQsICgxLCAxKSwgKDEsIDEpKSA9PSAwICAgICAgICMgc3RhcnQgPT0gZ29hbAogICAgYXNzZXJ0IGdyaWRfc2hvcnRlc3RfcGF0aChbWzEsIDBdXSwgKDAsIDApLCAoMCwgMSkpID09IC0xICAgICAgICAjIGJsb2NrZWQgc3RhcnQKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgX3NlbGZfdGVzdCgpCiAgICBwcmludCgib2siKQo=",
+   "witness": "Z3JpZF9zaG9ydGVzdF9wYXRoKFtbMCwgMV1dLCAoMCwgMCksICgwLCAxKSkK",
+   "diff": [
+    {
+     "correct": [
+      "    if grid[start[0]][start[1]] or grid[goal[0]][goal[1]]:"
+     ],
+     "buggy": [
+      "    if grid[start[0]][start[1]]:"
+     ]
+    },
+    {
+     "correct": [],
+     "buggy": [
+      "    if grid[goal[0]][goal[1]]:",
+      "        return 0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/window-max/never-expires",
+   "kind": "hunt",
+   "exercise": "Sliding window maximum",
+   "function": "sliding_window_max",
+   "code": "def sliding_window_max(nums: list[int], k: int) -> list[int]:\n    \"\"\"Return the maximum of every window of k consecutive values, in O(n).\n\n    sliding_window_max([1, 3, -1, -3, 5, 3, 6, 7], 3) == [3, 3, 5, 5, 6, 7]\n    The result has len(nums) - k + 1 values.\n    k must satisfy 1 <= k <= len(nums); otherwise raise ValueError.\n    \"\"\"\n    if not 1 <= k <= len(nums):\n        raise ValueError(f\"need 1 <= k <= {len(nums)}, got {k}\")\n    dq: deque[int] = deque()\n    out = []\n    for i, x in enumerate(nums):\n        while dq and nums[dq[-1]] <= x:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out",
+   "others": [],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzbGlkaW5nIHdpbmRvdyBtYXhpbXVtLiIiIgoKZnJvbSBjb2xsZWN0aW9ucyBpbXBvcnQgZGVxdWUKCgpkZWYgc2xpZGluZ193aW5kb3dfbWF4KG51bXM6IGxpc3RbaW50XSwgazogaW50KSAtPiBsaXN0W2ludF06CiAgICBpZiBub3QgMSA8PSBrIDw9IGxlbihudW1zKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYibmVlZCAxIDw9IGsgPD0ge2xlbihudW1zKX0sIGdvdCB7a30iKQogICAgZHE6IGRlcXVlW2ludF0gPSBkZXF1ZSgpICAgICAgICAgICAgIyBpbmRpY2VzOyBudW1zW2RxXSBpcyBkZWNyZWFzaW5nCiAgICBvdXQgPSBbXQogICAgZm9yIGksIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIHdoaWxlIGRxIGFuZCBudW1zW2RxWy0xXV0gPD0geDogICMgc21hbGxlciBvbmVzIGNhbiBuZXZlciBiZSB0aGUgbWF4IGFnYWluCiAgICAgICAgICAgIGRxLnBvcCgpCiAgICAgICAgZHEuYXBwZW5kKGkpCiAgICAgICAgaWYgZHFbMF0gPD0gaSAtIGs6ICAgICAgICAgICAgICAgIyBmcm9udCBmZWxsIG91dCBvZiB0aGUgd2luZG93CiAgICAgICAgICAgIGRxLnBvcGxlZnQoKQogICAgICAgIGlmIGkgPj0gayAtIDE6CiAgICAgICAgICAgIG91dC5hcHBlbmQobnVtc1tkcVswXV0pCiAgICByZXR1cm4gb3V0CgoKZGVmIF9zZWxmX3Rlc3QoKSAtPiBOb25lOgogICAgYXNzZXJ0IHNsaWRpbmdfd2luZG93X21heChbMSwgMywgLTEsIC0zLCA1LCAzLCA2LCA3XSwgMykgPT0gWzMsIDMsIDUsIDUsIDYsIDddCiAgICBhc3NlcnQgc2xpZGluZ193aW5kb3dfbWF4KFs0LCAyLCA3XSwgMSkgPT0gWzQsIDIsIDddCiAgICBhc3NlcnQgc2xpZGluZ193aW5kb3dfbWF4KFs0LCAyLCA3XSwgMykgPT0gWzddCiAgICBhc3NlcnQgc2xpZGluZ193aW5kb3dfbWF4KFs1LCA0LCAzLCAyLCAxXSwgMikgPT0gWzUsIDQsIDMsIDJdICAgIyBmcm9udCBtdXN0IGV4cGlyZQogICAgYXNzZXJ0IHNsaWRpbmdfd2luZG93X21heChbMiwgMiwgMl0sIDIpID09IFsyLCAyXQogICAgdHJ5OgogICAgICAgIHNsaWRpbmdfd2luZG93X21heChbMV0sIDIpCiAgICAgICAgYXNzZXJ0IEZhbHNlLCAiZXhwZWN0ZWQgVmFsdWVFcnJvciIKICAgIGV4Y2VwdCBWYWx1ZUVycm9yOgogICAgICAgIHBhc3MKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgX3NlbGZfdGVzdCgpCiAgICBwcmludCgib2siKQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzbGlkaW5nIHdpbmRvdyBtYXhpbXVtLiIiIgoKZnJvbSBjb2xsZWN0aW9ucyBpbXBvcnQgZGVxdWUKCgpkZWYgc2xpZGluZ193aW5kb3dfbWF4KG51bXM6IGxpc3RbaW50XSwgazogaW50KSAtPiBsaXN0W2ludF06CiAgICBpZiBub3QgMSA8PSBrIDw9IGxlbihudW1zKToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYibmVlZCAxIDw9IGsgPD0ge2xlbihudW1zKX0sIGdvdCB7a30iKQogICAgZHE6IGRlcXVlW2ludF0gPSBkZXF1ZSgpICAgICAgICAgICAgIyBpbmRpY2VzOyBudW1zW2RxXSBpcyBkZWNyZWFzaW5nCiAgICBvdXQgPSBbXQogICAgZm9yIGksIHggaW4gZW51bWVyYXRlKG51bXMpOgogICAgICAgIHdoaWxlIGRxIGFuZCBudW1zW2RxWy0xXV0gPD0geDogICMgc21hbGxlciBvbmVzIGNhbiBuZXZlciBiZSB0aGUgbWF4IGFnYWluCiAgICAgICAgICAgIGRxLnBvcCgpCiAgICAgICAgZHEuYXBwZW5kKGkpCiAgICAgICAgaWYgaSA+PSBrIC0gMToKICAgICAgICAgICAgb3V0LmFwcGVuZChudW1zW2RxWzBdXSkKICAgIHJldHVybiBvdXQKCgpkZWYgX3NlbGZfdGVzdCgpIC0+IE5vbmU6CiAgICBhc3NlcnQgc2xpZGluZ193aW5kb3dfbWF4KFsxLCAzLCAtMSwgLTMsIDUsIDMsIDYsIDddLCAzKSA9PSBbMywgMywgNSwgNSwgNiwgN10KICAgIGFzc2VydCBzbGlkaW5nX3dpbmRvd19tYXgoWzQsIDIsIDddLCAxKSA9PSBbNCwgMiwgN10KICAgIGFzc2VydCBzbGlkaW5nX3dpbmRvd19tYXgoWzQsIDIsIDddLCAzKSA9PSBbN10KICAgIGFzc2VydCBzbGlkaW5nX3dpbmRvd19tYXgoWzUsIDQsIDMsIDIsIDFdLCAyKSA9PSBbNSwgNCwgMywgMl0gICAjIGZyb250IG11c3QgZXhwaXJlCiAgICBhc3NlcnQgc2xpZGluZ193aW5kb3dfbWF4KFsyLCAyLCAyXSwgMikgPT0gWzIsIDJdCiAgICB0cnk6CiAgICAgICAgc2xpZGluZ193aW5kb3dfbWF4KFsxXSwgMikKICAgICAgICBhc3NlcnQgRmFsc2UsICJleHBlY3RlZCBWYWx1ZUVycm9yIgogICAgZXhjZXB0IFZhbHVlRXJyb3I6CiAgICAgICAgcGFzcwoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBfc2VsZl90ZXN0KCkKICAgIHByaW50KCJvayIpCg==",
+   "witness": "c2xpZGluZ193aW5kb3dfbWF4KFs1LCAxLCAxXSwgMikK",
+   "diff": [
+    {
+     "correct": [
+      "        if dq[0] <= i - k:               # front fell out of the window",
+      "            dq.popleft()"
+     ],
+     "buggy": []
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/episode-summary/removes-in-place",
+   "kind": "hunt",
+   "exercise": "Summarizing episodes",
+   "function": "summarize_episodes",
+   "code": "def summarize_episodes(episodes, min_len=1):\n    \"\"\"Summarize the returns of the episodes that are long enough.\n\n    An episode is a list of rewards; its return is the sum of its rewards.\n    Keep the episodes whose length is >= min_len and return a NEW dict\n    {\"returns\": [return of each kept episode, in order], \"mean\": their mean}.\n    If no episode is kept, \"mean\" is float(\"nan\").\n    The input list must not change, and calls must not affect each other.\n    \"\"\"\n    for ep in episodes:\n        if len(ep) < min_len:\n            episodes.remove(ep)\n    kept = episodes\n    returns = [sum(ep) for ep in kept]\n    mean = sum(returns) / len(returns) if returns else float(\"nan\")\n    return {\"returns\": returns, \"mean\": mean}",
+   "others": [],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdW1tYXJpemluZyBlcGlzb2Rlcy4iIiIKCmltcG9ydCBtYXRoCgoKZGVmIHN1bW1hcml6ZV9lcGlzb2RlcyhlcGlzb2RlcywgbWluX2xlbj0xKToKICAgIGtlcHQgPSBbZXAgZm9yIGVwIGluIGVwaXNvZGVzIGlmIGxlbihlcCkgPj0gbWluX2xlbl0KICAgIHJldHVybnMgPSBbc3VtKGVwKSBmb3IgZXAgaW4ga2VwdF0KICAgIG1lYW4gPSBzdW0ocmV0dXJucykgLyBsZW4ocmV0dXJucykgaWYgcmV0dXJucyBlbHNlIGZsb2F0KCJuYW4iKQogICAgcmV0dXJuIHsicmV0dXJucyI6IHJldHVybnMsICJtZWFuIjogbWVhbn0KCgpkZWYgX3NlbGZfdGVzdCgpIC0+IE5vbmU6CiAgICBlcHMgPSBbWzFdLCBbXSwgW10sIFsyLCAyXV0KICAgIG91dCA9IHN1bW1hcml6ZV9lcGlzb2RlcyhlcHMpCiAgICBhc3NlcnQgb3V0WyJyZXR1cm5zIl0gPT0gWzEsIDRdCiAgICBhc3NlcnQgZXBzID09IFtbMV0sIFtdLCBbXSwgWzIsIDJdXQogICAgYSA9IHN1bW1hcml6ZV9lcGlzb2RlcyhbWzFdXSkKICAgIGIgPSBzdW1tYXJpemVfZXBpc29kZXMoW1s1XV0pCiAgICBhc3NlcnQgYVsicmV0dXJucyJdID09IFsxXSBhbmQgYSBpcyBub3QgYgogICAgYXNzZXJ0IG1hdGguaXNuYW4oc3VtbWFyaXplX2VwaXNvZGVzKFtbXV0pWyJtZWFuIl0pCiAgICBhc3NlcnQgc3VtbWFyaXplX2VwaXNvZGVzKFtbMSwgMl0sIFszXV0sIG1pbl9sZW49MikgPT0geyJyZXR1cm5zIjogWzNdLCAibWVhbiI6IDMuMH0KCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgX3NlbGZfdGVzdCgpCiAgICBwcmludCgib2siKQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdW1tYXJpemluZyBlcGlzb2Rlcy4iIiIKCmltcG9ydCBtYXRoCgoKZGVmIHN1bW1hcml6ZV9lcGlzb2RlcyhlcGlzb2RlcywgbWluX2xlbj0xKToKICAgIGZvciBlcCBpbiBlcGlzb2RlczoKICAgICAgICBpZiBsZW4oZXApIDwgbWluX2xlbjoKICAgICAgICAgICAgZXBpc29kZXMucmVtb3ZlKGVwKQogICAga2VwdCA9IGVwaXNvZGVzCiAgICByZXR1cm5zID0gW3N1bShlcCkgZm9yIGVwIGluIGtlcHRdCiAgICBtZWFuID0gc3VtKHJldHVybnMpIC8gbGVuKHJldHVybnMpIGlmIHJldHVybnMgZWxzZSBmbG9hdCgibmFuIikKICAgIHJldHVybiB7InJldHVybnMiOiByZXR1cm5zLCAibWVhbiI6IG1lYW59CgoKZGVmIF9zZWxmX3Rlc3QoKSAtPiBOb25lOgogICAgZXBzID0gW1sxXSwgW10sIFtdLCBbMiwgMl1dCiAgICBvdXQgPSBzdW1tYXJpemVfZXBpc29kZXMoZXBzKQogICAgYXNzZXJ0IG91dFsicmV0dXJucyJdID09IFsxLCA0XQogICAgYXNzZXJ0IGVwcyA9PSBbWzFdLCBbXSwgW10sIFsyLCAyXV0KICAgIGEgPSBzdW1tYXJpemVfZXBpc29kZXMoW1sxXV0pCiAgICBiID0gc3VtbWFyaXplX2VwaXNvZGVzKFtbNV1dKQogICAgYXNzZXJ0IGFbInJldHVybnMiXSA9PSBbMV0gYW5kIGEgaXMgbm90IGIKICAgIGFzc2VydCBtYXRoLmlzbmFuKHN1bW1hcml6ZV9lcGlzb2RlcyhbW11dKVsibWVhbiJdKQogICAgYXNzZXJ0IHN1bW1hcml6ZV9lcGlzb2RlcyhbWzEsIDJdLCBbM11dLCBtaW5fbGVuPTIpID09IHsicmV0dXJucyI6IFszXSwgIm1lYW4iOiAzLjB9CgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIF9zZWxmX3Rlc3QoKQogICAgcHJpbnQoIm9rIikK",
+   "witness": "ZXBzID0gW1sxXSwgW10sIFtdLCBbMiwgMl1dCnN1bW1hcml6ZV9lcGlzb2RlcyhlcHMpCmVwcwo=",
+   "diff": [
+    {
+     "correct": [
+      "    kept = [ep for ep in episodes if len(ep) >= min_len]"
+     ],
+     "buggy": [
+      "    for ep in episodes:",
+      "        if len(ep) < min_len:",
+      "            episodes.remove(ep)",
+      "    kept = episodes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/episode-summary/divides-by-zero",
+   "kind": "hunt",
+   "exercise": "Summarizing episodes",
+   "function": "summarize_episodes",
+   "code": "def summarize_episodes(episodes, min_len=1):\n    \"\"\"Summarize the returns of the episodes that are long enough.\n\n    An episode is a list of rewards; its return is the sum of its rewards.\n    Keep the episodes whose length is >= min_len and return a NEW dict\n    {\"returns\": [return of each kept episode, in order], \"mean\": their mean}.\n    If no episode is kept, \"mean\" is float(\"nan\").\n    The input list must not change, and calls must not affect each other.\n    \"\"\"\n    kept = [ep for ep in episodes if len(ep) >= min_len]\n    returns = [sum(ep) for ep in kept]\n    mean = sum(returns) / len(returns)\n    return {\"returns\": returns, \"mean\": mean}",
+   "others": [],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdW1tYXJpemluZyBlcGlzb2Rlcy4iIiIKCmltcG9ydCBtYXRoCgoKZGVmIHN1bW1hcml6ZV9lcGlzb2RlcyhlcGlzb2RlcywgbWluX2xlbj0xKToKICAgIGtlcHQgPSBbZXAgZm9yIGVwIGluIGVwaXNvZGVzIGlmIGxlbihlcCkgPj0gbWluX2xlbl0KICAgIHJldHVybnMgPSBbc3VtKGVwKSBmb3IgZXAgaW4ga2VwdF0KICAgIG1lYW4gPSBzdW0ocmV0dXJucykgLyBsZW4ocmV0dXJucykgaWYgcmV0dXJucyBlbHNlIGZsb2F0KCJuYW4iKQogICAgcmV0dXJuIHsicmV0dXJucyI6IHJldHVybnMsICJtZWFuIjogbWVhbn0KCgpkZWYgX3NlbGZfdGVzdCgpIC0+IE5vbmU6CiAgICBlcHMgPSBbWzFdLCBbXSwgW10sIFsyLCAyXV0KICAgIG91dCA9IHN1bW1hcml6ZV9lcGlzb2RlcyhlcHMpCiAgICBhc3NlcnQgb3V0WyJyZXR1cm5zIl0gPT0gWzEsIDRdCiAgICBhc3NlcnQgZXBzID09IFtbMV0sIFtdLCBbXSwgWzIsIDJdXQogICAgYSA9IHN1bW1hcml6ZV9lcGlzb2RlcyhbWzFdXSkKICAgIGIgPSBzdW1tYXJpemVfZXBpc29kZXMoW1s1XV0pCiAgICBhc3NlcnQgYVsicmV0dXJucyJdID09IFsxXSBhbmQgYSBpcyBub3QgYgogICAgYXNzZXJ0IG1hdGguaXNuYW4oc3VtbWFyaXplX2VwaXNvZGVzKFtbXV0pWyJtZWFuIl0pCiAgICBhc3NlcnQgc3VtbWFyaXplX2VwaXNvZGVzKFtbMSwgMl0sIFszXV0sIG1pbl9sZW49MikgPT0geyJyZXR1cm5zIjogWzNdLCAibWVhbiI6IDMuMH0KCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgX3NlbGZfdGVzdCgpCiAgICBwcmludCgib2siKQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdW1tYXJpemluZyBlcGlzb2Rlcy4iIiIKCmltcG9ydCBtYXRoCgoKZGVmIHN1bW1hcml6ZV9lcGlzb2RlcyhlcGlzb2RlcywgbWluX2xlbj0xKToKICAgIGtlcHQgPSBbZXAgZm9yIGVwIGluIGVwaXNvZGVzIGlmIGxlbihlcCkgPj0gbWluX2xlbl0KICAgIHJldHVybnMgPSBbc3VtKGVwKSBmb3IgZXAgaW4ga2VwdF0KICAgIG1lYW4gPSBzdW0ocmV0dXJucykgLyBsZW4ocmV0dXJucykKICAgIHJldHVybiB7InJldHVybnMiOiByZXR1cm5zLCAibWVhbiI6IG1lYW59CgoKZGVmIF9zZWxmX3Rlc3QoKSAtPiBOb25lOgogICAgZXBzID0gW1sxXSwgW10sIFtdLCBbMiwgMl1dCiAgICBvdXQgPSBzdW1tYXJpemVfZXBpc29kZXMoZXBzKQogICAgYXNzZXJ0IG91dFsicmV0dXJucyJdID09IFsxLCA0XQogICAgYXNzZXJ0IGVwcyA9PSBbWzFdLCBbXSwgW10sIFsyLCAyXV0KICAgIGEgPSBzdW1tYXJpemVfZXBpc29kZXMoW1sxXV0pCiAgICBiID0gc3VtbWFyaXplX2VwaXNvZGVzKFtbNV1dKQogICAgYXNzZXJ0IGFbInJldHVybnMiXSA9PSBbMV0gYW5kIGEgaXMgbm90IGIKICAgIGFzc2VydCBtYXRoLmlzbmFuKHN1bW1hcml6ZV9lcGlzb2RlcyhbW11dKVsibWVhbiJdKQogICAgYXNzZXJ0IHN1bW1hcml6ZV9lcGlzb2RlcyhbWzEsIDJdLCBbM11dLCBtaW5fbGVuPTIpID09IHsicmV0dXJucyI6IFszXSwgIm1lYW4iOiAzLjB9CgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIF9zZWxmX3Rlc3QoKQogICAgcHJpbnQoIm9rIikK",
+   "witness": "aW1wb3J0IG1hdGgKbWF0aC5pc25hbihzdW1tYXJpemVfZXBpc29kZXMoW1tdXSlbIm1lYW4iXSkK",
+   "diff": [
+    {
+     "correct": [
+      "    mean = sum(returns) / len(returns) if returns else float(\"nan\")"
+     ],
+     "buggy": [
+      "    mean = sum(returns) / len(returns)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/hunt/episode-summary/shared-default",
+   "kind": "hunt",
+   "exercise": "Summarizing episodes",
+   "function": "summarize_episodes",
+   "code": "def summarize_episodes(episodes, min_len=1, stats={}):\n    \"\"\"Summarize the returns of the episodes that are long enough.\n\n    An episode is a list of rewards; its return is the sum of its rewards.\n    Keep the episodes whose length is >= min_len and return a NEW dict\n    {\"returns\": [return of each kept episode, in order], \"mean\": their mean}.\n    If no episode is kept, \"mean\" is float(\"nan\").\n    The input list must not change, and calls must not affect each other.\n    \"\"\"\n    kept = [ep for ep in episodes if len(ep) >= min_len]\n    returns = [sum(ep) for ep in kept]\n    mean = sum(returns) / len(returns) if returns else float(\"nan\")\n    stats[\"returns\"] = returns\n    stats[\"mean\"] = mean\n    return stats",
+   "others": [],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdW1tYXJpemluZyBlcGlzb2Rlcy4iIiIKCmltcG9ydCBtYXRoCgoKZGVmIHN1bW1hcml6ZV9lcGlzb2RlcyhlcGlzb2RlcywgbWluX2xlbj0xKToKICAgIGtlcHQgPSBbZXAgZm9yIGVwIGluIGVwaXNvZGVzIGlmIGxlbihlcCkgPj0gbWluX2xlbl0KICAgIHJldHVybnMgPSBbc3VtKGVwKSBmb3IgZXAgaW4ga2VwdF0KICAgIG1lYW4gPSBzdW0ocmV0dXJucykgLyBsZW4ocmV0dXJucykgaWYgcmV0dXJucyBlbHNlIGZsb2F0KCJuYW4iKQogICAgcmV0dXJuIHsicmV0dXJucyI6IHJldHVybnMsICJtZWFuIjogbWVhbn0KCgpkZWYgX3NlbGZfdGVzdCgpIC0+IE5vbmU6CiAgICBlcHMgPSBbWzFdLCBbXSwgW10sIFsyLCAyXV0KICAgIG91dCA9IHN1bW1hcml6ZV9lcGlzb2RlcyhlcHMpCiAgICBhc3NlcnQgb3V0WyJyZXR1cm5zIl0gPT0gWzEsIDRdCiAgICBhc3NlcnQgZXBzID09IFtbMV0sIFtdLCBbXSwgWzIsIDJdXQogICAgYSA9IHN1bW1hcml6ZV9lcGlzb2RlcyhbWzFdXSkKICAgIGIgPSBzdW1tYXJpemVfZXBpc29kZXMoW1s1XV0pCiAgICBhc3NlcnQgYVsicmV0dXJucyJdID09IFsxXSBhbmQgYSBpcyBub3QgYgogICAgYXNzZXJ0IG1hdGguaXNuYW4oc3VtbWFyaXplX2VwaXNvZGVzKFtbXV0pWyJtZWFuIl0pCiAgICBhc3NlcnQgc3VtbWFyaXplX2VwaXNvZGVzKFtbMSwgMl0sIFszXV0sIG1pbl9sZW49MikgPT0geyJyZXR1cm5zIjogWzNdLCAibWVhbiI6IDMuMH0KCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgX3NlbGZfdGVzdCgpCiAgICBwcmludCgib2siKQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzdW1tYXJpemluZyBlcGlzb2Rlcy4iIiIKCmltcG9ydCBtYXRoCgoKZGVmIHN1bW1hcml6ZV9lcGlzb2RlcyhlcGlzb2RlcywgbWluX2xlbj0xLCBzdGF0cz17fSk6CiAgICBrZXB0ID0gW2VwIGZvciBlcCBpbiBlcGlzb2RlcyBpZiBsZW4oZXApID49IG1pbl9sZW5dCiAgICByZXR1cm5zID0gW3N1bShlcCkgZm9yIGVwIGluIGtlcHRdCiAgICBtZWFuID0gc3VtKHJldHVybnMpIC8gbGVuKHJldHVybnMpIGlmIHJldHVybnMgZWxzZSBmbG9hdCgibmFuIikKICAgIHN0YXRzWyJyZXR1cm5zIl0gPSByZXR1cm5zCiAgICBzdGF0c1sibWVhbiJdID0gbWVhbgogICAgcmV0dXJuIHN0YXRzCgoKZGVmIF9zZWxmX3Rlc3QoKSAtPiBOb25lOgogICAgZXBzID0gW1sxXSwgW10sIFtdLCBbMiwgMl1dCiAgICBvdXQgPSBzdW1tYXJpemVfZXBpc29kZXMoZXBzKQogICAgYXNzZXJ0IG91dFsicmV0dXJucyJdID09IFsxLCA0XQogICAgYXNzZXJ0IGVwcyA9PSBbWzFdLCBbXSwgW10sIFsyLCAyXV0KICAgIGEgPSBzdW1tYXJpemVfZXBpc29kZXMoW1sxXV0pCiAgICBiID0gc3VtbWFyaXplX2VwaXNvZGVzKFtbNV1dKQogICAgYXNzZXJ0IGFbInJldHVybnMiXSA9PSBbMV0gYW5kIGEgaXMgbm90IGIKICAgIGFzc2VydCBtYXRoLmlzbmFuKHN1bW1hcml6ZV9lcGlzb2RlcyhbW11dKVsibWVhbiJdKQogICAgYXNzZXJ0IHN1bW1hcml6ZV9lcGlzb2RlcyhbWzEsIDJdLCBbM11dLCBtaW5fbGVuPTIpID09IHsicmV0dXJucyI6IFszXSwgIm1lYW4iOiAzLjB9CgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIF9zZWxmX3Rlc3QoKQogICAgcHJpbnQoIm9rIikK",
+   "witness": "YSA9IHN1bW1hcml6ZV9lcGlzb2RlcyhbWzFdXSkKYiA9IHN1bW1hcml6ZV9lcGlzb2RlcyhbWzVdXSkKYVsicmV0dXJucyJdCg==",
+   "diff": [
+    {
+     "correct": [
+      "def summarize_episodes(episodes, min_len=1):"
+     ],
+     "buggy": [
+      "def summarize_episodes(episodes, min_len=1, stats={}):"
+     ]
+    },
+    {
+     "correct": [
+      "    return {\"returns\": returns, \"mean\": mean}"
+     ],
+     "buggy": [
+      "    stats[\"returns\"] = returns",
+      "    stats[\"mean\"] = mean",
+      "    return stats"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algorithms/explain/approach-a-problem",
+   "kind": "explain",
+   "question": "How do you approach a coding problem you have not seen before?",
+   "answer": "First I clarify: inputs, outputs, constraints, the size of n, and edge cases like empty input or ties. Then I work through a tiny example by hand and say it out loud. Then I name the pattern I see, for example a sliding window or a BFS, and state the complexity before coding. If I am unsure, I write the simple version first and optimize afterwards. While coding I explain my intent, and at the end I trace my example through the code, test the edge cases, and state the time and memory complexity."
+  },
+  {
+   "id": "algorithms/explain/complexity-of-builtins",
+   "kind": "explain",
+   "question": "What is the complexity of common operations on Python's list, dict, set and deque?",
+   "answer": "List: append and pop at the end are amortized O(1), indexing is O(1), but inserting or popping at the front is O(n), and `x in list` is O(n). Dict and set: lookup, insert and delete are O(1) on average. Deque: append and pop at both ends are O(1), but indexing into the middle is O(n). Sorting is O(n log n). Slicing copies, so it costs O(k) for a slice of length k."
+  },
+  {
+   "id": "algorithms/explain/amortized-append",
+   "kind": "explain",
+   "question": "Explain amortized O(1) for list.append.",
+   "answer": "A Python list is a dynamic array with spare capacity. Most appends just write into the spare slot, which is O(1). When it is full, Python allocates a larger array, proportionally larger, and copies everything, which is O(n). Because the capacity grows geometrically, those expensive copies are rare enough that the total cost of n appends is O(n), so the average per append is O(1)."
+  },
+  {
+   "id": "algorithms/explain/bfs-vs-dfs",
+   "kind": "explain",
+   "question": "When do you use BFS and when DFS?",
+   "answer": "BFS explores level by level with a queue, so in an unweighted graph the first time it reaches a node is along a shortest path; I use it for shortest paths and for \"minimum number of steps\". DFS goes deep first with a stack or recursion; I use it for connectivity, counting components, cycle detection and topological sort. Both are O(V + E). For weighted edges BFS is not enough; I use Dijkstra with a heap, or A* with a heuristic in robotics."
+  },
+  {
+   "id": "algorithms/explain/visited-on-push",
+   "kind": "explain",
+   "question": "In grid BFS, why do you mark a cell as visited when you push it, not when you pop it?",
+   "answer": "If I only mark cells when I pop them, the same cell can be pushed many times by different neighbours before it is processed. The answer is still correct, but the queue can grow far beyond the number of cells, which wastes time and memory. Marking on push guarantees that every cell enters the queue at most once, so the search is O(rows × cols)."
+  },
+  {
+   "id": "algorithms/explain/monotonic-deque",
+   "kind": "explain",
+   "question": "What is a monotonic deque, and why is the sliding window maximum O(n)?",
+   "answer": "It is a deque of indices whose values are kept in decreasing order. When a new value arrives, I pop smaller values from the back, because they can never be the maximum again while the new one is in the window. I pop the front when its index leaves the window. The front is always the current maximum. Each index is pushed once and popped at most once, so the total work is O(n), even though there is a while loop inside the for loop."
+  },
+  {
+   "id": "algorithms/explain/binary-search-correct",
+   "kind": "explain",
+   "question": "How do you make binary search correct?",
+   "answer": "I use one template: find the first index where a monotone condition becomes true, with a half-open range [lo, hi). If the condition holds at mid, I set `hi = mid`; otherwise `lo = mid + 1`. The loop runs while `lo < hi` and ends with `lo == hi` as the answer. This avoids infinite loops and off-by-one errors. The same template solves \"binary search on the answer\", for example the smallest capacity that satisfies a check, as long as the check is monotone."
+  },
+  {
+   "id": "algorithms/explain/recognize-dp",
+   "kind": "explain",
+   "question": "How do you recognize a dynamic programming problem, and how do you solve one?",
+   "answer": "Signals are \"count the ways\", \"minimum or maximum cost\", and choices that lead to overlapping subproblems. I define the state, the transition, the base case and where the answer is. Then I either memoize a recursive solution with `lru_cache`, or fill a table bottom-up, which avoids recursion limits and often lets me keep only the previous row. Edit distance, for example, uses a state for each pair of prefixes and O(n·m) time."
+  },
+  {
+   "id": "algorithms/explain/test-an-algorithm",
+   "kind": "explain",
+   "question": "How do you test an algorithm you just wrote in an interview?",
+   "answer": "First I trace the given example by hand through the code. Then I write asserts for edge cases: empty input, one element, duplicates and ties, k = 0 or k > n, negative numbers. If there is time, the strongest test is to compare my optimized function with a slow but obviously correct version on many small random inputs; when they disagree, I shrink the input to the smallest failing case."
+  },
+  {
+   "id": "algorithms/explain/find-the-slow-part",
+   "kind": "explain",
+   "question": "A colleague's code passes all tests but is too slow in production. How do you find the problem?",
+   "answer": "I measure before guessing: I profile with `cProfile` or a line profiler on realistic input to find the hot spot. Then I check the usual suspects: a hidden O(n) operation inside a loop, like `in list`, `list.pop(0)` or string concatenation, repeated work that could be cached, or Python loops over data that could be vectorized with NumPy. I fix the hot spot, measure again, and keep a regression test or benchmark so it does not come back."
+  }
+ ]
+}
