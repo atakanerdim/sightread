@@ -15,7 +15,9 @@ jobs:
       - name: The built decks match their source
         run: python tools/build_deck.py --check
       - name: Verify every deck and the engine (CPython)
-        run: python tools/verify.py
+        run: |
+          pip install numpy==2.2.5   # the version Pyodide 0.29.5 ships
+          python tools/verify.py
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

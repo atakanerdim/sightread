@@ -2,5 +2,6 @@
  "core",
  "idioms",
  "objects",
- "algorithms"
+ "algorithms",
+ "numpy"
 ]

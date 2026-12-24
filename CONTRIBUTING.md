@@ -13,6 +13,8 @@ docs/decks/<deck>.json   built from the above; commit it together with your chan
 content/decks.json       the decks, in the order the title page lists them
 ```
 
+A deck that needs a library Pyodide ships (NumPy, for example) names it in `deck.py` as `PACKAGES = ["numpy"]`. The page fetches it the first time an exercise of that deck is opened.
+
 ## A predict item
 
 Add an entry to `PREDICT` in `deck.py`:

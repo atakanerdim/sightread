@@ -1,0 +1,1425 @@
+{
+ "deck": "numpy",
+ "title": "NumPy",
+ "version": "numpy-ef8c313a4c",
+ "counts": {
+  "predict": 22,
+  "hunt": 30,
+  "verify": 1,
+  "explain": 12,
+  "write": 1
+ },
+ "items": [
+  {
+   "id": "numpy/predict/slice-is-a-view",
+   "kind": "predict",
+   "topic": "views",
+   "code": "import numpy as np\na = np.arange(6)\nb = a[:3]\nb[0] = 9\nresult = a.tolist()",
+   "why": "A basic slice is a view on the same memory, so writing through `b` changes `a`."
+  },
+  {
+   "id": "numpy/predict/fancy-index-copies",
+   "kind": "predict",
+   "topic": "views",
+   "code": "import numpy as np\na = np.arange(6)\nb = a[[0, 1]]\nb[0] = 9\nresult = a.tolist()",
+   "why": "Indexing with a list is fancy indexing, and that always copies. `a` is untouched."
+  },
+  {
+   "id": "numpy/predict/fortran-order",
+   "kind": "predict",
+   "topic": "reshape",
+   "code": "import numpy as np\nresult = np.arange(6).reshape(2, 3, order=\"F\").tolist()",
+   "why": "order=\"F\" fills column by column, the way MATLAB does."
+  },
+  {
+   "id": "numpy/predict/transpose-1d",
+   "kind": "predict",
+   "topic": "shapes",
+   "code": "import numpy as np\nv = np.ones(3)\nresult = v.T.shape",
+   "why": "Transposing a 1-D array does nothing: there is only one axis to reverse."
+  },
+  {
+   "id": "numpy/predict/column-plus-row",
+   "kind": "predict",
+   "topic": "broadcasting",
+   "code": "import numpy as np\nresult = (np.ones((3, 1)) + np.ones(3)).shape",
+   "why": "(3, 1) and (3,) broadcast to (3, 3): the 1-D array lines up with the last axis."
+  },
+  {
+   "id": "numpy/predict/uint8-overflow",
+   "kind": "predict",
+   "topic": "dtypes",
+   "code": "import numpy as np\na = np.array([200], dtype=np.uint8)\nb = np.array([100], dtype=np.uint8)\nresult = (a + b).tolist()",
+   "why": "uint8 arithmetic wraps around silently: 300 mod 256 is 44."
+  },
+  {
+   "id": "numpy/predict/int-array-truncates",
+   "kind": "predict",
+   "topic": "dtypes",
+   "code": "import numpy as np\na = np.array([1, 2, 3])\na[0] = 2.7\nresult = a.tolist()",
+   "why": "Assigning a float into an integer array truncates it; the array keeps its dtype."
+  },
+  {
+   "id": "numpy/predict/boolean-mask-flattens",
+   "kind": "predict",
+   "topic": "boolean indexing",
+   "code": "import numpy as np\nX = np.array([[1, -2], [-3, 4]])\nresult = X[X > 0].shape",
+   "why": "A boolean mask picks the matching elements into a 1-D array, here the two positive ones."
+  },
+  {
+   "id": "numpy/predict/star-is-elementwise",
+   "kind": "predict",
+   "topic": "operators",
+   "code": "import numpy as np\nx = np.array([[1, 2], [3, 4]])\nresult = (x * x).tolist()",
+   "why": "`*` multiplies element by element. It is not the matrix product."
+  },
+  {
+   "id": "numpy/predict/matmul",
+   "kind": "predict",
+   "topic": "operators",
+   "code": "import numpy as np\nx = np.array([[1, 2], [3, 4]])\nresult = (x @ x).tolist()",
+   "why": "`@` is the matrix product: rows times columns."
+  },
+  {
+   "id": "numpy/predict/std-population",
+   "kind": "predict",
+   "topic": "reductions",
+   "code": "import numpy as np\nresult = round(float(np.std([2, 4, 4, 4, 5, 5, 7, 9])), 3)",
+   "why": "np.std divides by N by default (ddof=0), the population standard deviation, which is exactly 2.0 here."
+  },
+  {
+   "id": "numpy/predict/keepdims",
+   "kind": "predict",
+   "topic": "reductions",
+   "code": "import numpy as np\nz = np.zeros((2, 3))\nresult = z.sum(axis=0, keepdims=True).shape",
+   "why": "keepdims=True keeps the reduced axis with length 1, so the result broadcasts back against the input."
+  },
+  {
+   "id": "numpy/predict/columns-for-every-row",
+   "kind": "predict",
+   "topic": "fancy indexing",
+   "code": "import numpy as np\nlogits = np.array([[2.0, 0.5], [0.1, 3.0]])\nlabels = np.array([0, 1])\nresult = logits[:, labels].shape",
+   "why": "`logits[:, labels]` selects columns 0 and 1 for every row: (2, 2). One value per row needs `logits[np.arange(2), labels]`."
+  },
+  {
+   "id": "numpy/predict/repeated-index-add",
+   "kind": "predict",
+   "topic": "fancy indexing",
+   "code": "import numpy as np\ncounts = np.zeros(3, dtype=int)\nidx = np.array([0, 0, 2])\ncounts[idx] += 1\nresult = counts.tolist()",
+   "why": "With a repeated index, `+=` writes each position once, so index 0 ends at 1, not 2. np.add.at or np.bincount count properly."
+  },
+  {
+   "id": "numpy/predict/float32-absorbs",
+   "kind": "predict",
+   "topic": "floating point",
+   "code": "import numpy as np\nresult = bool(np.float32(1e8) + np.float32(1) == np.float32(1e8))",
+   "why": "float32 carries about 7 significant digits, so adding 1 to 1e8 changes nothing."
+  },
+  {
+   "id": "numpy/predict/transpose-is-a-view",
+   "kind": "predict",
+   "topic": "views",
+   "code": "import numpy as np\na = np.arange(4).reshape(2, 2)\nb = a.T\nb[0, 1] = 99\nresult = a.tolist()",
+   "why": "`.T` is a view too, and b[0, 1] is a[1, 0]."
+  },
+  {
+   "id": "numpy/predict/true-division-dtype",
+   "kind": "predict",
+   "topic": "dtypes",
+   "code": "import numpy as np\nresult = (np.array([1, 2, 3]) / 2).dtype.name",
+   "why": "`/` is true division and always gives floats."
+  },
+  {
+   "id": "numpy/predict/array-truth-value",
+   "kind": "predict",
+   "topic": "truth value",
+   "code": "import numpy as np\nresult = bool(np.array([1, 2]) == np.array([1, 2]))",
+   "why": "The truth value of an array with more than one element is ambiguous, so bool() raises ValueError. Say .all() or .any()."
+  },
+  {
+   "id": "numpy/predict/nan-times-zero",
+   "kind": "predict",
+   "topic": "NaN",
+   "code": "import numpy as np\nx = np.array([np.nan, 1.0])\nresult = bool(np.isnan((x * 0).sum()))",
+   "why": "NaN times zero is still NaN, and it poisons the sum. Multiplying by a mask does not remove NaN."
+  },
+  {
+   "id": "numpy/predict/silent-broadcast",
+   "kind": "predict",
+   "topic": "broadcasting",
+   "code": "import numpy as np\nvalues = np.zeros((4, 1))\nreturns = np.zeros(4)\nresult = (returns - values).shape",
+   "why": "(4,) minus (4, 1) broadcasts to (4, 4): no error, just a wrong loss. The classic silent bug."
+  },
+  {
+   "id": "numpy/predict/slice-with-step",
+   "kind": "predict",
+   "topic": "slicing",
+   "code": "import numpy as np\nx = np.arange(12).reshape(3, 4)\nresult = x[1:, ::2].tolist()",
+   "why": "Rows from 1 on, every second column."
+  },
+  {
+   "id": "numpy/predict/seeded-generators",
+   "kind": "predict",
+   "topic": "random numbers",
+   "code": "import numpy as np\nrng = np.random.default_rng(0)\na = rng.random(3)\nrng2 = np.random.default_rng(0)\nb = rng2.random(3)\nresult = bool((a == b).all())",
+   "why": "Two generators with the same seed produce the same stream."
+  },
+  {
+   "id": "numpy/hunt/array-basics/float64-result",
+   "kind": "hunt",
+   "exercise": "Array basics",
+   "function": "normalize_image",
+   "code": "def normalize_image(img: np.ndarray) -> np.ndarray:\n    \"\"\"uint8 image (any shape) with values 0..255 -> float32 array in [0, 1].\n    The input must not change.  normalize_image(np.array([0, 255], np.uint8)) -> [0., 1.]\n    \"\"\"\n    return img / 255",
+   "others": [
+    {
+     "signature": "def matlab_reshape(x: np.ndarray, shape: tuple[int, ...]) -> np.ndarray:",
+     "summary": "Reshape exactly like MATLAB's reshape(x, shape) does (column-major)."
+    },
+    {
+     "signature": "def matlab_colon(A: np.ndarray) -> np.ndarray:",
+     "summary": "The NumPy version of MATLAB's A(:) as a 1-D array (column by column)."
+    },
+    {
+     "signature": "def to_column(v: np.ndarray) -> np.ndarray:",
+     "summary": "(n,) -> (n, 1). Raise ValueError if v is not 1-D."
+    },
+    {
+     "signature": "def batch_flatten(x: np.ndarray) -> np.ndarray:",
+     "summary": "(B, d1, d2, ...) -> (B, d1 * d2 * ...). Do not copy the data when x is"
+    },
+    {
+     "signature": "def channels_last_to_first(img: np.ndarray) -> np.ndarray:",
+     "summary": "(H, W, C) -> (C, H, W), as PyTorch expects images. Return a VIEW (no copy)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhcnJheSBiYXNpY3MuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgbm9ybWFsaXplX2ltYWdlKGltZzogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBpbWcuYXN0eXBlKG5wLmZsb2F0MzIpIC8gbnAuZmxvYXQzMigyNTUuMCkgICAgICAgIyBhc3R5cGUgY29waWVzOyBmbG9hdDMyIGtlcHQKCgpkZWYgbWF0bGFiX3Jlc2hhcGUoeDogbnAubmRhcnJheSwgc2hhcGU6IHR1cGxlW2ludCwgLi4uXSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5yZXNoYXBlKHgsIHNoYXBlLCBvcmRlcj0iRiIpCgoKZGVmIG1hdGxhYl9jb2xvbihBOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIEEucmF2ZWwob3JkZXI9IkYiKQoKCmRlZiB0b19jb2x1bW4odjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIGlmIHYubmRpbSAhPSAxOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJleHBlY3RlZCBhIDEtRCBhcnJheSwgZ290IHNoYXBlIHt2LnNoYXBlfSIpCiAgICByZXR1cm4gdls6LCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChuLCAxKQoKCmRlZiBiYXRjaF9mbGF0dGVuKHg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4geC5yZXNoYXBlKHguc2hhcGVbMF0sIGludChucC5wcm9kKHguc2hhcGVbMTpdKSkpICAjIC0xIGZhaWxzIHdoZW4gQiA9PSAwCgoKZGVmIGNoYW5uZWxzX2xhc3RfdG9fZmlyc3QoaW1nOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIGltZy50cmFuc3Bvc2UoMiwgMCwgMSkgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoSCwgVywgQykgLT4gKEMsIEgsIFcpLCBhIHZpZXcK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhcnJheSBiYXNpY3MuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgbm9ybWFsaXplX2ltYWdlKGltZzogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBpbWcgLyAyNTUKCgpkZWYgbWF0bGFiX3Jlc2hhcGUoeDogbnAubmRhcnJheSwgc2hhcGU6IHR1cGxlW2ludCwgLi4uXSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5yZXNoYXBlKHgsIHNoYXBlLCBvcmRlcj0iRiIpCgoKZGVmIG1hdGxhYl9jb2xvbihBOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIEEucmF2ZWwob3JkZXI9IkYiKQoKCmRlZiB0b19jb2x1bW4odjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIGlmIHYubmRpbSAhPSAxOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJleHBlY3RlZCBhIDEtRCBhcnJheSwgZ290IHNoYXBlIHt2LnNoYXBlfSIpCiAgICByZXR1cm4gdls6LCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChuLCAxKQoKCmRlZiBiYXRjaF9mbGF0dGVuKHg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4geC5yZXNoYXBlKHguc2hhcGVbMF0sIGludChucC5wcm9kKHguc2hhcGVbMTpdKSkpICAjIC0xIGZhaWxzIHdoZW4gQiA9PSAwCgoKZGVmIGNoYW5uZWxzX2xhc3RfdG9fZmlyc3QoaW1nOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIGltZy50cmFuc3Bvc2UoMiwgMCwgMSkgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoSCwgVywgQykgLT4gKEMsIEgsIFcpLCBhIHZpZXcK",
+   "witness": "bm9ybWFsaXplX2ltYWdlKG5wLmFycmF5KFtbMCwgMjU1XV0sIGR0eXBlPW5wLnVpbnQ4KSkuZHR5cGUubmFtZQo=",
+   "diff": [
+    {
+     "correct": [
+      "    return img.astype(np.float32) / np.float32(255.0)       # astype copies; float32 kept"
+     ],
+     "buggy": [
+      "    return img / 255"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/array-basics/row-major",
+   "kind": "hunt",
+   "exercise": "Array basics",
+   "function": "matlab_reshape",
+   "code": "def matlab_reshape(x: np.ndarray, shape: tuple[int, ...]) -> np.ndarray:\n    \"\"\"Reshape exactly like MATLAB's reshape(x, shape) does (column-major).\n    matlab_reshape(np.arange(6), (2, 3)) -> [[0, 2, 4], [1, 3, 5]]\n    \"\"\"\n    return np.reshape(x, shape)",
+   "others": [
+    {
+     "signature": "def normalize_image(img: np.ndarray) -> np.ndarray:",
+     "summary": "uint8 image (any shape) with values 0..255 -> float32 array in [0, 1]."
+    },
+    {
+     "signature": "def matlab_colon(A: np.ndarray) -> np.ndarray:",
+     "summary": "The NumPy version of MATLAB's A(:) as a 1-D array (column by column)."
+    },
+    {
+     "signature": "def to_column(v: np.ndarray) -> np.ndarray:",
+     "summary": "(n,) -> (n, 1). Raise ValueError if v is not 1-D."
+    },
+    {
+     "signature": "def batch_flatten(x: np.ndarray) -> np.ndarray:",
+     "summary": "(B, d1, d2, ...) -> (B, d1 * d2 * ...). Do not copy the data when x is"
+    },
+    {
+     "signature": "def channels_last_to_first(img: np.ndarray) -> np.ndarray:",
+     "summary": "(H, W, C) -> (C, H, W), as PyTorch expects images. Return a VIEW (no copy)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhcnJheSBiYXNpY3MuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgbm9ybWFsaXplX2ltYWdlKGltZzogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBpbWcuYXN0eXBlKG5wLmZsb2F0MzIpIC8gbnAuZmxvYXQzMigyNTUuMCkgICAgICAgIyBhc3R5cGUgY29waWVzOyBmbG9hdDMyIGtlcHQKCgpkZWYgbWF0bGFiX3Jlc2hhcGUoeDogbnAubmRhcnJheSwgc2hhcGU6IHR1cGxlW2ludCwgLi4uXSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5yZXNoYXBlKHgsIHNoYXBlLCBvcmRlcj0iRiIpCgoKZGVmIG1hdGxhYl9jb2xvbihBOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIEEucmF2ZWwob3JkZXI9IkYiKQoKCmRlZiB0b19jb2x1bW4odjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIGlmIHYubmRpbSAhPSAxOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJleHBlY3RlZCBhIDEtRCBhcnJheSwgZ290IHNoYXBlIHt2LnNoYXBlfSIpCiAgICByZXR1cm4gdls6LCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChuLCAxKQoKCmRlZiBiYXRjaF9mbGF0dGVuKHg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4geC5yZXNoYXBlKHguc2hhcGVbMF0sIGludChucC5wcm9kKHguc2hhcGVbMTpdKSkpICAjIC0xIGZhaWxzIHdoZW4gQiA9PSAwCgoKZGVmIGNoYW5uZWxzX2xhc3RfdG9fZmlyc3QoaW1nOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIGltZy50cmFuc3Bvc2UoMiwgMCwgMSkgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoSCwgVywgQykgLT4gKEMsIEgsIFcpLCBhIHZpZXcK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhcnJheSBiYXNpY3MuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgbm9ybWFsaXplX2ltYWdlKGltZzogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBpbWcuYXN0eXBlKG5wLmZsb2F0MzIpIC8gbnAuZmxvYXQzMigyNTUuMCkgICAgICAgIyBhc3R5cGUgY29waWVzOyBmbG9hdDMyIGtlcHQKCgpkZWYgbWF0bGFiX3Jlc2hhcGUoeDogbnAubmRhcnJheSwgc2hhcGU6IHR1cGxlW2ludCwgLi4uXSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5yZXNoYXBlKHgsIHNoYXBlKQoKCmRlZiBtYXRsYWJfY29sb24oQTogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBBLnJhdmVsKG9yZGVyPSJGIikKCgpkZWYgdG9fY29sdW1uKHY6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICBpZiB2Lm5kaW0gIT0gMToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYiZXhwZWN0ZWQgYSAxLUQgYXJyYXksIGdvdCBzaGFwZSB7di5zaGFwZX0iKQogICAgcmV0dXJuIHZbOiwgTm9uZV0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAobiwgMSkKCgpkZWYgYmF0Y2hfZmxhdHRlbih4OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIHgucmVzaGFwZSh4LnNoYXBlWzBdLCBpbnQobnAucHJvZCh4LnNoYXBlWzE6XSkpKSAgIyAtMSBmYWlscyB3aGVuIEIgPT0gMAoKCmRlZiBjaGFubmVsc19sYXN0X3RvX2ZpcnN0KGltZzogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBpbWcudHJhbnNwb3NlKDIsIDAsIDEpICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKEgsIFcsIEMpIC0+IChDLCBILCBXKSwgYSB2aWV3Cg==",
+   "witness": "bWF0bGFiX3Jlc2hhcGUobnAuYXJhbmdlKDYpLCAoMiwgMykpLnRvbGlzdCgpCg==",
+   "diff": [
+    {
+     "correct": [
+      "    return np.reshape(x, shape, order=\"F\")"
+     ],
+     "buggy": [
+      "    return np.reshape(x, shape)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/array-basics/copies",
+   "kind": "hunt",
+   "exercise": "Array basics",
+   "function": "channels_last_to_first",
+   "code": "def channels_last_to_first(img: np.ndarray) -> np.ndarray:\n    \"\"\"(H, W, C) -> (C, H, W), as PyTorch expects images. Return a VIEW (no copy).\"\"\"\n    return np.ascontiguousarray(img.transpose(2, 0, 1))",
+   "others": [
+    {
+     "signature": "def normalize_image(img: np.ndarray) -> np.ndarray:",
+     "summary": "uint8 image (any shape) with values 0..255 -> float32 array in [0, 1]."
+    },
+    {
+     "signature": "def matlab_reshape(x: np.ndarray, shape: tuple[int, ...]) -> np.ndarray:",
+     "summary": "Reshape exactly like MATLAB's reshape(x, shape) does (column-major)."
+    },
+    {
+     "signature": "def matlab_colon(A: np.ndarray) -> np.ndarray:",
+     "summary": "The NumPy version of MATLAB's A(:) as a 1-D array (column by column)."
+    },
+    {
+     "signature": "def to_column(v: np.ndarray) -> np.ndarray:",
+     "summary": "(n,) -> (n, 1). Raise ValueError if v is not 1-D."
+    },
+    {
+     "signature": "def batch_flatten(x: np.ndarray) -> np.ndarray:",
+     "summary": "(B, d1, d2, ...) -> (B, d1 * d2 * ...). Do not copy the data when x is"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhcnJheSBiYXNpY3MuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgbm9ybWFsaXplX2ltYWdlKGltZzogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBpbWcuYXN0eXBlKG5wLmZsb2F0MzIpIC8gbnAuZmxvYXQzMigyNTUuMCkgICAgICAgIyBhc3R5cGUgY29waWVzOyBmbG9hdDMyIGtlcHQKCgpkZWYgbWF0bGFiX3Jlc2hhcGUoeDogbnAubmRhcnJheSwgc2hhcGU6IHR1cGxlW2ludCwgLi4uXSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5yZXNoYXBlKHgsIHNoYXBlLCBvcmRlcj0iRiIpCgoKZGVmIG1hdGxhYl9jb2xvbihBOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIEEucmF2ZWwob3JkZXI9IkYiKQoKCmRlZiB0b19jb2x1bW4odjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIGlmIHYubmRpbSAhPSAxOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJleHBlY3RlZCBhIDEtRCBhcnJheSwgZ290IHNoYXBlIHt2LnNoYXBlfSIpCiAgICByZXR1cm4gdls6LCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChuLCAxKQoKCmRlZiBiYXRjaF9mbGF0dGVuKHg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4geC5yZXNoYXBlKHguc2hhcGVbMF0sIGludChucC5wcm9kKHguc2hhcGVbMTpdKSkpICAjIC0xIGZhaWxzIHdoZW4gQiA9PSAwCgoKZGVmIGNoYW5uZWxzX2xhc3RfdG9fZmlyc3QoaW1nOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIGltZy50cmFuc3Bvc2UoMiwgMCwgMSkgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoSCwgVywgQykgLT4gKEMsIEgsIFcpLCBhIHZpZXcK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhcnJheSBiYXNpY3MuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgbm9ybWFsaXplX2ltYWdlKGltZzogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBpbWcuYXN0eXBlKG5wLmZsb2F0MzIpIC8gbnAuZmxvYXQzMigyNTUuMCkgICAgICAgIyBhc3R5cGUgY29waWVzOyBmbG9hdDMyIGtlcHQKCgpkZWYgbWF0bGFiX3Jlc2hhcGUoeDogbnAubmRhcnJheSwgc2hhcGU6IHR1cGxlW2ludCwgLi4uXSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5yZXNoYXBlKHgsIHNoYXBlLCBvcmRlcj0iRiIpCgoKZGVmIG1hdGxhYl9jb2xvbihBOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIEEucmF2ZWwob3JkZXI9IkYiKQoKCmRlZiB0b19jb2x1bW4odjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIGlmIHYubmRpbSAhPSAxOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJleHBlY3RlZCBhIDEtRCBhcnJheSwgZ290IHNoYXBlIHt2LnNoYXBlfSIpCiAgICByZXR1cm4gdls6LCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChuLCAxKQoKCmRlZiBiYXRjaF9mbGF0dGVuKHg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4geC5yZXNoYXBlKHguc2hhcGVbMF0sIGludChucC5wcm9kKHguc2hhcGVbMTpdKSkpICAjIC0xIGZhaWxzIHdoZW4gQiA9PSAwCgoKZGVmIGNoYW5uZWxzX2xhc3RfdG9fZmlyc3QoaW1nOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIG5wLmFzY29udGlndW91c2FycmF5KGltZy50cmFuc3Bvc2UoMiwgMCwgMSkpCg==",
+   "witness": "aW1nID0gbnAuemVyb3MoKDIsIDMsIDQpKQpib29sKG5wLnNoYXJlc19tZW1vcnkoaW1nLCBjaGFubmVsc19sYXN0X3RvX2ZpcnN0KGltZykpKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    return img.transpose(2, 0, 1)                            # (H, W, C) -> (C, H, W), a view"
+     ],
+     "buggy": [
+      "    return np.ascontiguousarray(img.transpose(2, 0, 1))"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/indexing/clips-in-place",
+   "kind": "hunt",
+   "exercise": "Indexing",
+   "function": "clip_outliers",
+   "code": "def clip_outliers(x: np.ndarray, k: float = 3.0) -> np.ndarray:\n    \"\"\"Return a NEW array in which values below mean - k*std are set to that\n    bound and values above mean + k*std are set to that bound (mean and std\n    over the whole array, np.std with its default ddof=0). x must not change.\n    \"\"\"\n    mu, sd = x.mean(), x.std()\n    np.clip(x, mu - k * sd, mu + k * sd, out=x)\n    return x",
+   "others": [
+    {
+     "signature": "def relu_(x: np.ndarray) -> None:",
+     "summary": "IN PLACE: set the negative entries of x to 0 (the trailing underscore"
+    },
+    {
+     "signature": "def gather_rows(logits: np.ndarray, labels: np.ndarray) -> np.ndarray:",
+     "summary": "logits (N, C), labels (N,) int -> (N,): logits[i, labels[i]] for every i."
+    },
+    {
+     "signature": "def count_occurrences(idx: np.ndarray, n: int) -> np.ndarray:",
+     "summary": "counts (n,) int: how many times each value 0..n-1 appears in idx."
+    },
+    {
+     "signature": "def top_rows(X: np.ndarray, scores: np.ndarray, k: int) -> np.ndarray:",
+     "summary": "Rows of X (N, D) with the k highest scores (N,), highest first -> (k, D)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBpbmRleGluZy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBjbGlwX291dGxpZXJzKHg6IG5wLm5kYXJyYXksIGs6IGZsb2F0ID0gMy4wKSAtPiBucC5uZGFycmF5OgogICAgbXUsIHNkID0geC5tZWFuKCksIHguc3RkKCkKICAgIHJldHVybiBucC5jbGlwKHgsIG11IC0gayAqIHNkLCBtdSArIGsgKiBzZCkgICAgICAgICMgbnAuY2xpcCByZXR1cm5zIGEgbmV3IGFycmF5CgoKZGVmIHJlbHVfKHg6IG5wLm5kYXJyYXkpIC0+IE5vbmU6CiAgICB4W3ggPCAwXSA9IDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIG1hc2tlZCBhc3NpZ25tZW50IHdyaXRlcyBpbiBwbGFjZQoKCmRlZiBnYXRoZXJfcm93cyhsb2dpdHM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBsb2dpdHNbbnAuYXJhbmdlKGxvZ2l0cy5zaGFwZVswXSksIGxhYmVsc10gICAjIChOLCkKCgpkZWYgY291bnRfb2NjdXJyZW5jZXMoaWR4OiBucC5uZGFycmF5LCBuOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuYmluY291bnQoaWR4LCBtaW5sZW5ndGg9bikgICAgICAgICAgICAgICMgb3I6IG5wLmFkZC5hdChjb3VudHMsIGlkeCwgMSkKCgpkZWYgdG9wX3Jvd3MoWDogbnAubmRhcnJheSwgc2NvcmVzOiBucC5uZGFycmF5LCBrOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICBvcmRlciA9IG5wLmFyZ3NvcnQoLXNjb3Jlcywga2luZD0ic3RhYmxlIikgICAgICAgICMgc3RhYmxlOiBlYXJsaWVyIHJvd3Mgd2luIHRpZXMKICAgIHJldHVybiBYW29yZGVyWzprXV0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3B5Cg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBpbmRleGluZy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBjbGlwX291dGxpZXJzKHg6IG5wLm5kYXJyYXksIGs6IGZsb2F0ID0gMy4wKSAtPiBucC5uZGFycmF5OgogICAgbXUsIHNkID0geC5tZWFuKCksIHguc3RkKCkKICAgIG5wLmNsaXAoeCwgbXUgLSBrICogc2QsIG11ICsgayAqIHNkLCBvdXQ9eCkKICAgIHJldHVybiB4CgoKZGVmIHJlbHVfKHg6IG5wLm5kYXJyYXkpIC0+IE5vbmU6CiAgICB4W3ggPCAwXSA9IDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIG1hc2tlZCBhc3NpZ25tZW50IHdyaXRlcyBpbiBwbGFjZQoKCmRlZiBnYXRoZXJfcm93cyhsb2dpdHM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBsb2dpdHNbbnAuYXJhbmdlKGxvZ2l0cy5zaGFwZVswXSksIGxhYmVsc10gICAjIChOLCkKCgpkZWYgY291bnRfb2NjdXJyZW5jZXMoaWR4OiBucC5uZGFycmF5LCBuOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuYmluY291bnQoaWR4LCBtaW5sZW5ndGg9bikgICAgICAgICAgICAgICMgb3I6IG5wLmFkZC5hdChjb3VudHMsIGlkeCwgMSkKCgpkZWYgdG9wX3Jvd3MoWDogbnAubmRhcnJheSwgc2NvcmVzOiBucC5uZGFycmF5LCBrOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICBvcmRlciA9IG5wLmFyZ3NvcnQoLXNjb3Jlcywga2luZD0ic3RhYmxlIikgICAgICAgICMgc3RhYmxlOiBlYXJsaWVyIHJvd3Mgd2luIHRpZXMKICAgIHJldHVybiBYW29yZGVyWzprXV0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3B5Cg==",
+   "witness": "eCA9IG5wLmFycmF5KFswLjAsIDAuMCwgMC4wLCAwLjAsIDEwMC4wXSkKY2xpcF9vdXRsaWVycyh4LCBrPTEuMCkKeC50b2xpc3QoKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    return np.clip(x, mu - k * sd, mu + k * sd)        # np.clip returns a new array"
+     ],
+     "buggy": [
+      "    np.clip(x, mu - k * sd, mu + k * sd, out=x)",
+      "    return x"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/indexing/repeats-not-counted",
+   "kind": "hunt",
+   "exercise": "Indexing",
+   "function": "count_occurrences",
+   "code": "def count_occurrences(idx: np.ndarray, n: int) -> np.ndarray:\n    \"\"\"counts (n,) int: how many times each value 0..n-1 appears in idx.\n    Duplicates must be counted: count_occurrences(np.array([0, 0, 2]), 3) -> [2, 0, 1].\n    (counts[idx] += 1 does NOT do that - see ex501 q14.)\"\"\"\n    counts = np.zeros(n, dtype=int)\n    counts[idx] += 1\n    return counts",
+   "others": [
+    {
+     "signature": "def clip_outliers(x: np.ndarray, k: float = 3.0) -> np.ndarray:",
+     "summary": "Return a NEW array in which values below mean - k*std are set to that"
+    },
+    {
+     "signature": "def relu_(x: np.ndarray) -> None:",
+     "summary": "IN PLACE: set the negative entries of x to 0 (the trailing underscore"
+    },
+    {
+     "signature": "def gather_rows(logits: np.ndarray, labels: np.ndarray) -> np.ndarray:",
+     "summary": "logits (N, C), labels (N,) int -> (N,): logits[i, labels[i]] for every i."
+    },
+    {
+     "signature": "def top_rows(X: np.ndarray, scores: np.ndarray, k: int) -> np.ndarray:",
+     "summary": "Rows of X (N, D) with the k highest scores (N,), highest first -> (k, D)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBpbmRleGluZy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBjbGlwX291dGxpZXJzKHg6IG5wLm5kYXJyYXksIGs6IGZsb2F0ID0gMy4wKSAtPiBucC5uZGFycmF5OgogICAgbXUsIHNkID0geC5tZWFuKCksIHguc3RkKCkKICAgIHJldHVybiBucC5jbGlwKHgsIG11IC0gayAqIHNkLCBtdSArIGsgKiBzZCkgICAgICAgICMgbnAuY2xpcCByZXR1cm5zIGEgbmV3IGFycmF5CgoKZGVmIHJlbHVfKHg6IG5wLm5kYXJyYXkpIC0+IE5vbmU6CiAgICB4W3ggPCAwXSA9IDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIG1hc2tlZCBhc3NpZ25tZW50IHdyaXRlcyBpbiBwbGFjZQoKCmRlZiBnYXRoZXJfcm93cyhsb2dpdHM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBsb2dpdHNbbnAuYXJhbmdlKGxvZ2l0cy5zaGFwZVswXSksIGxhYmVsc10gICAjIChOLCkKCgpkZWYgY291bnRfb2NjdXJyZW5jZXMoaWR4OiBucC5uZGFycmF5LCBuOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuYmluY291bnQoaWR4LCBtaW5sZW5ndGg9bikgICAgICAgICAgICAgICMgb3I6IG5wLmFkZC5hdChjb3VudHMsIGlkeCwgMSkKCgpkZWYgdG9wX3Jvd3MoWDogbnAubmRhcnJheSwgc2NvcmVzOiBucC5uZGFycmF5LCBrOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICBvcmRlciA9IG5wLmFyZ3NvcnQoLXNjb3Jlcywga2luZD0ic3RhYmxlIikgICAgICAgICMgc3RhYmxlOiBlYXJsaWVyIHJvd3Mgd2luIHRpZXMKICAgIHJldHVybiBYW29yZGVyWzprXV0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3B5Cg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBpbmRleGluZy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBjbGlwX291dGxpZXJzKHg6IG5wLm5kYXJyYXksIGs6IGZsb2F0ID0gMy4wKSAtPiBucC5uZGFycmF5OgogICAgbXUsIHNkID0geC5tZWFuKCksIHguc3RkKCkKICAgIHJldHVybiBucC5jbGlwKHgsIG11IC0gayAqIHNkLCBtdSArIGsgKiBzZCkgICAgICAgICMgbnAuY2xpcCByZXR1cm5zIGEgbmV3IGFycmF5CgoKZGVmIHJlbHVfKHg6IG5wLm5kYXJyYXkpIC0+IE5vbmU6CiAgICB4W3ggPCAwXSA9IDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIG1hc2tlZCBhc3NpZ25tZW50IHdyaXRlcyBpbiBwbGFjZQoKCmRlZiBnYXRoZXJfcm93cyhsb2dpdHM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBsb2dpdHNbbnAuYXJhbmdlKGxvZ2l0cy5zaGFwZVswXSksIGxhYmVsc10gICAjIChOLCkKCgpkZWYgY291bnRfb2NjdXJyZW5jZXMoaWR4OiBucC5uZGFycmF5LCBuOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICBjb3VudHMgPSBucC56ZXJvcyhuLCBkdHlwZT1pbnQpCiAgICBjb3VudHNbaWR4XSArPSAxCiAgICByZXR1cm4gY291bnRzCgoKZGVmIHRvcF9yb3dzKFg6IG5wLm5kYXJyYXksIHNjb3JlczogbnAubmRhcnJheSwgazogaW50KSAtPiBucC5uZGFycmF5OgogICAgb3JkZXIgPSBucC5hcmdzb3J0KC1zY29yZXMsIGtpbmQ9InN0YWJsZSIpICAgICAgICAjIHN0YWJsZTogZWFybGllciByb3dzIHdpbiB0aWVzCiAgICByZXR1cm4gWFtvcmRlcls6a11dICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgZmFuY3kgaW5kZXhpbmcgLT4gY29weQo=",
+   "witness": "Y291bnRfb2NjdXJyZW5jZXMobnAuYXJyYXkoWzAsIDAsIDJdKSwgMykudG9saXN0KCkK",
+   "diff": [
+    {
+     "correct": [
+      "    return np.bincount(idx, minlength=n)              # or: np.add.at(counts, idx, 1)"
+     ],
+     "buggy": [
+      "    counts = np.zeros(n, dtype=int)",
+      "    counts[idx] += 1",
+      "    return counts"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/indexing/unstable-order",
+   "kind": "hunt",
+   "exercise": "Indexing",
+   "function": "top_rows",
+   "code": "def top_rows(X: np.ndarray, scores: np.ndarray, k: int) -> np.ndarray:\n    \"\"\"Rows of X (N, D) with the k highest scores (N,), highest first -> (k, D).\n    Ties: the row that comes first in X wins. The result must be a copy.\"\"\"\n    order = np.argsort(scores)[::-1]\n    return X[order[:k]]",
+   "others": [
+    {
+     "signature": "def clip_outliers(x: np.ndarray, k: float = 3.0) -> np.ndarray:",
+     "summary": "Return a NEW array in which values below mean - k*std are set to that"
+    },
+    {
+     "signature": "def relu_(x: np.ndarray) -> None:",
+     "summary": "IN PLACE: set the negative entries of x to 0 (the trailing underscore"
+    },
+    {
+     "signature": "def gather_rows(logits: np.ndarray, labels: np.ndarray) -> np.ndarray:",
+     "summary": "logits (N, C), labels (N,) int -> (N,): logits[i, labels[i]] for every i."
+    },
+    {
+     "signature": "def count_occurrences(idx: np.ndarray, n: int) -> np.ndarray:",
+     "summary": "counts (n,) int: how many times each value 0..n-1 appears in idx."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBpbmRleGluZy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBjbGlwX291dGxpZXJzKHg6IG5wLm5kYXJyYXksIGs6IGZsb2F0ID0gMy4wKSAtPiBucC5uZGFycmF5OgogICAgbXUsIHNkID0geC5tZWFuKCksIHguc3RkKCkKICAgIHJldHVybiBucC5jbGlwKHgsIG11IC0gayAqIHNkLCBtdSArIGsgKiBzZCkgICAgICAgICMgbnAuY2xpcCByZXR1cm5zIGEgbmV3IGFycmF5CgoKZGVmIHJlbHVfKHg6IG5wLm5kYXJyYXkpIC0+IE5vbmU6CiAgICB4W3ggPCAwXSA9IDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIG1hc2tlZCBhc3NpZ25tZW50IHdyaXRlcyBpbiBwbGFjZQoKCmRlZiBnYXRoZXJfcm93cyhsb2dpdHM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBsb2dpdHNbbnAuYXJhbmdlKGxvZ2l0cy5zaGFwZVswXSksIGxhYmVsc10gICAjIChOLCkKCgpkZWYgY291bnRfb2NjdXJyZW5jZXMoaWR4OiBucC5uZGFycmF5LCBuOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuYmluY291bnQoaWR4LCBtaW5sZW5ndGg9bikgICAgICAgICAgICAgICMgb3I6IG5wLmFkZC5hdChjb3VudHMsIGlkeCwgMSkKCgpkZWYgdG9wX3Jvd3MoWDogbnAubmRhcnJheSwgc2NvcmVzOiBucC5uZGFycmF5LCBrOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICBvcmRlciA9IG5wLmFyZ3NvcnQoLXNjb3Jlcywga2luZD0ic3RhYmxlIikgICAgICAgICMgc3RhYmxlOiBlYXJsaWVyIHJvd3Mgd2luIHRpZXMKICAgIHJldHVybiBYW29yZGVyWzprXV0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3B5Cg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBpbmRleGluZy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBjbGlwX291dGxpZXJzKHg6IG5wLm5kYXJyYXksIGs6IGZsb2F0ID0gMy4wKSAtPiBucC5uZGFycmF5OgogICAgbXUsIHNkID0geC5tZWFuKCksIHguc3RkKCkKICAgIHJldHVybiBucC5jbGlwKHgsIG11IC0gayAqIHNkLCBtdSArIGsgKiBzZCkgICAgICAgICMgbnAuY2xpcCByZXR1cm5zIGEgbmV3IGFycmF5CgoKZGVmIHJlbHVfKHg6IG5wLm5kYXJyYXkpIC0+IE5vbmU6CiAgICB4W3ggPCAwXSA9IDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIG1hc2tlZCBhc3NpZ25tZW50IHdyaXRlcyBpbiBwbGFjZQoKCmRlZiBnYXRoZXJfcm93cyhsb2dpdHM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBsb2dpdHNbbnAuYXJhbmdlKGxvZ2l0cy5zaGFwZVswXSksIGxhYmVsc10gICAjIChOLCkKCgpkZWYgY291bnRfb2NjdXJyZW5jZXMoaWR4OiBucC5uZGFycmF5LCBuOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuYmluY291bnQoaWR4LCBtaW5sZW5ndGg9bikgICAgICAgICAgICAgICMgb3I6IG5wLmFkZC5hdChjb3VudHMsIGlkeCwgMSkKCgpkZWYgdG9wX3Jvd3MoWDogbnAubmRhcnJheSwgc2NvcmVzOiBucC5uZGFycmF5LCBrOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICBvcmRlciA9IG5wLmFyZ3NvcnQoc2NvcmVzKVs6Oi0xXQogICAgcmV0dXJuIFhbb3JkZXJbOmtdXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIGZhbmN5IGluZGV4aW5nIC0+IGNvcHkK",
+   "witness": "dG9wX3Jvd3MobnAuYXJyYXkoW1sxXSwgWzJdLCBbM11dKSwgbnAuYXJyYXkoWzUuMCwgNS4wLCAxLjBdKSwgMSkudG9saXN0KCkK",
+   "diff": [
+    {
+     "correct": [
+      "    order = np.argsort(-scores, kind=\"stable\")        # stable: earlier rows win ties"
+     ],
+     "buggy": [
+      "    order = np.argsort(scores)[::-1]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/broadcasting/row-statistics",
+   "kind": "hunt",
+   "exercise": "Broadcasting",
+   "function": "standardize_columns",
+   "code": "def standardize_columns(X: np.ndarray, eps: float = 1e-8) -> np.ndarray:\n    \"\"\"X (N, D) -> each column with mean 0 and std 1: (X - mean) / (std + eps).\n    Statistics per column, np.std with ddof=0.\"\"\"\n    return (X - X.mean(axis=1, keepdims=True)) / (X.std(axis=1, keepdims=True) + eps)",
+   "others": [
+    {
+     "signature": "def normalize_rows(X: np.ndarray, eps: float = 1e-12) -> np.ndarray:",
+     "summary": "X (N, D) -> each row divided by its L2 norm, so every row has norm 1."
+    },
+    {
+     "signature": "def subtract_channel_mean(images: np.ndarray, mean: np.ndarray) -> np.ndarray:",
+     "summary": "images (B, C, H, W), mean (C,) -> images - mean for each channel."
+    },
+    {
+     "signature": "def outer_difference(a: np.ndarray, b: np.ndarray) -> np.ndarray:",
+     "summary": "a (N,), b (M,) -> (N, M) with out[i, j] = a[i] - b[j]."
+    },
+    {
+     "signature": "def value_loss(values: np.ndarray, returns: np.ndarray) -> float:",
+     "summary": "Mean squared error between a critic's values and the returns."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBicm9hZGNhc3RpbmcuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgc3RhbmRhcmRpemVfY29sdW1ucyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtOCkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiAoWCAtIFgubWVhbihheGlzPTApKSAvIChYLnN0ZChheGlzPTApICsgZXBzKSAgICAgICAgICAgICMgKE4sIEQpIC0gKEQsKQoKCmRlZiBub3JtYWxpemVfcm93cyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtMTIpIC0+IG5wLm5kYXJyYXk6CiAgICBub3JtcyA9IG5wLmxpbmFsZy5ub3JtKFgsIGF4aXM9MSwga2VlcGRpbXM9VHJ1ZSkgICAgICAgICAgICAgICAgICMgKE4sIDEpCiAgICByZXR1cm4gWCAvIG5wLm1heGltdW0obm9ybXMsIGVwcykgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sIEQpIC8gKE4sIDEpCgoKZGVmIHN1YnRyYWN0X2NoYW5uZWxfbWVhbihpbWFnZXM6IG5wLm5kYXJyYXksIG1lYW46IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gaW1hZ2VzIC0gbWVhbls6LCBOb25lLCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKEIsIEMsIEgsIFcpIC0gKEMsIDEsIDEpCgoKZGVmIG91dGVyX2RpZmZlcmVuY2UoYTogbnAubmRhcnJheSwgYjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBhWzosIE5vbmVdIC0gYltOb25lLCA6XSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgMSkgLSAoMSwgTSkKCgpkZWYgdmFsdWVfbG9zcyh2YWx1ZXM6IG5wLm5kYXJyYXksIHJldHVybnM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgdiA9IHZhbHVlcy5yZXNoYXBlKC0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCAxKSAtPiAoQiwpCiAgICBpZiB2LnNoYXBlICE9IHJldHVybnMuc2hhcGU6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmInZhbHVlcyB7dmFsdWVzLnNoYXBlfSBhbmQgcmV0dXJucyB7cmV0dXJucy5zaGFwZX0gZG8gbm90IG1hdGNoIikKICAgIHJldHVybiBmbG9hdCgoKHYgLSByZXR1cm5zKSAqKiAyKS5tZWFuKCkpCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBicm9hZGNhc3RpbmcuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgc3RhbmRhcmRpemVfY29sdW1ucyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtOCkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiAoWCAtIFgubWVhbihheGlzPTEsIGtlZXBkaW1zPVRydWUpKSAvIChYLnN0ZChheGlzPTEsIGtlZXBkaW1zPVRydWUpICsgZXBzKQoKCmRlZiBub3JtYWxpemVfcm93cyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtMTIpIC0+IG5wLm5kYXJyYXk6CiAgICBub3JtcyA9IG5wLmxpbmFsZy5ub3JtKFgsIGF4aXM9MSwga2VlcGRpbXM9VHJ1ZSkgICAgICAgICAgICAgICAgICMgKE4sIDEpCiAgICByZXR1cm4gWCAvIG5wLm1heGltdW0obm9ybXMsIGVwcykgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sIEQpIC8gKE4sIDEpCgoKZGVmIHN1YnRyYWN0X2NoYW5uZWxfbWVhbihpbWFnZXM6IG5wLm5kYXJyYXksIG1lYW46IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gaW1hZ2VzIC0gbWVhbls6LCBOb25lLCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKEIsIEMsIEgsIFcpIC0gKEMsIDEsIDEpCgoKZGVmIG91dGVyX2RpZmZlcmVuY2UoYTogbnAubmRhcnJheSwgYjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBhWzosIE5vbmVdIC0gYltOb25lLCA6XSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgMSkgLSAoMSwgTSkKCgpkZWYgdmFsdWVfbG9zcyh2YWx1ZXM6IG5wLm5kYXJyYXksIHJldHVybnM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgdiA9IHZhbHVlcy5yZXNoYXBlKC0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCAxKSAtPiAoQiwpCiAgICBpZiB2LnNoYXBlICE9IHJldHVybnMuc2hhcGU6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmInZhbHVlcyB7dmFsdWVzLnNoYXBlfSBhbmQgcmV0dXJucyB7cmV0dXJucy5zaGFwZX0gZG8gbm90IG1hdGNoIikKICAgIHJldHVybiBmbG9hdCgoKHYgLSByZXR1cm5zKSAqKiAyKS5tZWFuKCkpCg==",
+   "witness": "c3RhbmRhcmRpemVfY29sdW1ucyhucC5hcnJheShbWzEuMCwgMi4wXSwgWzMuMCwgNi4wXV0pKS5yb3VuZCgzKS50b2xpc3QoKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    return (X - X.mean(axis=0)) / (X.std(axis=0) + eps)            # (N, D) - (D,)"
+     ],
+     "buggy": [
+      "    return (X - X.mean(axis=1, keepdims=True)) / (X.std(axis=1, keepdims=True) + eps)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/broadcasting/wrong-axis",
+   "kind": "hunt",
+   "exercise": "Broadcasting",
+   "function": "subtract_channel_mean",
+   "code": "def subtract_channel_mean(images: np.ndarray, mean: np.ndarray) -> np.ndarray:\n    \"\"\"images (B, C, H, W), mean (C,) -> images - mean for each channel.\n    Careful: (B, C, H, W) - (C,) aligns (C,) with W, not with C.\"\"\"\n    return images - mean",
+   "others": [
+    {
+     "signature": "def standardize_columns(X: np.ndarray, eps: float = 1e-8) -> np.ndarray:",
+     "summary": "X (N, D) -> each column with mean 0 and std 1: (X - mean) / (std + eps)."
+    },
+    {
+     "signature": "def normalize_rows(X: np.ndarray, eps: float = 1e-12) -> np.ndarray:",
+     "summary": "X (N, D) -> each row divided by its L2 norm, so every row has norm 1."
+    },
+    {
+     "signature": "def outer_difference(a: np.ndarray, b: np.ndarray) -> np.ndarray:",
+     "summary": "a (N,), b (M,) -> (N, M) with out[i, j] = a[i] - b[j]."
+    },
+    {
+     "signature": "def value_loss(values: np.ndarray, returns: np.ndarray) -> float:",
+     "summary": "Mean squared error between a critic's values and the returns."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBicm9hZGNhc3RpbmcuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgc3RhbmRhcmRpemVfY29sdW1ucyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtOCkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiAoWCAtIFgubWVhbihheGlzPTApKSAvIChYLnN0ZChheGlzPTApICsgZXBzKSAgICAgICAgICAgICMgKE4sIEQpIC0gKEQsKQoKCmRlZiBub3JtYWxpemVfcm93cyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtMTIpIC0+IG5wLm5kYXJyYXk6CiAgICBub3JtcyA9IG5wLmxpbmFsZy5ub3JtKFgsIGF4aXM9MSwga2VlcGRpbXM9VHJ1ZSkgICAgICAgICAgICAgICAgICMgKE4sIDEpCiAgICByZXR1cm4gWCAvIG5wLm1heGltdW0obm9ybXMsIGVwcykgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sIEQpIC8gKE4sIDEpCgoKZGVmIHN1YnRyYWN0X2NoYW5uZWxfbWVhbihpbWFnZXM6IG5wLm5kYXJyYXksIG1lYW46IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gaW1hZ2VzIC0gbWVhbls6LCBOb25lLCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKEIsIEMsIEgsIFcpIC0gKEMsIDEsIDEpCgoKZGVmIG91dGVyX2RpZmZlcmVuY2UoYTogbnAubmRhcnJheSwgYjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBhWzosIE5vbmVdIC0gYltOb25lLCA6XSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgMSkgLSAoMSwgTSkKCgpkZWYgdmFsdWVfbG9zcyh2YWx1ZXM6IG5wLm5kYXJyYXksIHJldHVybnM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgdiA9IHZhbHVlcy5yZXNoYXBlKC0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCAxKSAtPiAoQiwpCiAgICBpZiB2LnNoYXBlICE9IHJldHVybnMuc2hhcGU6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmInZhbHVlcyB7dmFsdWVzLnNoYXBlfSBhbmQgcmV0dXJucyB7cmV0dXJucy5zaGFwZX0gZG8gbm90IG1hdGNoIikKICAgIHJldHVybiBmbG9hdCgoKHYgLSByZXR1cm5zKSAqKiAyKS5tZWFuKCkpCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBicm9hZGNhc3RpbmcuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgc3RhbmRhcmRpemVfY29sdW1ucyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtOCkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiAoWCAtIFgubWVhbihheGlzPTApKSAvIChYLnN0ZChheGlzPTApICsgZXBzKSAgICAgICAgICAgICMgKE4sIEQpIC0gKEQsKQoKCmRlZiBub3JtYWxpemVfcm93cyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtMTIpIC0+IG5wLm5kYXJyYXk6CiAgICBub3JtcyA9IG5wLmxpbmFsZy5ub3JtKFgsIGF4aXM9MSwga2VlcGRpbXM9VHJ1ZSkgICAgICAgICAgICAgICAgICMgKE4sIDEpCiAgICByZXR1cm4gWCAvIG5wLm1heGltdW0obm9ybXMsIGVwcykgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sIEQpIC8gKE4sIDEpCgoKZGVmIHN1YnRyYWN0X2NoYW5uZWxfbWVhbihpbWFnZXM6IG5wLm5kYXJyYXksIG1lYW46IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gaW1hZ2VzIC0gbWVhbgoKCmRlZiBvdXRlcl9kaWZmZXJlbmNlKGE6IG5wLm5kYXJyYXksIGI6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gYVs6LCBOb25lXSAtIGJbTm9uZSwgOl0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sIDEpIC0gKDEsIE0pCgoKZGVmIHZhbHVlX2xvc3ModmFsdWVzOiBucC5uZGFycmF5LCByZXR1cm5zOiBucC5uZGFycmF5KSAtPiBmbG9hdDoKICAgIHYgPSB2YWx1ZXMucmVzaGFwZSgtMSkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoQiwgMSkgLT4gKEIsKQogICAgaWYgdi5zaGFwZSAhPSByZXR1cm5zLnNoYXBlOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJ2YWx1ZXMge3ZhbHVlcy5zaGFwZX0gYW5kIHJldHVybnMge3JldHVybnMuc2hhcGV9IGRvIG5vdCBtYXRjaCIpCiAgICByZXR1cm4gZmxvYXQoKCh2IC0gcmV0dXJucykgKiogMikubWVhbigpKQo=",
+   "witness": "c3VidHJhY3RfY2hhbm5lbF9tZWFuKG5wLm9uZXMoKDEsIDIsIDEsIDIpKSwgbnAuYXJyYXkoWzEuMCwgMC4wXSkpLnRvbGlzdCgpCg==",
+   "diff": [
+    {
+     "correct": [
+      "    return images - mean[:, None, None]                              # (B, C, H, W) - (C, 1, 1)"
+     ],
+     "buggy": [
+      "    return images - mean"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/broadcasting/silent-broadcast",
+   "kind": "hunt",
+   "exercise": "Broadcasting",
+   "function": "value_loss",
+   "code": "def value_loss(values: np.ndarray, returns: np.ndarray) -> float:\n    \"\"\"Mean squared error between a critic's values and the returns.\n\n    values come from a network with shape (B, 1); returns have shape (B,).\n    The correct answer pairs values[i] with returns[i]. Avoid the silent\n    (B, B) broadcasting bug, and raise ValueError if the batch sizes differ.\n    \"\"\"\n    v = values\n    if v.shape[0] != returns.shape[0]:\n        raise ValueError(f\"values {values.shape} and returns {returns.shape} do not match\")\n    return float(((v - returns) ** 2).mean())",
+   "others": [
+    {
+     "signature": "def standardize_columns(X: np.ndarray, eps: float = 1e-8) -> np.ndarray:",
+     "summary": "X (N, D) -> each column with mean 0 and std 1: (X - mean) / (std + eps)."
+    },
+    {
+     "signature": "def normalize_rows(X: np.ndarray, eps: float = 1e-12) -> np.ndarray:",
+     "summary": "X (N, D) -> each row divided by its L2 norm, so every row has norm 1."
+    },
+    {
+     "signature": "def subtract_channel_mean(images: np.ndarray, mean: np.ndarray) -> np.ndarray:",
+     "summary": "images (B, C, H, W), mean (C,) -> images - mean for each channel."
+    },
+    {
+     "signature": "def outer_difference(a: np.ndarray, b: np.ndarray) -> np.ndarray:",
+     "summary": "a (N,), b (M,) -> (N, M) with out[i, j] = a[i] - b[j]."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBicm9hZGNhc3RpbmcuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgc3RhbmRhcmRpemVfY29sdW1ucyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtOCkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiAoWCAtIFgubWVhbihheGlzPTApKSAvIChYLnN0ZChheGlzPTApICsgZXBzKSAgICAgICAgICAgICMgKE4sIEQpIC0gKEQsKQoKCmRlZiBub3JtYWxpemVfcm93cyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtMTIpIC0+IG5wLm5kYXJyYXk6CiAgICBub3JtcyA9IG5wLmxpbmFsZy5ub3JtKFgsIGF4aXM9MSwga2VlcGRpbXM9VHJ1ZSkgICAgICAgICAgICAgICAgICMgKE4sIDEpCiAgICByZXR1cm4gWCAvIG5wLm1heGltdW0obm9ybXMsIGVwcykgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sIEQpIC8gKE4sIDEpCgoKZGVmIHN1YnRyYWN0X2NoYW5uZWxfbWVhbihpbWFnZXM6IG5wLm5kYXJyYXksIG1lYW46IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gaW1hZ2VzIC0gbWVhbls6LCBOb25lLCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKEIsIEMsIEgsIFcpIC0gKEMsIDEsIDEpCgoKZGVmIG91dGVyX2RpZmZlcmVuY2UoYTogbnAubmRhcnJheSwgYjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBhWzosIE5vbmVdIC0gYltOb25lLCA6XSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgMSkgLSAoMSwgTSkKCgpkZWYgdmFsdWVfbG9zcyh2YWx1ZXM6IG5wLm5kYXJyYXksIHJldHVybnM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgdiA9IHZhbHVlcy5yZXNoYXBlKC0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCAxKSAtPiAoQiwpCiAgICBpZiB2LnNoYXBlICE9IHJldHVybnMuc2hhcGU6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihmInZhbHVlcyB7dmFsdWVzLnNoYXBlfSBhbmQgcmV0dXJucyB7cmV0dXJucy5zaGFwZX0gZG8gbm90IG1hdGNoIikKICAgIHJldHVybiBmbG9hdCgoKHYgLSByZXR1cm5zKSAqKiAyKS5tZWFuKCkpCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBicm9hZGNhc3RpbmcuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgc3RhbmRhcmRpemVfY29sdW1ucyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtOCkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiAoWCAtIFgubWVhbihheGlzPTApKSAvIChYLnN0ZChheGlzPTApICsgZXBzKSAgICAgICAgICAgICMgKE4sIEQpIC0gKEQsKQoKCmRlZiBub3JtYWxpemVfcm93cyhYOiBucC5uZGFycmF5LCBlcHM6IGZsb2F0ID0gMWUtMTIpIC0+IG5wLm5kYXJyYXk6CiAgICBub3JtcyA9IG5wLmxpbmFsZy5ub3JtKFgsIGF4aXM9MSwga2VlcGRpbXM9VHJ1ZSkgICAgICAgICAgICAgICAgICMgKE4sIDEpCiAgICByZXR1cm4gWCAvIG5wLm1heGltdW0obm9ybXMsIGVwcykgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sIEQpIC8gKE4sIDEpCgoKZGVmIHN1YnRyYWN0X2NoYW5uZWxfbWVhbihpbWFnZXM6IG5wLm5kYXJyYXksIG1lYW46IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gaW1hZ2VzIC0gbWVhbls6LCBOb25lLCBOb25lXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKEIsIEMsIEgsIFcpIC0gKEMsIDEsIDEpCgoKZGVmIG91dGVyX2RpZmZlcmVuY2UoYTogbnAubmRhcnJheSwgYjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBhWzosIE5vbmVdIC0gYltOb25lLCA6XSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgMSkgLSAoMSwgTSkKCgpkZWYgdmFsdWVfbG9zcyh2YWx1ZXM6IG5wLm5kYXJyYXksIHJldHVybnM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgdiA9IHZhbHVlcwogICAgaWYgdi5zaGFwZVswXSAhPSByZXR1cm5zLnNoYXBlWzBdOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoZiJ2YWx1ZXMge3ZhbHVlcy5zaGFwZX0gYW5kIHJldHVybnMge3JldHVybnMuc2hhcGV9IGRvIG5vdCBtYXRjaCIpCiAgICByZXR1cm4gZmxvYXQoKCh2IC0gcmV0dXJucykgKiogMikubWVhbigpKQo=",
+   "witness": "dmFsdWVfbG9zcyhucC5hcnJheShbWzEuMF0sIFsyLjBdXSksIG5wLmFycmF5KFsxLjAsIDIuMF0pKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    v = values.reshape(-1)                                           # (B, 1) -> (B,)",
+      "    if v.shape != returns.shape:"
+     ],
+     "buggy": [
+      "    v = values",
+      "    if v.shape[0] != returns.shape[0]:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/reductions/transposed-matrix",
+   "kind": "hunt",
+   "exercise": "Reductions",
+   "function": "confusion_matrix",
+   "code": "def confusion_matrix(preds: np.ndarray, labels: np.ndarray, num_classes: int) -> np.ndarray:\n    \"\"\"(C, C) int matrix: out[t, p] = how many samples have true class t and\n    predicted class p. Hint: one index per pair, t * C + p, then bincount.\"\"\"\n    flat = preds * num_classes + labels\n    return np.bincount(flat, minlength=num_classes * num_classes).reshape(num_classes, num_classes)",
+   "others": [
+    {
+     "signature": "def accuracy(logits: np.ndarray, labels: np.ndarray) -> float:",
+     "summary": "logits (N, C), labels (N,) -> fraction of rows whose argmax equals the label."
+    },
+    {
+     "signature": "def one_hot(labels: np.ndarray, num_classes: int) -> np.ndarray:",
+     "summary": "labels (N,) int -> (N, num_classes) float32 with a single 1 per row."
+    },
+    {
+     "signature": "def per_class_recall(cm: np.ndarray) -> np.ndarray:",
+     "summary": "Recall of each class from a confusion matrix: diagonal / row sum."
+    },
+    {
+     "signature": "def cumulative_reward(rewards: np.ndarray) -> np.ndarray:",
+     "summary": "rewards (T,) -> running total (T,): [1, 0, 2] -> [1, 1, 3]."
+    },
+    {
+     "signature": "def relu_grad(x: np.ndarray) -> np.ndarray:",
+     "summary": "Derivative of ReLU, element-wise: 1.0 where x > 0, else 0.0 (float array)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByZWR1Y3Rpb25zLiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIGFjY3VyYWN5KGxvZ2l0czogbnAubmRhcnJheSwgbGFiZWxzOiBucC5uZGFycmF5KSAtPiBmbG9hdDoKICAgIHJldHVybiBmbG9hdCgobG9naXRzLmFyZ21heChheGlzPTEpID09IGxhYmVscykubWVhbigpKQoKCmRlZiBvbmVfaG90KGxhYmVsczogbnAubmRhcnJheSwgbnVtX2NsYXNzZXM6IGludCkgLT4gbnAubmRhcnJheToKICAgIGlmIGxhYmVscy5zaXplIGFuZCAobGFiZWxzLm1pbigpIDwgMCBvciBsYWJlbHMubWF4KCkgPj0gbnVtX2NsYXNzZXMpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoImxhYmVsIG91dCBvZiByYW5nZSIpCiAgICByZXR1cm4gbnAuZXllKG51bV9jbGFzc2VzLCBkdHlwZT1ucC5mbG9hdDMyKVtsYWJlbHNdICAgICAgICAgICMgKE4sIEMpCgoKZGVmIGNvbmZ1c2lvbl9tYXRyaXgocHJlZHM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSwgbnVtX2NsYXNzZXM6IGludCkgLT4gbnAubmRhcnJheToKICAgIGZsYXQgPSBsYWJlbHMgKiBudW1fY2xhc3NlcyArIHByZWRzICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCkgaW4gWzAsIEMqQykKICAgIHJldHVybiBucC5iaW5jb3VudChmbGF0LCBtaW5sZW5ndGg9bnVtX2NsYXNzZXMgKiBudW1fY2xhc3NlcykucmVzaGFwZShudW1fY2xhc3NlcywgbnVtX2NsYXNzZXMpCgoKZGVmIHBlcl9jbGFzc19yZWNhbGwoY206IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICBzdXBwb3J0ID0gY20uc3VtKGF4aXM9MSkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoQywpCiAgICBvdXQgPSBucC5mdWxsKGNtLnNoYXBlWzBdLCBucC5uYW4pCiAgICBucC5kaXZpZGUobnAuZGlhZyhjbSksIHN1cHBvcnQsIG91dD1vdXQsIHdoZXJlPXN1cHBvcnQgPiAwKQogICAgcmV0dXJuIG91dAoKCmRlZiBjdW11bGF0aXZlX3Jld2FyZChyZXdhcmRzOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIG5wLmN1bXN1bShyZXdhcmRzKQoKCmRlZiByZWx1X2dyYWQoeDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiAoeCA+IDApLmFzdHlwZShmbG9hdCkK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByZWR1Y3Rpb25zLiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIGFjY3VyYWN5KGxvZ2l0czogbnAubmRhcnJheSwgbGFiZWxzOiBucC5uZGFycmF5KSAtPiBmbG9hdDoKICAgIHJldHVybiBmbG9hdCgobG9naXRzLmFyZ21heChheGlzPTEpID09IGxhYmVscykubWVhbigpKQoKCmRlZiBvbmVfaG90KGxhYmVsczogbnAubmRhcnJheSwgbnVtX2NsYXNzZXM6IGludCkgLT4gbnAubmRhcnJheToKICAgIGlmIGxhYmVscy5zaXplIGFuZCAobGFiZWxzLm1pbigpIDwgMCBvciBsYWJlbHMubWF4KCkgPj0gbnVtX2NsYXNzZXMpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoImxhYmVsIG91dCBvZiByYW5nZSIpCiAgICByZXR1cm4gbnAuZXllKG51bV9jbGFzc2VzLCBkdHlwZT1ucC5mbG9hdDMyKVtsYWJlbHNdICAgICAgICAgICMgKE4sIEMpCgoKZGVmIGNvbmZ1c2lvbl9tYXRyaXgocHJlZHM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSwgbnVtX2NsYXNzZXM6IGludCkgLT4gbnAubmRhcnJheToKICAgIGZsYXQgPSBwcmVkcyAqIG51bV9jbGFzc2VzICsgbGFiZWxzICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCkgaW4gWzAsIEMqQykKICAgIHJldHVybiBucC5iaW5jb3VudChmbGF0LCBtaW5sZW5ndGg9bnVtX2NsYXNzZXMgKiBudW1fY2xhc3NlcykucmVzaGFwZShudW1fY2xhc3NlcywgbnVtX2NsYXNzZXMpCgoKZGVmIHBlcl9jbGFzc19yZWNhbGwoY206IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICBzdXBwb3J0ID0gY20uc3VtKGF4aXM9MSkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoQywpCiAgICBvdXQgPSBucC5mdWxsKGNtLnNoYXBlWzBdLCBucC5uYW4pCiAgICBucC5kaXZpZGUobnAuZGlhZyhjbSksIHN1cHBvcnQsIG91dD1vdXQsIHdoZXJlPXN1cHBvcnQgPiAwKQogICAgcmV0dXJuIG91dAoKCmRlZiBjdW11bGF0aXZlX3Jld2FyZChyZXdhcmRzOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIG5wLmN1bXN1bShyZXdhcmRzKQoKCmRlZiByZWx1X2dyYWQoeDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiAoeCA+IDApLmFzdHlwZShmbG9hdCkK",
+   "witness": "Y29uZnVzaW9uX21hdHJpeChucC5hcnJheShbMV0pLCBucC5hcnJheShbMF0pLCAyKS50b2xpc3QoKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    flat = labels * num_classes + preds                             # (N,) in [0, C*C)"
+     ],
+     "buggy": [
+      "    flat = preds * num_classes + labels                             # (N,) in [0, C*C)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/linear-algebra/no-axis",
+   "kind": "hunt",
+   "exercise": "Linear algebra",
+   "function": "cosine_similarity_matrix",
+   "code": "def cosine_similarity_matrix(A: np.ndarray, B: np.ndarray, eps: float = 1e-12) -> np.ndarray:\n    \"\"\"A (N, D), B (M, D) -> (N, M) cosine similarities. A zero row gives 0.\"\"\"\n    An = A / max(float(np.linalg.norm(A)), eps)\n    Bn = B / np.maximum(np.linalg.norm(B, axis=1, keepdims=True), eps)\n    return An @ Bn.T",
+   "others": [
+    {
+     "signature": "def solve_system(A: np.ndarray, b: np.ndarray) -> np.ndarray:",
+     "summary": "Solve A x = b for a square, invertible A. b may be (n,) or (n, k)."
+    },
+    {
+     "signature": "def fit_line(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:",
+     "summary": "Least-squares fit of y = a + b * x. Return (a, b) as Python floats."
+    },
+    {
+     "signature": "def project_onto(v: np.ndarray, U: np.ndarray) -> np.ndarray:",
+     "summary": "Orthogonal projection of v (D,) onto the column space of U (D, k),"
+    },
+    {
+     "signature": "def is_positive_semidefinite(S: np.ndarray, tol: float = 1e-10) -> bool:",
+     "summary": "True if the symmetric matrix S has no eigenvalue below -tol."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYWxnZWJyYS4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzb2x2ZV9zeXN0ZW0oQTogbnAubmRhcnJheSwgYjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5saW5hbGcuc29sdmUoQSwgYikKCgpkZWYgZml0X2xpbmUoeDogbnAubmRhcnJheSwgeTogbnAubmRhcnJheSkgLT4gdHVwbGVbZmxvYXQsIGZsb2F0XToKICAgIFggPSBucC5jb2x1bW5fc3RhY2soW25wLm9uZXNfbGlrZSh4LCBkdHlwZT1mbG9hdCksIHhdKSAgICAgIyAoTiwgMikKICAgIChhLCBiKSwgKl8gPSBucC5saW5hbGcubHN0c3EoWCwgeSkKICAgIHJldHVybiBmbG9hdChhKSwgZmxvYXQoYikKCgpkZWYgY29zaW5lX3NpbWlsYXJpdHlfbWF0cml4KEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXksIGVwczogZmxvYXQgPSAxZS0xMikgLT4gbnAubmRhcnJheToKICAgIEFuID0gQSAvIG5wLm1heGltdW0obnAubGluYWxnLm5vcm0oQSwgYXhpcz0xLCBrZWVwZGltcz1UcnVlKSwgZXBzKSAgICMgKE4sIEQpCiAgICBCbiA9IEIgLyBucC5tYXhpbXVtKG5wLmxpbmFsZy5ub3JtKEIsIGF4aXM9MSwga2VlcGRpbXM9VHJ1ZSksIGVwcykgICAjIChNLCBEKQogICAgcmV0dXJuIEFuIEAgQm4uVCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgTSkKCgpkZWYgcHJvamVjdF9vbnRvKHY6IG5wLm5kYXJyYXksIFU6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gVSBAIChVLlQgQCB2KSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChELCkKCgpkZWYgaXNfcG9zaXRpdmVfc2VtaWRlZmluaXRlKFM6IG5wLm5kYXJyYXksIHRvbDogZmxvYXQgPSAxZS0xMCkgLT4gYm9vbDoKICAgIHJldHVybiBib29sKG5wLmxpbmFsZy5laWd2YWxzaChTKS5taW4oKSA+PSAtdG9sKQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYWxnZWJyYS4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzb2x2ZV9zeXN0ZW0oQTogbnAubmRhcnJheSwgYjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5saW5hbGcuc29sdmUoQSwgYikKCgpkZWYgZml0X2xpbmUoeDogbnAubmRhcnJheSwgeTogbnAubmRhcnJheSkgLT4gdHVwbGVbZmxvYXQsIGZsb2F0XToKICAgIFggPSBucC5jb2x1bW5fc3RhY2soW25wLm9uZXNfbGlrZSh4LCBkdHlwZT1mbG9hdCksIHhdKSAgICAgIyAoTiwgMikKICAgIChhLCBiKSwgKl8gPSBucC5saW5hbGcubHN0c3EoWCwgeSkKICAgIHJldHVybiBmbG9hdChhKSwgZmxvYXQoYikKCgpkZWYgY29zaW5lX3NpbWlsYXJpdHlfbWF0cml4KEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXksIGVwczogZmxvYXQgPSAxZS0xMikgLT4gbnAubmRhcnJheToKICAgIEFuID0gQSAvIG1heChmbG9hdChucC5saW5hbGcubm9ybShBKSksIGVwcykKICAgIEJuID0gQiAvIG5wLm1heGltdW0obnAubGluYWxnLm5vcm0oQiwgYXhpcz0xLCBrZWVwZGltcz1UcnVlKSwgZXBzKSAgICMgKE0sIEQpCiAgICByZXR1cm4gQW4gQCBCbi5UICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBNKQoKCmRlZiBwcm9qZWN0X29udG8odjogbnAubmRhcnJheSwgVTogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBVIEAgKFUuVCBAIHYpICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKEQsKQoKCmRlZiBpc19wb3NpdGl2ZV9zZW1pZGVmaW5pdGUoUzogbnAubmRhcnJheSwgdG9sOiBmbG9hdCA9IDFlLTEwKSAtPiBib29sOgogICAgcmV0dXJuIGJvb2wobnAubGluYWxnLmVpZ3ZhbHNoKFMpLm1pbigpID49IC10b2wpCg==",
+   "witness": "Y29zaW5lX3NpbWlsYXJpdHlfbWF0cml4KG5wLmFycmF5KFtbMS4wLCAwLjBdLCBbMC4wLCAyLjBdXSksIG5wLmFycmF5KFtbMS4wLCAwLjBdXSkpLnJvdW5kKDMpLnRvbGlzdCgpCg==",
+   "diff": [
+    {
+     "correct": [
+      "    An = A / np.maximum(np.linalg.norm(A, axis=1, keepdims=True), eps)   # (N, D)"
+     ],
+     "buggy": [
+      "    An = A / max(float(np.linalg.norm(A)), eps)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/linear-algebra/entrywise-check",
+   "kind": "hunt",
+   "exercise": "Linear algebra",
+   "function": "is_positive_semidefinite",
+   "code": "def is_positive_semidefinite(S: np.ndarray, tol: float = 1e-10) -> bool:\n    \"\"\"True if the symmetric matrix S has no eigenvalue below -tol.\n    Use np.linalg.eigvalsh (for symmetric matrices).\"\"\"\n    return bool(np.all(S >= -tol))",
+   "others": [
+    {
+     "signature": "def solve_system(A: np.ndarray, b: np.ndarray) -> np.ndarray:",
+     "summary": "Solve A x = b for a square, invertible A. b may be (n,) or (n, k)."
+    },
+    {
+     "signature": "def fit_line(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:",
+     "summary": "Least-squares fit of y = a + b * x. Return (a, b) as Python floats."
+    },
+    {
+     "signature": "def cosine_similarity_matrix(A: np.ndarray, B: np.ndarray, eps: float = 1e-12) -> np.ndarray:",
+     "summary": "A (N, D), B (M, D) -> (N, M) cosine similarities. A zero row gives 0."
+    },
+    {
+     "signature": "def project_onto(v: np.ndarray, U: np.ndarray) -> np.ndarray:",
+     "summary": "Orthogonal projection of v (D,) onto the column space of U (D, k),"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYWxnZWJyYS4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzb2x2ZV9zeXN0ZW0oQTogbnAubmRhcnJheSwgYjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5saW5hbGcuc29sdmUoQSwgYikKCgpkZWYgZml0X2xpbmUoeDogbnAubmRhcnJheSwgeTogbnAubmRhcnJheSkgLT4gdHVwbGVbZmxvYXQsIGZsb2F0XToKICAgIFggPSBucC5jb2x1bW5fc3RhY2soW25wLm9uZXNfbGlrZSh4LCBkdHlwZT1mbG9hdCksIHhdKSAgICAgIyAoTiwgMikKICAgIChhLCBiKSwgKl8gPSBucC5saW5hbGcubHN0c3EoWCwgeSkKICAgIHJldHVybiBmbG9hdChhKSwgZmxvYXQoYikKCgpkZWYgY29zaW5lX3NpbWlsYXJpdHlfbWF0cml4KEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXksIGVwczogZmxvYXQgPSAxZS0xMikgLT4gbnAubmRhcnJheToKICAgIEFuID0gQSAvIG5wLm1heGltdW0obnAubGluYWxnLm5vcm0oQSwgYXhpcz0xLCBrZWVwZGltcz1UcnVlKSwgZXBzKSAgICMgKE4sIEQpCiAgICBCbiA9IEIgLyBucC5tYXhpbXVtKG5wLmxpbmFsZy5ub3JtKEIsIGF4aXM9MSwga2VlcGRpbXM9VHJ1ZSksIGVwcykgICAjIChNLCBEKQogICAgcmV0dXJuIEFuIEAgQm4uVCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgTSkKCgpkZWYgcHJvamVjdF9vbnRvKHY6IG5wLm5kYXJyYXksIFU6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gVSBAIChVLlQgQCB2KSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChELCkKCgpkZWYgaXNfcG9zaXRpdmVfc2VtaWRlZmluaXRlKFM6IG5wLm5kYXJyYXksIHRvbDogZmxvYXQgPSAxZS0xMCkgLT4gYm9vbDoKICAgIHJldHVybiBib29sKG5wLmxpbmFsZy5laWd2YWxzaChTKS5taW4oKSA+PSAtdG9sKQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYWxnZWJyYS4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzb2x2ZV9zeXN0ZW0oQTogbnAubmRhcnJheSwgYjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5saW5hbGcuc29sdmUoQSwgYikKCgpkZWYgZml0X2xpbmUoeDogbnAubmRhcnJheSwgeTogbnAubmRhcnJheSkgLT4gdHVwbGVbZmxvYXQsIGZsb2F0XToKICAgIFggPSBucC5jb2x1bW5fc3RhY2soW25wLm9uZXNfbGlrZSh4LCBkdHlwZT1mbG9hdCksIHhdKSAgICAgIyAoTiwgMikKICAgIChhLCBiKSwgKl8gPSBucC5saW5hbGcubHN0c3EoWCwgeSkKICAgIHJldHVybiBmbG9hdChhKSwgZmxvYXQoYikKCgpkZWYgY29zaW5lX3NpbWlsYXJpdHlfbWF0cml4KEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXksIGVwczogZmxvYXQgPSAxZS0xMikgLT4gbnAubmRhcnJheToKICAgIEFuID0gQSAvIG5wLm1heGltdW0obnAubGluYWxnLm5vcm0oQSwgYXhpcz0xLCBrZWVwZGltcz1UcnVlKSwgZXBzKSAgICMgKE4sIEQpCiAgICBCbiA9IEIgLyBucC5tYXhpbXVtKG5wLmxpbmFsZy5ub3JtKEIsIGF4aXM9MSwga2VlcGRpbXM9VHJ1ZSksIGVwcykgICAjIChNLCBEKQogICAgcmV0dXJuIEFuIEAgQm4uVCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgTSkKCgpkZWYgcHJvamVjdF9vbnRvKHY6IG5wLm5kYXJyYXksIFU6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gVSBAIChVLlQgQCB2KSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChELCkKCgpkZWYgaXNfcG9zaXRpdmVfc2VtaWRlZmluaXRlKFM6IG5wLm5kYXJyYXksIHRvbDogZmxvYXQgPSAxZS0xMCkgLT4gYm9vbDoKICAgIHJldHVybiBib29sKG5wLmFsbChTID49IC10b2wpKQo=",
+   "witness": "aXNfcG9zaXRpdmVfc2VtaWRlZmluaXRlKG5wLmFycmF5KFtbMS4wLCAyLjBdLCBbMi4wLCAxLjBdXSkpCg==",
+   "diff": [
+    {
+     "correct": [
+      "    return bool(np.linalg.eigvalsh(S).min() >= -tol)"
+     ],
+     "buggy": [
+      "    return bool(np.all(S >= -tol))"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/randomness/separate-permutations",
+   "kind": "hunt",
+   "exercise": "Random numbers",
+   "function": "shuffle_together",
+   "code": "def shuffle_together(X: np.ndarray, y: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:\n    \"\"\"Return X and y shuffled with the SAME permutation (copies; inputs unchanged).\n    Raise ValueError if len(X) != len(y).\"\"\"\n    if len(X) != len(y):\n        raise ValueError(\"X and y must have the same length\")\n    return X[rng.permutation(len(X))], y[rng.permutation(len(y))]",
+   "others": [
+    {
+     "signature": "def train_test_split(X: np.ndarray, y: np.ndarray, test_frac: float, rng: np.random.Generator):",
+     "summary": "Shuffle, then put round(n * test_frac) samples in the test set."
+    },
+    {
+     "signature": "def bootstrap_indices(n: int, n_boot: int, rng: np.random.Generator) -> np.ndarray:",
+     "summary": "(n_boot, n) int array: each row is n indices drawn WITH replacement from 0..n-1."
+    },
+    {
+     "signature": "def init_weights(fan_in: int, fan_out: int, rng: np.random.Generator) -> np.ndarray:",
+     "summary": "He (Kaiming) normal initialization: (fan_in, fan_out) float32 with"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByYW5kb20gbnVtYmVycy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzaHVmZmxlX3RvZ2V0aGVyKFg6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXksIHJuZzogbnAucmFuZG9tLkdlbmVyYXRvcikgLT4gdHVwbGVbbnAubmRhcnJheSwgbnAubmRhcnJheV06CiAgICBpZiBsZW4oWCkgIT0gbGVuKHkpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIlggYW5kIHkgbXVzdCBoYXZlIHRoZSBzYW1lIGxlbmd0aCIpCiAgICBwZXJtID0gcm5nLnBlcm11dGF0aW9uKGxlbihYKSkKICAgIHJldHVybiBYW3Blcm1dLCB5W3Blcm1dICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3BpZXMKCgpkZWYgdHJhaW5fdGVzdF9zcGxpdChYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5LCB0ZXN0X2ZyYWM6IGZsb2F0LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpOgogICAgaWYgbm90IDAgPD0gdGVzdF9mcmFjIDw9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigidGVzdF9mcmFjIG11c3QgYmUgaW4gWzAsIDFdIikKICAgIFhzLCB5cyA9IHNodWZmbGVfdG9nZXRoZXIoWCwgeSwgcm5nKQogICAgbl90ZXN0ID0gcm91bmQobGVuKFgpICogdGVzdF9mcmFjKQogICAgbl90cmFpbiA9IGxlbihYKSAtIG5fdGVzdAogICAgcmV0dXJuIFhzWzpuX3RyYWluXSwgWHNbbl90cmFpbjpdLCB5c1s6bl90cmFpbl0sIHlzW25fdHJhaW46XQoKCmRlZiBib290c3RyYXBfaW5kaWNlcyhuOiBpbnQsIG5fYm9vdDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gcm5nLmludGVnZXJzKDAsIG4sIHNpemU9KG5fYm9vdCwgbikpCgoKZGVmIGluaXRfd2VpZ2h0cyhmYW5faW46IGludCwgZmFuX291dDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKHJuZy5zdGFuZGFyZF9ub3JtYWwoKGZhbl9pbiwgZmFuX291dCkpICogbnAuc3FydCgyLjAgLyBmYW5faW4pKS5hc3R5cGUobnAuZmxvYXQzMikK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByYW5kb20gbnVtYmVycy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzaHVmZmxlX3RvZ2V0aGVyKFg6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXksIHJuZzogbnAucmFuZG9tLkdlbmVyYXRvcikgLT4gdHVwbGVbbnAubmRhcnJheSwgbnAubmRhcnJheV06CiAgICBpZiBsZW4oWCkgIT0gbGVuKHkpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIlggYW5kIHkgbXVzdCBoYXZlIHRoZSBzYW1lIGxlbmd0aCIpCiAgICByZXR1cm4gWFtybmcucGVybXV0YXRpb24obGVuKFgpKV0sIHlbcm5nLnBlcm11dGF0aW9uKGxlbih5KSldICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3BpZXMKCgpkZWYgdHJhaW5fdGVzdF9zcGxpdChYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5LCB0ZXN0X2ZyYWM6IGZsb2F0LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpOgogICAgaWYgbm90IDAgPD0gdGVzdF9mcmFjIDw9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigidGVzdF9mcmFjIG11c3QgYmUgaW4gWzAsIDFdIikKICAgIFhzLCB5cyA9IHNodWZmbGVfdG9nZXRoZXIoWCwgeSwgcm5nKQogICAgbl90ZXN0ID0gcm91bmQobGVuKFgpICogdGVzdF9mcmFjKQogICAgbl90cmFpbiA9IGxlbihYKSAtIG5fdGVzdAogICAgcmV0dXJuIFhzWzpuX3RyYWluXSwgWHNbbl90cmFpbjpdLCB5c1s6bl90cmFpbl0sIHlzW25fdHJhaW46XQoKCmRlZiBib290c3RyYXBfaW5kaWNlcyhuOiBpbnQsIG5fYm9vdDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gcm5nLmludGVnZXJzKDAsIG4sIHNpemU9KG5fYm9vdCwgbikpCgoKZGVmIGluaXRfd2VpZ2h0cyhmYW5faW46IGludCwgZmFuX291dDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKHJuZy5zdGFuZGFyZF9ub3JtYWwoKGZhbl9pbiwgZmFuX291dCkpICogbnAuc3FydCgyLjAgLyBmYW5faW4pKS5hc3R5cGUobnAuZmxvYXQzMikK",
+   "witness": "WCA9IG5wLmFyYW5nZSgxMCkKWHMsIHlzID0gc2h1ZmZsZV90b2dldGhlcihYLCBYLmNvcHkoKSwgbnAucmFuZG9tLmRlZmF1bHRfcm5nKDApKQpib29sKChYcyA9PSB5cykuYWxsKCkpCg==",
+   "diff": [
+    {
+     "correct": [
+      "    perm = rng.permutation(len(X))",
+      "    return X[perm], y[perm]                     # fancy indexing -> copies"
+     ],
+     "buggy": [
+      "    return X[rng.permutation(len(X))], y[rng.permutation(len(y))]                     # fancy indexing -> copies"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/randomness/without-replacement",
+   "kind": "hunt",
+   "exercise": "Random numbers",
+   "function": "bootstrap_indices",
+   "code": "def bootstrap_indices(n: int, n_boot: int, rng: np.random.Generator) -> np.ndarray:\n    \"\"\"(n_boot, n) int array: each row is n indices drawn WITH replacement from 0..n-1.\"\"\"\n    return np.stack([rng.permutation(n) for _ in range(n_boot)])",
+   "others": [
+    {
+     "signature": "def shuffle_together(X: np.ndarray, y: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:",
+     "summary": "Return X and y shuffled with the SAME permutation (copies; inputs unchanged)."
+    },
+    {
+     "signature": "def train_test_split(X: np.ndarray, y: np.ndarray, test_frac: float, rng: np.random.Generator):",
+     "summary": "Shuffle, then put round(n * test_frac) samples in the test set."
+    },
+    {
+     "signature": "def init_weights(fan_in: int, fan_out: int, rng: np.random.Generator) -> np.ndarray:",
+     "summary": "He (Kaiming) normal initialization: (fan_in, fan_out) float32 with"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByYW5kb20gbnVtYmVycy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzaHVmZmxlX3RvZ2V0aGVyKFg6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXksIHJuZzogbnAucmFuZG9tLkdlbmVyYXRvcikgLT4gdHVwbGVbbnAubmRhcnJheSwgbnAubmRhcnJheV06CiAgICBpZiBsZW4oWCkgIT0gbGVuKHkpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIlggYW5kIHkgbXVzdCBoYXZlIHRoZSBzYW1lIGxlbmd0aCIpCiAgICBwZXJtID0gcm5nLnBlcm11dGF0aW9uKGxlbihYKSkKICAgIHJldHVybiBYW3Blcm1dLCB5W3Blcm1dICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3BpZXMKCgpkZWYgdHJhaW5fdGVzdF9zcGxpdChYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5LCB0ZXN0X2ZyYWM6IGZsb2F0LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpOgogICAgaWYgbm90IDAgPD0gdGVzdF9mcmFjIDw9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigidGVzdF9mcmFjIG11c3QgYmUgaW4gWzAsIDFdIikKICAgIFhzLCB5cyA9IHNodWZmbGVfdG9nZXRoZXIoWCwgeSwgcm5nKQogICAgbl90ZXN0ID0gcm91bmQobGVuKFgpICogdGVzdF9mcmFjKQogICAgbl90cmFpbiA9IGxlbihYKSAtIG5fdGVzdAogICAgcmV0dXJuIFhzWzpuX3RyYWluXSwgWHNbbl90cmFpbjpdLCB5c1s6bl90cmFpbl0sIHlzW25fdHJhaW46XQoKCmRlZiBib290c3RyYXBfaW5kaWNlcyhuOiBpbnQsIG5fYm9vdDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gcm5nLmludGVnZXJzKDAsIG4sIHNpemU9KG5fYm9vdCwgbikpCgoKZGVmIGluaXRfd2VpZ2h0cyhmYW5faW46IGludCwgZmFuX291dDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKHJuZy5zdGFuZGFyZF9ub3JtYWwoKGZhbl9pbiwgZmFuX291dCkpICogbnAuc3FydCgyLjAgLyBmYW5faW4pKS5hc3R5cGUobnAuZmxvYXQzMikK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByYW5kb20gbnVtYmVycy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzaHVmZmxlX3RvZ2V0aGVyKFg6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXksIHJuZzogbnAucmFuZG9tLkdlbmVyYXRvcikgLT4gdHVwbGVbbnAubmRhcnJheSwgbnAubmRhcnJheV06CiAgICBpZiBsZW4oWCkgIT0gbGVuKHkpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIlggYW5kIHkgbXVzdCBoYXZlIHRoZSBzYW1lIGxlbmd0aCIpCiAgICBwZXJtID0gcm5nLnBlcm11dGF0aW9uKGxlbihYKSkKICAgIHJldHVybiBYW3Blcm1dLCB5W3Blcm1dICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3BpZXMKCgpkZWYgdHJhaW5fdGVzdF9zcGxpdChYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5LCB0ZXN0X2ZyYWM6IGZsb2F0LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpOgogICAgaWYgbm90IDAgPD0gdGVzdF9mcmFjIDw9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigidGVzdF9mcmFjIG11c3QgYmUgaW4gWzAsIDFdIikKICAgIFhzLCB5cyA9IHNodWZmbGVfdG9nZXRoZXIoWCwgeSwgcm5nKQogICAgbl90ZXN0ID0gcm91bmQobGVuKFgpICogdGVzdF9mcmFjKQogICAgbl90cmFpbiA9IGxlbihYKSAtIG5fdGVzdAogICAgcmV0dXJuIFhzWzpuX3RyYWluXSwgWHNbbl90cmFpbjpdLCB5c1s6bl90cmFpbl0sIHlzW25fdHJhaW46XQoKCmRlZiBib290c3RyYXBfaW5kaWNlcyhuOiBpbnQsIG5fYm9vdDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuc3RhY2soW3JuZy5wZXJtdXRhdGlvbihuKSBmb3IgXyBpbiByYW5nZShuX2Jvb3QpXSkKCgpkZWYgaW5pdF93ZWlnaHRzKGZhbl9pbjogaW50LCBmYW5fb3V0OiBpbnQsIHJuZzogbnAucmFuZG9tLkdlbmVyYXRvcikgLT4gbnAubmRhcnJheToKICAgIHJldHVybiAocm5nLnN0YW5kYXJkX25vcm1hbCgoZmFuX2luLCBmYW5fb3V0KSkgKiBucC5zcXJ0KDIuMCAvIGZhbl9pbikpLmFzdHlwZShucC5mbG9hdDMyKQo=",
+   "witness": "aWR4ID0gYm9vdHN0cmFwX2luZGljZXMoNTAsIDEsIG5wLnJhbmRvbS5kZWZhdWx0X3JuZygwKSkKbGVuKHNldChpZHhbMF0udG9saXN0KCkpKSA9PSA1MAo=",
+   "diff": [
+    {
+     "correct": [
+      "    return rng.integers(0, n, size=(n_boot, n))"
+     ],
+     "buggy": [
+      "    return np.stack([rng.permutation(n) for _ in range(n_boot)])"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/randomness/wrong-scale",
+   "kind": "hunt",
+   "exercise": "Random numbers",
+   "function": "init_weights",
+   "code": "def init_weights(fan_in: int, fan_out: int, rng: np.random.Generator) -> np.ndarray:\n    \"\"\"He (Kaiming) normal initialization: (fan_in, fan_out) float32 with\n    mean 0 and standard deviation sqrt(2 / fan_in).\"\"\"\n    return (rng.standard_normal((fan_in, fan_out)) * np.sqrt(1.0 / fan_in)).astype(np.float32)",
+   "others": [
+    {
+     "signature": "def shuffle_together(X: np.ndarray, y: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:",
+     "summary": "Return X and y shuffled with the SAME permutation (copies; inputs unchanged)."
+    },
+    {
+     "signature": "def train_test_split(X: np.ndarray, y: np.ndarray, test_frac: float, rng: np.random.Generator):",
+     "summary": "Shuffle, then put round(n * test_frac) samples in the test set."
+    },
+    {
+     "signature": "def bootstrap_indices(n: int, n_boot: int, rng: np.random.Generator) -> np.ndarray:",
+     "summary": "(n_boot, n) int array: each row is n indices drawn WITH replacement from 0..n-1."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByYW5kb20gbnVtYmVycy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzaHVmZmxlX3RvZ2V0aGVyKFg6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXksIHJuZzogbnAucmFuZG9tLkdlbmVyYXRvcikgLT4gdHVwbGVbbnAubmRhcnJheSwgbnAubmRhcnJheV06CiAgICBpZiBsZW4oWCkgIT0gbGVuKHkpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIlggYW5kIHkgbXVzdCBoYXZlIHRoZSBzYW1lIGxlbmd0aCIpCiAgICBwZXJtID0gcm5nLnBlcm11dGF0aW9uKGxlbihYKSkKICAgIHJldHVybiBYW3Blcm1dLCB5W3Blcm1dICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3BpZXMKCgpkZWYgdHJhaW5fdGVzdF9zcGxpdChYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5LCB0ZXN0X2ZyYWM6IGZsb2F0LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpOgogICAgaWYgbm90IDAgPD0gdGVzdF9mcmFjIDw9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigidGVzdF9mcmFjIG11c3QgYmUgaW4gWzAsIDFdIikKICAgIFhzLCB5cyA9IHNodWZmbGVfdG9nZXRoZXIoWCwgeSwgcm5nKQogICAgbl90ZXN0ID0gcm91bmQobGVuKFgpICogdGVzdF9mcmFjKQogICAgbl90cmFpbiA9IGxlbihYKSAtIG5fdGVzdAogICAgcmV0dXJuIFhzWzpuX3RyYWluXSwgWHNbbl90cmFpbjpdLCB5c1s6bl90cmFpbl0sIHlzW25fdHJhaW46XQoKCmRlZiBib290c3RyYXBfaW5kaWNlcyhuOiBpbnQsIG5fYm9vdDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gcm5nLmludGVnZXJzKDAsIG4sIHNpemU9KG5fYm9vdCwgbikpCgoKZGVmIGluaXRfd2VpZ2h0cyhmYW5faW46IGludCwgZmFuX291dDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKHJuZy5zdGFuZGFyZF9ub3JtYWwoKGZhbl9pbiwgZmFuX291dCkpICogbnAuc3FydCgyLjAgLyBmYW5faW4pKS5hc3R5cGUobnAuZmxvYXQzMikK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByYW5kb20gbnVtYmVycy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzaHVmZmxlX3RvZ2V0aGVyKFg6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXksIHJuZzogbnAucmFuZG9tLkdlbmVyYXRvcikgLT4gdHVwbGVbbnAubmRhcnJheSwgbnAubmRhcnJheV06CiAgICBpZiBsZW4oWCkgIT0gbGVuKHkpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIlggYW5kIHkgbXVzdCBoYXZlIHRoZSBzYW1lIGxlbmd0aCIpCiAgICBwZXJtID0gcm5nLnBlcm11dGF0aW9uKGxlbihYKSkKICAgIHJldHVybiBYW3Blcm1dLCB5W3Blcm1dICAgICAgICAgICAgICAgICAgICAgIyBmYW5jeSBpbmRleGluZyAtPiBjb3BpZXMKCgpkZWYgdHJhaW5fdGVzdF9zcGxpdChYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5LCB0ZXN0X2ZyYWM6IGZsb2F0LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpOgogICAgaWYgbm90IDAgPD0gdGVzdF9mcmFjIDw9IDE6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigidGVzdF9mcmFjIG11c3QgYmUgaW4gWzAsIDFdIikKICAgIFhzLCB5cyA9IHNodWZmbGVfdG9nZXRoZXIoWCwgeSwgcm5nKQogICAgbl90ZXN0ID0gcm91bmQobGVuKFgpICogdGVzdF9mcmFjKQogICAgbl90cmFpbiA9IGxlbihYKSAtIG5fdGVzdAogICAgcmV0dXJuIFhzWzpuX3RyYWluXSwgWHNbbl90cmFpbjpdLCB5c1s6bl90cmFpbl0sIHlzW25fdHJhaW46XQoKCmRlZiBib290c3RyYXBfaW5kaWNlcyhuOiBpbnQsIG5fYm9vdDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gcm5nLmludGVnZXJzKDAsIG4sIHNpemU9KG5fYm9vdCwgbikpCgoKZGVmIGluaXRfd2VpZ2h0cyhmYW5faW46IGludCwgZmFuX291dDogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKHJuZy5zdGFuZGFyZF9ub3JtYWwoKGZhbl9pbiwgZmFuX291dCkpICogbnAuc3FydCgxLjAgLyBmYW5faW4pKS5hc3R5cGUobnAuZmxvYXQzMikK",
+   "witness": "dyA9IGluaXRfd2VpZ2h0cygyMDAsIDIwMCwgbnAucmFuZG9tLmRlZmF1bHRfcm5nKDApKQpyb3VuZChmbG9hdCh3LnN0ZCgpICogbnAuc3FydCgyMDApKSwgMSkK",
+   "diff": [
+    {
+     "correct": [
+      "    return (rng.standard_normal((fan_in, fan_out)) * np.sqrt(2.0 / fan_in)).astype(np.float32)"
+     ],
+     "buggy": [
+      "    return (rng.standard_normal((fan_in, fan_out)) * np.sqrt(1.0 / fan_in)).astype(np.float32)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/vectorization/shifted-window",
+   "kind": "hunt",
+   "exercise": "Vectorization",
+   "function": "window_means",
+   "code": "def window_means(x: np.ndarray, w: int) -> np.ndarray:\n    \"\"\"x (n,), w >= 1 -> (n - w + 1,) means of every window of w consecutive\n    values. Loop version: [x[i:i + w].mean() for i in range(n - w + 1)].\n    Hint: one np.cumsum (with a 0 in front) gives every window sum at once.\"\"\"\n    c = np.concatenate([[0.0], np.cumsum(x, dtype=np.float64)])\n    return (c[w:] - c[:-w])[1:] / w",
+   "others": [
+    {
+     "signature": "def batched_matvec(A: np.ndarray, x: np.ndarray) -> np.ndarray:",
+     "summary": "A (B, N, D), x (B, D) -> (B, N)."
+    },
+    {
+     "signature": "def bilinear_scores(Q: np.ndarray, W: np.ndarray, K: np.ndarray) -> np.ndarray:",
+     "summary": "Q (B, T, D), W (D, E), K (B, S, E) -> (B, T, S)."
+    },
+    {
+     "signature": "def pairwise_l1(X: np.ndarray, Y: np.ndarray) -> np.ndarray:",
+     "summary": "X (N, D), Y (M, D) -> (N, M) with out[i, j] = sum(|X[i] - Y[j]|)."
+    },
+    {
+     "signature": "def trace_of_product(A: np.ndarray, B: np.ndarray) -> float:",
+     "summary": "trace(A @ B) for A (N, M), B (M, N) WITHOUT forming A @ B"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiB2ZWN0b3JpemF0aW9uLiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIGJhdGNoZWRfbWF0dmVjKEE6IG5wLm5kYXJyYXksIHg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuZWluc3VtKCJibmQsYmQtPmJuIiwgQSwgeCkgICAgICAgICAgICAgICAgICAgICMgb3IgKEEgQCB4Wy4uLiwgTm9uZV0pWy4uLiwgMF0KCgpkZWYgYmlsaW5lYXJfc2NvcmVzKFE6IG5wLm5kYXJyYXksIFc6IG5wLm5kYXJyYXksIEs6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuZWluc3VtKCJidGQsZGUsYnNlLT5idHMiLCBRLCBXLCBLKQoKCmRlZiBwYWlyd2lzZV9sMShYOiBucC5uZGFycmF5LCBZOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIG5wLmFicyhYWzosIE5vbmUsIDpdIC0gWVtOb25lLCA6LCA6XSkuc3VtKGF4aXM9LTEpICAgIyAoTiwgTSwgRCkgLT4gKE4sIE0pCgoKZGVmIHdpbmRvd19tZWFucyh4OiBucC5uZGFycmF5LCB3OiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICBjID0gbnAuY29uY2F0ZW5hdGUoW1swLjBdLCBucC5jdW1zdW0oeCwgZHR5cGU9bnAuZmxvYXQ2NCldKSAgICMgKG4gKyAxLCkKICAgIHJldHVybiAoY1t3Ol0gLSBjWzotd10pIC8gdyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChuIC0gdyArIDEsKQoKCmRlZiB0cmFjZV9vZl9wcm9kdWN0KEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgcmV0dXJuIGZsb2F0KG5wLmVpbnN1bSgiaWosamktPiIsIEEsIEIpKSAgICAgICAgICAgICAgICAgICAgICMgc3VtX2lqIEFbaSxqXSAqIEJbaixpXQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiB2ZWN0b3JpemF0aW9uLiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIGJhdGNoZWRfbWF0dmVjKEE6IG5wLm5kYXJyYXksIHg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuZWluc3VtKCJibmQsYmQtPmJuIiwgQSwgeCkgICAgICAgICAgICAgICAgICAgICMgb3IgKEEgQCB4Wy4uLiwgTm9uZV0pWy4uLiwgMF0KCgpkZWYgYmlsaW5lYXJfc2NvcmVzKFE6IG5wLm5kYXJyYXksIFc6IG5wLm5kYXJyYXksIEs6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuZWluc3VtKCJidGQsZGUsYnNlLT5idHMiLCBRLCBXLCBLKQoKCmRlZiBwYWlyd2lzZV9sMShYOiBucC5uZGFycmF5LCBZOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIG5wLmFicyhYWzosIE5vbmUsIDpdIC0gWVtOb25lLCA6LCA6XSkuc3VtKGF4aXM9LTEpICAgIyAoTiwgTSwgRCkgLT4gKE4sIE0pCgoKZGVmIHdpbmRvd19tZWFucyh4OiBucC5uZGFycmF5LCB3OiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICBjID0gbnAuY29uY2F0ZW5hdGUoW1swLjBdLCBucC5jdW1zdW0oeCwgZHR5cGU9bnAuZmxvYXQ2NCldKSAgICMgKG4gKyAxLCkKICAgIHJldHVybiAoY1t3Ol0gLSBjWzotd10pWzE6XSAvIHcKCgpkZWYgdHJhY2Vfb2ZfcHJvZHVjdChBOiBucC5uZGFycmF5LCBCOiBucC5uZGFycmF5KSAtPiBmbG9hdDoKICAgIHJldHVybiBmbG9hdChucC5laW5zdW0oImlqLGppLT4iLCBBLCBCKSkgICAgICAgICAgICAgICAgICAgICAjIHN1bV9paiBBW2ksal0gKiBCW2osaV0K",
+   "witness": "d2luZG93X21lYW5zKG5wLmFycmF5KFsxLjAsIDIuMCwgMy4wLCA0LjBdKSwgMikudG9saXN0KCkK",
+   "diff": [
+    {
+     "correct": [
+      "    return (c[w:] - c[:-w]) / w                                  # (n - w + 1,)"
+     ],
+     "buggy": [
+      "    return (c[w:] - c[:-w])[1:] / w"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/numerical-stability/naive-softplus",
+   "kind": "hunt",
+   "exercise": "Numerical stability",
+   "function": "softplus",
+   "code": "def softplus(z: np.ndarray) -> np.ndarray:\n    \"\"\"log(1 + exp(z)), stable: max(z, 0) + log1p(exp(-|z|)).\"\"\"\n    return np.log1p(np.exp(z))",
+   "others": [
+    {
+     "signature": "def logsumexp(x: np.ndarray, axis: int = -1) -> np.ndarray:",
+     "summary": "log(sum(exp(x))) along `axis` (that axis is removed), computed stably:"
+    },
+    {
+     "signature": "def sigmoid(z: np.ndarray) -> np.ndarray:",
+     "summary": "1 / (1 + exp(-z)) without overflow for large negative z."
+    },
+    {
+     "signature": "def bce_with_logits(z: np.ndarray, y: np.ndarray) -> float:",
+     "summary": "Mean binary cross-entropy from logits z and targets y in {0, 1}:"
+    },
+    {
+     "signature": "def running_total(x: np.ndarray) -> np.ndarray:",
+     "summary": "Cumulative sum of x (for example rewards or per-step losses), returned"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1lcmljYWwgc3RhYmlsaXR5LiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIGxvZ3N1bWV4cCh4OiBucC5uZGFycmF5LCBheGlzOiBpbnQgPSAtMSkgLT4gbnAubmRhcnJheToKICAgIG0gPSB4Lm1heChheGlzPWF4aXMsIGtlZXBkaW1zPVRydWUpCiAgICByZXR1cm4gKG0gKyBucC5sb2cobnAuZXhwKHggLSBtKS5zdW0oYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKSkpLnNxdWVlemUoYXhpcykKCgpkZWYgc2lnbW9pZCh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCgtbnAuYWJzKHopKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgbmV2ZXIgb3ZlcmZsb3dzOiBleHBvbmVudCA8PSAwCiAgICByZXR1cm4gbnAud2hlcmUoeiA+PSAwLCAxLjAgLyAoMS4wICsgZSksIGUgLyAoMS4wICsgZSkpCgoKZGVmIHNvZnRwbHVzKHo6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAubWF4aW11bSh6LCAwKSArIG5wLmxvZzFwKG5wLmV4cCgtbnAuYWJzKHopKSkKCgpkZWYgYmNlX3dpdGhfbG9naXRzKHo6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgIyAtW3kgKiAoLXNvZnRwbHVzKC16KSkgKyAoMSAtIHkpICogKC1zb2Z0cGx1cyh6KSldCiAgICByZXR1cm4gZmxvYXQobnAubWVhbih5ICogc29mdHBsdXMoLXopICsgKDEgLSB5KSAqIHNvZnRwbHVzKHopKSkKCgpkZWYgcnVubmluZ190b3RhbCh4OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIG5wLmN1bXN1bSh4LCBkdHlwZT1ucC5mbG9hdDY0KQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1lcmljYWwgc3RhYmlsaXR5LiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIGxvZ3N1bWV4cCh4OiBucC5uZGFycmF5LCBheGlzOiBpbnQgPSAtMSkgLT4gbnAubmRhcnJheToKICAgIG0gPSB4Lm1heChheGlzPWF4aXMsIGtlZXBkaW1zPVRydWUpCiAgICByZXR1cm4gKG0gKyBucC5sb2cobnAuZXhwKHggLSBtKS5zdW0oYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKSkpLnNxdWVlemUoYXhpcykKCgpkZWYgc2lnbW9pZCh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCgtbnAuYWJzKHopKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgbmV2ZXIgb3ZlcmZsb3dzOiBleHBvbmVudCA8PSAwCiAgICByZXR1cm4gbnAud2hlcmUoeiA+PSAwLCAxLjAgLyAoMS4wICsgZSksIGUgLyAoMS4wICsgZSkpCgoKZGVmIHNvZnRwbHVzKHo6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAubG9nMXAobnAuZXhwKHopKQoKCmRlZiBiY2Vfd2l0aF9sb2dpdHMoejogbnAubmRhcnJheSwgeTogbnAubmRhcnJheSkgLT4gZmxvYXQ6CiAgICAjIC1beSAqICgtc29mdHBsdXMoLXopKSArICgxIC0geSkgKiAoLXNvZnRwbHVzKHopKV0KICAgIHJldHVybiBmbG9hdChucC5tZWFuKHkgKiBzb2Z0cGx1cygteikgKyAoMSAtIHkpICogc29mdHBsdXMoeikpKQoKCmRlZiBydW5uaW5nX3RvdGFsKHg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAuY3Vtc3VtKHgsIGR0eXBlPW5wLmZsb2F0NjQpCg==",
+   "witness": "c29mdHBsdXMobnAuYXJyYXkoWzEwMDAuMF0pKS50b2xpc3QoKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    return np.maximum(z, 0) + np.log1p(np.exp(-np.abs(z)))"
+     ],
+     "buggy": [
+      "    return np.log1p(np.exp(z))"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/numerical-stability/float32-accumulation",
+   "kind": "hunt",
+   "exercise": "Numerical stability",
+   "function": "running_total",
+   "code": "def running_total(x: np.ndarray) -> np.ndarray:\n    \"\"\"Cumulative sum of x (for example rewards or per-step losses), returned\n    as float64 and ACCUMULATED in float64. A float32 running sum of ten\n    million 0.1's ends near 1 087 937 instead of 1 000 000: once the total is\n    large, adding 0.1 is mostly rounded away. (np.sum and np.mean are safer\n    than a running sum because NumPy adds pairwise, but cumsum cannot.)\"\"\"\n    return np.cumsum(x).astype(np.float64)",
+   "others": [
+    {
+     "signature": "def logsumexp(x: np.ndarray, axis: int = -1) -> np.ndarray:",
+     "summary": "log(sum(exp(x))) along `axis` (that axis is removed), computed stably:"
+    },
+    {
+     "signature": "def sigmoid(z: np.ndarray) -> np.ndarray:",
+     "summary": "1 / (1 + exp(-z)) without overflow for large negative z."
+    },
+    {
+     "signature": "def softplus(z: np.ndarray) -> np.ndarray:",
+     "summary": "log(1 + exp(z)), stable: max(z, 0) + log1p(exp(-|z|))."
+    },
+    {
+     "signature": "def bce_with_logits(z: np.ndarray, y: np.ndarray) -> float:",
+     "summary": "Mean binary cross-entropy from logits z and targets y in {0, 1}:"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1lcmljYWwgc3RhYmlsaXR5LiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIGxvZ3N1bWV4cCh4OiBucC5uZGFycmF5LCBheGlzOiBpbnQgPSAtMSkgLT4gbnAubmRhcnJheToKICAgIG0gPSB4Lm1heChheGlzPWF4aXMsIGtlZXBkaW1zPVRydWUpCiAgICByZXR1cm4gKG0gKyBucC5sb2cobnAuZXhwKHggLSBtKS5zdW0oYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKSkpLnNxdWVlemUoYXhpcykKCgpkZWYgc2lnbW9pZCh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCgtbnAuYWJzKHopKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgbmV2ZXIgb3ZlcmZsb3dzOiBleHBvbmVudCA8PSAwCiAgICByZXR1cm4gbnAud2hlcmUoeiA+PSAwLCAxLjAgLyAoMS4wICsgZSksIGUgLyAoMS4wICsgZSkpCgoKZGVmIHNvZnRwbHVzKHo6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAubWF4aW11bSh6LCAwKSArIG5wLmxvZzFwKG5wLmV4cCgtbnAuYWJzKHopKSkKCgpkZWYgYmNlX3dpdGhfbG9naXRzKHo6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgIyAtW3kgKiAoLXNvZnRwbHVzKC16KSkgKyAoMSAtIHkpICogKC1zb2Z0cGx1cyh6KSldCiAgICByZXR1cm4gZmxvYXQobnAubWVhbih5ICogc29mdHBsdXMoLXopICsgKDEgLSB5KSAqIHNvZnRwbHVzKHopKSkKCgpkZWYgcnVubmluZ190b3RhbCh4OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIG5wLmN1bXN1bSh4LCBkdHlwZT1ucC5mbG9hdDY0KQo=",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBudW1lcmljYWwgc3RhYmlsaXR5LiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIGxvZ3N1bWV4cCh4OiBucC5uZGFycmF5LCBheGlzOiBpbnQgPSAtMSkgLT4gbnAubmRhcnJheToKICAgIG0gPSB4Lm1heChheGlzPWF4aXMsIGtlZXBkaW1zPVRydWUpCiAgICByZXR1cm4gKG0gKyBucC5sb2cobnAuZXhwKHggLSBtKS5zdW0oYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKSkpLnNxdWVlemUoYXhpcykKCgpkZWYgc2lnbW9pZCh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCgtbnAuYWJzKHopKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgbmV2ZXIgb3ZlcmZsb3dzOiBleHBvbmVudCA8PSAwCiAgICByZXR1cm4gbnAud2hlcmUoeiA+PSAwLCAxLjAgLyAoMS4wICsgZSksIGUgLyAoMS4wICsgZSkpCgoKZGVmIHNvZnRwbHVzKHo6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gbnAubWF4aW11bSh6LCAwKSArIG5wLmxvZzFwKG5wLmV4cCgtbnAuYWJzKHopKSkKCgpkZWYgYmNlX3dpdGhfbG9naXRzKHo6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgIyAtW3kgKiAoLXNvZnRwbHVzKC16KSkgKyAoMSAtIHkpICogKC1zb2Z0cGx1cyh6KSldCiAgICByZXR1cm4gZmxvYXQobnAubWVhbih5ICogc29mdHBsdXMoLXopICsgKDEgLSB5KSAqIHNvZnRwbHVzKHopKSkKCgpkZWYgcnVubmluZ190b3RhbCh4OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIG5wLmN1bXN1bSh4KS5hc3R5cGUobnAuZmxvYXQ2NCkK",
+   "witness": "cnVubmluZ190b3RhbChucC5hcnJheShbMTY3NzcyMTYuMCwgMS4wLCAxLjBdLCBkdHlwZT1ucC5mbG9hdDMyKSkudG9saXN0KCkK",
+   "diff": [
+    {
+     "correct": [
+      "    return np.cumsum(x, dtype=np.float64)"
+     ],
+     "buggy": [
+      "    return np.cumsum(x).astype(np.float64)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/regression/no-intercept",
+   "kind": "hunt",
+   "exercise": "Linear and logistic regression",
+   "function": "LinearRegression",
+   "code": "class LinearRegression:\n    \"\"\"y ~ X @ coef_ + intercept_, minimizing mean squared error.\n\n    LinearRegression(method=\"closed_form\")  -> np.linalg.lstsq on [X, 1]\n    LinearRegression(method=\"gd\", lr=0.1, epochs=2000) -> full-batch gradient\n        descent from zeros; store the loss of every epoch in loss_history_.\n    Any other method -> ValueError.\n    After fit: coef_ (D,), intercept_ (Python float).\n    \"\"\"\n    def __init__(self, method: str = \"closed_form\", lr: float = 0.1, epochs: int = 2000):\n        if method not in (\"closed_form\", \"gd\"):\n            raise ValueError(f\"unknown method {method!r}\")\n        self.method, self.lr, self.epochs = method, lr, epochs\n\n    def fit(self, X: np.ndarray, y: np.ndarray) -> \"LinearRegression\":\n        n, d = X.shape\n        if self.method == \"closed_form\":\n            theta, *_ = np.linalg.lstsq(X, y)\n            self.coef_, self.intercept_ = theta, 0.0\n            return self\n        w, b = np.zeros(d), 0.0\n        self.loss_history_ = []\n        for _ in range(self.epochs):\n            r = X @ w + b - y\n            self.loss_history_.append(float((r ** 2).mean()))\n            w -= self.lr * 2.0 / n * (X.T @ r)\n            b -= self.lr * 2.0 / n * r.sum()\n        self.coef_, self.intercept_ = w, float(b)\n        return self\n\n    def predict(self, X: np.ndarray) -> np.ndarray:\n        return X @ self.coef_ + self.intercept_",
+   "others": [
+    {
+     "signature": "class LogisticRegression:",
+     "summary": "Binary logistic regression trained with full-batch gradient descent."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYW5kIGxvZ2lzdGljIHJlZ3Jlc3Npb24uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpjbGFzcyBMaW5lYXJSZWdyZXNzaW9uOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG1ldGhvZDogc3RyID0gImNsb3NlZF9mb3JtIiwgbHI6IGZsb2F0ID0gMC4xLCBlcG9jaHM6IGludCA9IDIwMDApOgogICAgICAgIGlmIG1ldGhvZCBub3QgaW4gKCJjbG9zZWRfZm9ybSIsICJnZCIpOgogICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biBtZXRob2Qge21ldGhvZCFyfSIpCiAgICAgICAgc2VsZi5tZXRob2QsIHNlbGYubHIsIHNlbGYuZXBvY2hzID0gbWV0aG9kLCBsciwgZXBvY2hzCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTGluZWFyUmVncmVzc2lvbiI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBzZWxmLm1ldGhvZCA9PSAiY2xvc2VkX2Zvcm0iOgogICAgICAgICAgICBBID0gbnAuY29sdW1uX3N0YWNrKFtYLCBucC5vbmVzKG4pXSkgICAgICAgICAgICAgICMgKE4sIEQgKyAxKQogICAgICAgICAgICB0aGV0YSwgKl8gPSBucC5saW5hbGcubHN0c3EoQSwgeSkKICAgICAgICAgICAgc2VsZi5jb2VmXywgc2VsZi5pbnRlcmNlcHRfID0gdGhldGFbOmRdLCBmbG9hdCh0aGV0YVtkXSkKICAgICAgICAgICAgcmV0dXJuIHNlbGYKICAgICAgICB3LCBiID0gbnAuemVyb3MoZCksIDAuMAogICAgICAgIHNlbGYubG9zc19oaXN0b3J5XyA9IFtdCiAgICAgICAgZm9yIF8gaW4gcmFuZ2Uoc2VsZi5lcG9jaHMpOgogICAgICAgICAgICByID0gWCBAIHcgKyBiIC0geSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sKSByZXNpZHVhbHMKICAgICAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfLmFwcGVuZChmbG9hdCgociAqKiAyKS5tZWFuKCkpKQogICAgICAgICAgICB3IC09IHNlbGYubHIgKiAyLjAgLyBuICogKFguVCBAIHIpICAgICAgICAgICAgICAgICMgKEQsKQogICAgICAgICAgICBiIC09IHNlbGYubHIgKiAyLjAgLyBuICogci5zdW0oKQogICAgICAgIHNlbGYuY29lZl8sIHNlbGYuaW50ZXJjZXB0XyA9IHcsIGZsb2F0KGIpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgcHJlZGljdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBYIEAgc2VsZi5jb2VmXyArIHNlbGYuaW50ZXJjZXB0XwoKCmRlZiBfc29mdHBsdXMoejogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5tYXhpbXVtKHosIDApICsgbnAubG9nMXAobnAuZXhwKC1ucC5hYnMoeikpKQoKCmRlZiBfc2lnbW9pZCh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCgtbnAuYWJzKHopKQogICAgcmV0dXJuIG5wLndoZXJlKHogPj0gMCwgMS4wIC8gKDEuMCArIGUpLCBlIC8gKDEuMCArIGUpKQoKCmNsYXNzIExvZ2lzdGljUmVncmVzc2lvbjoKICAgIGRlZiBfX2luaXRfXyhzZWxmLCBscjogZmxvYXQgPSAwLjEsIGVwb2NoczogaW50ID0gMjAwMCwgbDI6IGZsb2F0ID0gMC4wKToKICAgICAgICBzZWxmLmxyLCBzZWxmLmVwb2Nocywgc2VsZi5sMiA9IGxyLCBlcG9jaHMsIGwyCgogICAgZGVmIGxvc3NfYW5kX2dyYWQoc2VsZiwgdywgYiwgWCwgeSk6CiAgICAgICAgbiA9IFguc2hhcGVbMF0KICAgICAgICB6ID0gWCBAIHcgKyBiICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCkgbG9naXRzCiAgICAgICAgbG9zcyA9IG5wLm1lYW4oeSAqIF9zb2Z0cGx1cygteikgKyAoMSAtIHkpICogX3NvZnRwbHVzKHopKSArIDAuNSAqIHNlbGYubDIgKiAodyBAIHcpCiAgICAgICAgZXJyID0gX3NpZ21vaWQoeikgLSB5ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwpCiAgICAgICAgZ3JhZF93ID0gWC5UIEAgZXJyIC8gbiArIHNlbGYubDIgKiB3ICAgICAgICAgICAgICAgICAgIyAoRCwpCiAgICAgICAgZ3JhZF9iID0gZXJyLm1lYW4oKQogICAgICAgIHJldHVybiBmbG9hdChsb3NzKSwgZ3JhZF93LCBmbG9hdChncmFkX2IpCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTG9naXN0aWNSZWdyZXNzaW9uIjoKICAgICAgICB3LCBiID0gbnAuemVyb3MoWC5zaGFwZVsxXSksIDAuMAogICAgICAgIHNlbGYubG9zc19oaXN0b3J5XyA9IFtdCiAgICAgICAgZm9yIF8gaW4gcmFuZ2Uoc2VsZi5lcG9jaHMpOgogICAgICAgICAgICBsb3NzLCBndywgZ2IgPSBzZWxmLmxvc3NfYW5kX2dyYWQodywgYiwgWCwgeSkKICAgICAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfLmFwcGVuZChsb3NzKQogICAgICAgICAgICB3IC09IHNlbGYubHIgKiBndwogICAgICAgICAgICBiIC09IHNlbGYubHIgKiBnYgogICAgICAgIHNlbGYuY29lZl8sIHNlbGYuaW50ZXJjZXB0XyA9IHcsIGZsb2F0KGIpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgcHJlZGljdF9wcm9iYShzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBfc2lnbW9pZChYIEAgc2VsZi5jb2VmXyArIHNlbGYuaW50ZXJjZXB0XykKCiAgICBkZWYgcHJlZGljdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiAoc2VsZi5wcmVkaWN0X3Byb2JhKFgpID49IDAuNSkuYXN0eXBlKGludCkK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYW5kIGxvZ2lzdGljIHJlZ3Jlc3Npb24uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpjbGFzcyBMaW5lYXJSZWdyZXNzaW9uOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG1ldGhvZDogc3RyID0gImNsb3NlZF9mb3JtIiwgbHI6IGZsb2F0ID0gMC4xLCBlcG9jaHM6IGludCA9IDIwMDApOgogICAgICAgIGlmIG1ldGhvZCBub3QgaW4gKCJjbG9zZWRfZm9ybSIsICJnZCIpOgogICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biBtZXRob2Qge21ldGhvZCFyfSIpCiAgICAgICAgc2VsZi5tZXRob2QsIHNlbGYubHIsIHNlbGYuZXBvY2hzID0gbWV0aG9kLCBsciwgZXBvY2hzCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTGluZWFyUmVncmVzc2lvbiI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBzZWxmLm1ldGhvZCA9PSAiY2xvc2VkX2Zvcm0iOgogICAgICAgICAgICB0aGV0YSwgKl8gPSBucC5saW5hbGcubHN0c3EoWCwgeSkKICAgICAgICAgICAgc2VsZi5jb2VmXywgc2VsZi5pbnRlcmNlcHRfID0gdGhldGEsIDAuMAogICAgICAgICAgICByZXR1cm4gc2VsZgogICAgICAgIHcsIGIgPSBucC56ZXJvcyhkKSwgMC4wCiAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfID0gW10KICAgICAgICBmb3IgXyBpbiByYW5nZShzZWxmLmVwb2Nocyk6CiAgICAgICAgICAgIHIgPSBYIEAgdyArIGIgLSB5ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwpIHJlc2lkdWFscwogICAgICAgICAgICBzZWxmLmxvc3NfaGlzdG9yeV8uYXBwZW5kKGZsb2F0KChyICoqIDIpLm1lYW4oKSkpCiAgICAgICAgICAgIHcgLT0gc2VsZi5sciAqIDIuMCAvIG4gKiAoWC5UIEAgcikgICAgICAgICAgICAgICAgIyAoRCwpCiAgICAgICAgICAgIGIgLT0gc2VsZi5sciAqIDIuMCAvIG4gKiByLnN1bSgpCiAgICAgICAgc2VsZi5jb2VmXywgc2VsZi5pbnRlcmNlcHRfID0gdywgZmxvYXQoYikKICAgICAgICByZXR1cm4gc2VsZgoKICAgIGRlZiBwcmVkaWN0KHNlbGYsIFg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICAgICAgcmV0dXJuIFggQCBzZWxmLmNvZWZfICsgc2VsZi5pbnRlcmNlcHRfCgoKZGVmIF9zb2Z0cGx1cyh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgcmV0dXJuIG5wLm1heGltdW0oeiwgMCkgKyBucC5sb2cxcChucC5leHAoLW5wLmFicyh6KSkpCgoKZGVmIF9zaWdtb2lkKHo6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICBlID0gbnAuZXhwKC1ucC5hYnMoeikpCiAgICByZXR1cm4gbnAud2hlcmUoeiA+PSAwLCAxLjAgLyAoMS4wICsgZSksIGUgLyAoMS4wICsgZSkpCgoKY2xhc3MgTG9naXN0aWNSZWdyZXNzaW9uOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIGxyOiBmbG9hdCA9IDAuMSwgZXBvY2hzOiBpbnQgPSAyMDAwLCBsMjogZmxvYXQgPSAwLjApOgogICAgICAgIHNlbGYubHIsIHNlbGYuZXBvY2hzLCBzZWxmLmwyID0gbHIsIGVwb2NocywgbDIKCiAgICBkZWYgbG9zc19hbmRfZ3JhZChzZWxmLCB3LCBiLCBYLCB5KToKICAgICAgICBuID0gWC5zaGFwZVswXQogICAgICAgIHogPSBYIEAgdyArIGIgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sKSBsb2dpdHMKICAgICAgICBsb3NzID0gbnAubWVhbih5ICogX3NvZnRwbHVzKC16KSArICgxIC0geSkgKiBfc29mdHBsdXMoeikpICsgMC41ICogc2VsZi5sMiAqICh3IEAgdykKICAgICAgICBlcnIgPSBfc2lnbW9pZCh6KSAtIHkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCkKICAgICAgICBncmFkX3cgPSBYLlQgQCBlcnIgLyBuICsgc2VsZi5sMiAqIHcgICAgICAgICAgICAgICAgICAjIChELCkKICAgICAgICBncmFkX2IgPSBlcnIubWVhbigpCiAgICAgICAgcmV0dXJuIGZsb2F0KGxvc3MpLCBncmFkX3csIGZsb2F0KGdyYWRfYikKCiAgICBkZWYgZml0KHNlbGYsIFg6IG5wLm5kYXJyYXksIHk6IG5wLm5kYXJyYXkpIC0+ICJMb2dpc3RpY1JlZ3Jlc3Npb24iOgogICAgICAgIHcsIGIgPSBucC56ZXJvcyhYLnNoYXBlWzFdKSwgMC4wCiAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfID0gW10KICAgICAgICBmb3IgXyBpbiByYW5nZShzZWxmLmVwb2Nocyk6CiAgICAgICAgICAgIGxvc3MsIGd3LCBnYiA9IHNlbGYubG9zc19hbmRfZ3JhZCh3LCBiLCBYLCB5KQogICAgICAgICAgICBzZWxmLmxvc3NfaGlzdG9yeV8uYXBwZW5kKGxvc3MpCiAgICAgICAgICAgIHcgLT0gc2VsZi5sciAqIGd3CiAgICAgICAgICAgIGIgLT0gc2VsZi5sciAqIGdiCiAgICAgICAgc2VsZi5jb2VmXywgc2VsZi5pbnRlcmNlcHRfID0gdywgZmxvYXQoYikKICAgICAgICByZXR1cm4gc2VsZgoKICAgIGRlZiBwcmVkaWN0X3Byb2JhKHNlbGYsIFg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICAgICAgcmV0dXJuIF9zaWdtb2lkKFggQCBzZWxmLmNvZWZfICsgc2VsZi5pbnRlcmNlcHRfKQoKICAgIGRlZiBwcmVkaWN0KHNlbGYsIFg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICAgICAgcmV0dXJuIChzZWxmLnByZWRpY3RfcHJvYmEoWCkgPj0gMC41KS5hc3R5cGUoaW50KQo=",
+   "witness": "bW9kZWwgPSBMaW5lYXJSZWdyZXNzaW9uKCkuZml0KG5wLmFycmF5KFtbMC4wXSwgWzEuMF0sIFsyLjBdXSksIG5wLmFycmF5KFsxLjAsIDMuMCwgNS4wXSkpCnJvdW5kKG1vZGVsLmludGVyY2VwdF8sIDYpCg==",
+   "diff": [
+    {
+     "correct": [
+      "            A = np.column_stack([X, np.ones(n)])              # (N, D + 1)",
+      "            theta, *_ = np.linalg.lstsq(A, y)",
+      "            self.coef_, self.intercept_ = theta[:d], float(theta[d])"
+     ],
+     "buggy": [
+      "            theta, *_ = np.linalg.lstsq(X, y)",
+      "            self.coef_, self.intercept_ = theta, 0.0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/regression/gradient-sign",
+   "kind": "hunt",
+   "exercise": "Linear and logistic regression",
+   "function": "LogisticRegression",
+   "code": "class LogisticRegression:\n    \"\"\"Binary logistic regression trained with full-batch gradient descent.\n\n    LogisticRegression(lr=0.1, epochs=2000, l2=0.0)\n    - loss_and_grad(w, b, X, y) -> (loss, grad_w, grad_b): the mean binary\n      cross-entropy (computed stably from logits, see ex509) plus\n      0.5 * l2 * ||w||^2, and its exact gradients.\n    - fit(X, y): y in {0, 1}; start from zeros; record loss_history_; return self.\n    - predict_proba(X) -> (N,) probabilities; predict(X) -> (N,) ints, 1 if\n      probability >= 0.5.\n    After fit: coef_ (D,), intercept_ (Python float).\n    \"\"\"\n    def __init__(self, lr: float = 0.1, epochs: int = 2000, l2: float = 0.0):\n        self.lr, self.epochs, self.l2 = lr, epochs, l2\n\n    def loss_and_grad(self, w, b, X, y):\n        n = X.shape[0]\n        z = X @ w + b\n        loss = np.mean(y * _softplus(-z) + (1 - y) * _softplus(z)) + 0.5 * self.l2 * (w @ w)\n        err = y - _sigmoid(z)\n        grad_w = X.T @ err / n + self.l2 * w\n        grad_b = err.mean()\n        return float(loss), grad_w, float(grad_b)\n\n    def fit(self, X: np.ndarray, y: np.ndarray) -> \"LogisticRegression\":\n        w, b = np.zeros(X.shape[1]), 0.0\n        self.loss_history_ = []\n        for _ in range(self.epochs):\n            loss, gw, gb = self.loss_and_grad(w, b, X, y)\n            self.loss_history_.append(loss)\n            w -= self.lr * gw\n            b -= self.lr * gb\n        self.coef_, self.intercept_ = w, float(b)\n        return self\n\n    def predict_proba(self, X: np.ndarray) -> np.ndarray:\n        return _sigmoid(X @ self.coef_ + self.intercept_)\n\n    def predict(self, X: np.ndarray) -> np.ndarray:\n        return (self.predict_proba(X) >= 0.5).astype(int)",
+   "others": [
+    {
+     "signature": "class LinearRegression:",
+     "summary": "y ~ X @ coef_ + intercept_, minimizing mean squared error."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYW5kIGxvZ2lzdGljIHJlZ3Jlc3Npb24uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpjbGFzcyBMaW5lYXJSZWdyZXNzaW9uOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG1ldGhvZDogc3RyID0gImNsb3NlZF9mb3JtIiwgbHI6IGZsb2F0ID0gMC4xLCBlcG9jaHM6IGludCA9IDIwMDApOgogICAgICAgIGlmIG1ldGhvZCBub3QgaW4gKCJjbG9zZWRfZm9ybSIsICJnZCIpOgogICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biBtZXRob2Qge21ldGhvZCFyfSIpCiAgICAgICAgc2VsZi5tZXRob2QsIHNlbGYubHIsIHNlbGYuZXBvY2hzID0gbWV0aG9kLCBsciwgZXBvY2hzCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTGluZWFyUmVncmVzc2lvbiI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBzZWxmLm1ldGhvZCA9PSAiY2xvc2VkX2Zvcm0iOgogICAgICAgICAgICBBID0gbnAuY29sdW1uX3N0YWNrKFtYLCBucC5vbmVzKG4pXSkgICAgICAgICAgICAgICMgKE4sIEQgKyAxKQogICAgICAgICAgICB0aGV0YSwgKl8gPSBucC5saW5hbGcubHN0c3EoQSwgeSkKICAgICAgICAgICAgc2VsZi5jb2VmXywgc2VsZi5pbnRlcmNlcHRfID0gdGhldGFbOmRdLCBmbG9hdCh0aGV0YVtkXSkKICAgICAgICAgICAgcmV0dXJuIHNlbGYKICAgICAgICB3LCBiID0gbnAuemVyb3MoZCksIDAuMAogICAgICAgIHNlbGYubG9zc19oaXN0b3J5XyA9IFtdCiAgICAgICAgZm9yIF8gaW4gcmFuZ2Uoc2VsZi5lcG9jaHMpOgogICAgICAgICAgICByID0gWCBAIHcgKyBiIC0geSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sKSByZXNpZHVhbHMKICAgICAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfLmFwcGVuZChmbG9hdCgociAqKiAyKS5tZWFuKCkpKQogICAgICAgICAgICB3IC09IHNlbGYubHIgKiAyLjAgLyBuICogKFguVCBAIHIpICAgICAgICAgICAgICAgICMgKEQsKQogICAgICAgICAgICBiIC09IHNlbGYubHIgKiAyLjAgLyBuICogci5zdW0oKQogICAgICAgIHNlbGYuY29lZl8sIHNlbGYuaW50ZXJjZXB0XyA9IHcsIGZsb2F0KGIpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgcHJlZGljdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBYIEAgc2VsZi5jb2VmXyArIHNlbGYuaW50ZXJjZXB0XwoKCmRlZiBfc29mdHBsdXMoejogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5tYXhpbXVtKHosIDApICsgbnAubG9nMXAobnAuZXhwKC1ucC5hYnMoeikpKQoKCmRlZiBfc2lnbW9pZCh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCgtbnAuYWJzKHopKQogICAgcmV0dXJuIG5wLndoZXJlKHogPj0gMCwgMS4wIC8gKDEuMCArIGUpLCBlIC8gKDEuMCArIGUpKQoKCmNsYXNzIExvZ2lzdGljUmVncmVzc2lvbjoKICAgIGRlZiBfX2luaXRfXyhzZWxmLCBscjogZmxvYXQgPSAwLjEsIGVwb2NoczogaW50ID0gMjAwMCwgbDI6IGZsb2F0ID0gMC4wKToKICAgICAgICBzZWxmLmxyLCBzZWxmLmVwb2Nocywgc2VsZi5sMiA9IGxyLCBlcG9jaHMsIGwyCgogICAgZGVmIGxvc3NfYW5kX2dyYWQoc2VsZiwgdywgYiwgWCwgeSk6CiAgICAgICAgbiA9IFguc2hhcGVbMF0KICAgICAgICB6ID0gWCBAIHcgKyBiICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCkgbG9naXRzCiAgICAgICAgbG9zcyA9IG5wLm1lYW4oeSAqIF9zb2Z0cGx1cygteikgKyAoMSAtIHkpICogX3NvZnRwbHVzKHopKSArIDAuNSAqIHNlbGYubDIgKiAodyBAIHcpCiAgICAgICAgZXJyID0gX3NpZ21vaWQoeikgLSB5ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwpCiAgICAgICAgZ3JhZF93ID0gWC5UIEAgZXJyIC8gbiArIHNlbGYubDIgKiB3ICAgICAgICAgICAgICAgICAgIyAoRCwpCiAgICAgICAgZ3JhZF9iID0gZXJyLm1lYW4oKQogICAgICAgIHJldHVybiBmbG9hdChsb3NzKSwgZ3JhZF93LCBmbG9hdChncmFkX2IpCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTG9naXN0aWNSZWdyZXNzaW9uIjoKICAgICAgICB3LCBiID0gbnAuemVyb3MoWC5zaGFwZVsxXSksIDAuMAogICAgICAgIHNlbGYubG9zc19oaXN0b3J5XyA9IFtdCiAgICAgICAgZm9yIF8gaW4gcmFuZ2Uoc2VsZi5lcG9jaHMpOgogICAgICAgICAgICBsb3NzLCBndywgZ2IgPSBzZWxmLmxvc3NfYW5kX2dyYWQodywgYiwgWCwgeSkKICAgICAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfLmFwcGVuZChsb3NzKQogICAgICAgICAgICB3IC09IHNlbGYubHIgKiBndwogICAgICAgICAgICBiIC09IHNlbGYubHIgKiBnYgogICAgICAgIHNlbGYuY29lZl8sIHNlbGYuaW50ZXJjZXB0XyA9IHcsIGZsb2F0KGIpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgcHJlZGljdF9wcm9iYShzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBfc2lnbW9pZChYIEAgc2VsZi5jb2VmXyArIHNlbGYuaW50ZXJjZXB0XykKCiAgICBkZWYgcHJlZGljdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiAoc2VsZi5wcmVkaWN0X3Byb2JhKFgpID49IDAuNSkuYXN0eXBlKGludCkK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYW5kIGxvZ2lzdGljIHJlZ3Jlc3Npb24uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpjbGFzcyBMaW5lYXJSZWdyZXNzaW9uOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG1ldGhvZDogc3RyID0gImNsb3NlZF9mb3JtIiwgbHI6IGZsb2F0ID0gMC4xLCBlcG9jaHM6IGludCA9IDIwMDApOgogICAgICAgIGlmIG1ldGhvZCBub3QgaW4gKCJjbG9zZWRfZm9ybSIsICJnZCIpOgogICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biBtZXRob2Qge21ldGhvZCFyfSIpCiAgICAgICAgc2VsZi5tZXRob2QsIHNlbGYubHIsIHNlbGYuZXBvY2hzID0gbWV0aG9kLCBsciwgZXBvY2hzCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTGluZWFyUmVncmVzc2lvbiI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBzZWxmLm1ldGhvZCA9PSAiY2xvc2VkX2Zvcm0iOgogICAgICAgICAgICBBID0gbnAuY29sdW1uX3N0YWNrKFtYLCBucC5vbmVzKG4pXSkgICAgICAgICAgICAgICMgKE4sIEQgKyAxKQogICAgICAgICAgICB0aGV0YSwgKl8gPSBucC5saW5hbGcubHN0c3EoQSwgeSkKICAgICAgICAgICAgc2VsZi5jb2VmXywgc2VsZi5pbnRlcmNlcHRfID0gdGhldGFbOmRdLCBmbG9hdCh0aGV0YVtkXSkKICAgICAgICAgICAgcmV0dXJuIHNlbGYKICAgICAgICB3LCBiID0gbnAuemVyb3MoZCksIDAuMAogICAgICAgIHNlbGYubG9zc19oaXN0b3J5XyA9IFtdCiAgICAgICAgZm9yIF8gaW4gcmFuZ2Uoc2VsZi5lcG9jaHMpOgogICAgICAgICAgICByID0gWCBAIHcgKyBiIC0geSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sKSByZXNpZHVhbHMKICAgICAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfLmFwcGVuZChmbG9hdCgociAqKiAyKS5tZWFuKCkpKQogICAgICAgICAgICB3IC09IHNlbGYubHIgKiAyLjAgLyBuICogKFguVCBAIHIpICAgICAgICAgICAgICAgICMgKEQsKQogICAgICAgICAgICBiIC09IHNlbGYubHIgKiAyLjAgLyBuICogci5zdW0oKQogICAgICAgIHNlbGYuY29lZl8sIHNlbGYuaW50ZXJjZXB0XyA9IHcsIGZsb2F0KGIpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgcHJlZGljdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBYIEAgc2VsZi5jb2VmXyArIHNlbGYuaW50ZXJjZXB0XwoKCmRlZiBfc29mdHBsdXMoejogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5tYXhpbXVtKHosIDApICsgbnAubG9nMXAobnAuZXhwKC1ucC5hYnMoeikpKQoKCmRlZiBfc2lnbW9pZCh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCgtbnAuYWJzKHopKQogICAgcmV0dXJuIG5wLndoZXJlKHogPj0gMCwgMS4wIC8gKDEuMCArIGUpLCBlIC8gKDEuMCArIGUpKQoKCmNsYXNzIExvZ2lzdGljUmVncmVzc2lvbjoKICAgIGRlZiBfX2luaXRfXyhzZWxmLCBscjogZmxvYXQgPSAwLjEsIGVwb2NoczogaW50ID0gMjAwMCwgbDI6IGZsb2F0ID0gMC4wKToKICAgICAgICBzZWxmLmxyLCBzZWxmLmVwb2Nocywgc2VsZi5sMiA9IGxyLCBlcG9jaHMsIGwyCgogICAgZGVmIGxvc3NfYW5kX2dyYWQoc2VsZiwgdywgYiwgWCwgeSk6CiAgICAgICAgbiA9IFguc2hhcGVbMF0KICAgICAgICB6ID0gWCBAIHcgKyBiICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCkgbG9naXRzCiAgICAgICAgbG9zcyA9IG5wLm1lYW4oeSAqIF9zb2Z0cGx1cygteikgKyAoMSAtIHkpICogX3NvZnRwbHVzKHopKSArIDAuNSAqIHNlbGYubDIgKiAodyBAIHcpCiAgICAgICAgZXJyID0geSAtIF9zaWdtb2lkKHopCiAgICAgICAgZ3JhZF93ID0gWC5UIEAgZXJyIC8gbiArIHNlbGYubDIgKiB3ICAgICAgICAgICAgICAgICAgIyAoRCwpCiAgICAgICAgZ3JhZF9iID0gZXJyLm1lYW4oKQogICAgICAgIHJldHVybiBmbG9hdChsb3NzKSwgZ3JhZF93LCBmbG9hdChncmFkX2IpCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTG9naXN0aWNSZWdyZXNzaW9uIjoKICAgICAgICB3LCBiID0gbnAuemVyb3MoWC5zaGFwZVsxXSksIDAuMAogICAgICAgIHNlbGYubG9zc19oaXN0b3J5XyA9IFtdCiAgICAgICAgZm9yIF8gaW4gcmFuZ2Uoc2VsZi5lcG9jaHMpOgogICAgICAgICAgICBsb3NzLCBndywgZ2IgPSBzZWxmLmxvc3NfYW5kX2dyYWQodywgYiwgWCwgeSkKICAgICAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfLmFwcGVuZChsb3NzKQogICAgICAgICAgICB3IC09IHNlbGYubHIgKiBndwogICAgICAgICAgICBiIC09IHNlbGYubHIgKiBnYgogICAgICAgIHNlbGYuY29lZl8sIHNlbGYuaW50ZXJjZXB0XyA9IHcsIGZsb2F0KGIpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgcHJlZGljdF9wcm9iYShzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBfc2lnbW9pZChYIEAgc2VsZi5jb2VmXyArIHNlbGYuaW50ZXJjZXB0XykKCiAgICBkZWYgcHJlZGljdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiAoc2VsZi5wcmVkaWN0X3Byb2JhKFgpID49IDAuNSkuYXN0eXBlKGludCkK",
+   "witness": "WCwgeSA9IG5wLmFycmF5KFtbMC4wXSwgWzEuMF1dKSwgbnAuYXJyYXkoWzAuMCwgMS4wXSkKbW9kZWwgPSBMb2dpc3RpY1JlZ3Jlc3Npb24oZXBvY2hzPTIwKS5maXQoWCwgeSkKbW9kZWwubG9zc19oaXN0b3J5X1stMV0gPCBtb2RlbC5sb3NzX2hpc3RvcnlfWzBdCg==",
+   "diff": [
+    {
+     "correct": [
+      "        err = _sigmoid(z) - y                                 # (N,)"
+     ],
+     "buggy": [
+      "        err = y - _sigmoid(z)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/regression/no-l2-gradient",
+   "kind": "hunt",
+   "exercise": "Linear and logistic regression",
+   "function": "LogisticRegression",
+   "code": "class LogisticRegression:\n    \"\"\"Binary logistic regression trained with full-batch gradient descent.\n\n    LogisticRegression(lr=0.1, epochs=2000, l2=0.0)\n    - loss_and_grad(w, b, X, y) -> (loss, grad_w, grad_b): the mean binary\n      cross-entropy (computed stably from logits, see ex509) plus\n      0.5 * l2 * ||w||^2, and its exact gradients.\n    - fit(X, y): y in {0, 1}; start from zeros; record loss_history_; return self.\n    - predict_proba(X) -> (N,) probabilities; predict(X) -> (N,) ints, 1 if\n      probability >= 0.5.\n    After fit: coef_ (D,), intercept_ (Python float).\n    \"\"\"\n    def __init__(self, lr: float = 0.1, epochs: int = 2000, l2: float = 0.0):\n        self.lr, self.epochs, self.l2 = lr, epochs, l2\n\n    def loss_and_grad(self, w, b, X, y):\n        n = X.shape[0]\n        z = X @ w + b\n        loss = np.mean(y * _softplus(-z) + (1 - y) * _softplus(z)) + 0.5 * self.l2 * (w @ w)\n        err = _sigmoid(z) - y\n        grad_w = X.T @ err / n\n        grad_b = err.mean()\n        return float(loss), grad_w, float(grad_b)\n\n    def fit(self, X: np.ndarray, y: np.ndarray) -> \"LogisticRegression\":\n        w, b = np.zeros(X.shape[1]), 0.0\n        self.loss_history_ = []\n        for _ in range(self.epochs):\n            loss, gw, gb = self.loss_and_grad(w, b, X, y)\n            self.loss_history_.append(loss)\n            w -= self.lr * gw\n            b -= self.lr * gb\n        self.coef_, self.intercept_ = w, float(b)\n        return self\n\n    def predict_proba(self, X: np.ndarray) -> np.ndarray:\n        return _sigmoid(X @ self.coef_ + self.intercept_)\n\n    def predict(self, X: np.ndarray) -> np.ndarray:\n        return (self.predict_proba(X) >= 0.5).astype(int)",
+   "others": [
+    {
+     "signature": "class LinearRegression:",
+     "summary": "y ~ X @ coef_ + intercept_, minimizing mean squared error."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYW5kIGxvZ2lzdGljIHJlZ3Jlc3Npb24uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpjbGFzcyBMaW5lYXJSZWdyZXNzaW9uOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG1ldGhvZDogc3RyID0gImNsb3NlZF9mb3JtIiwgbHI6IGZsb2F0ID0gMC4xLCBlcG9jaHM6IGludCA9IDIwMDApOgogICAgICAgIGlmIG1ldGhvZCBub3QgaW4gKCJjbG9zZWRfZm9ybSIsICJnZCIpOgogICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biBtZXRob2Qge21ldGhvZCFyfSIpCiAgICAgICAgc2VsZi5tZXRob2QsIHNlbGYubHIsIHNlbGYuZXBvY2hzID0gbWV0aG9kLCBsciwgZXBvY2hzCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTGluZWFyUmVncmVzc2lvbiI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBzZWxmLm1ldGhvZCA9PSAiY2xvc2VkX2Zvcm0iOgogICAgICAgICAgICBBID0gbnAuY29sdW1uX3N0YWNrKFtYLCBucC5vbmVzKG4pXSkgICAgICAgICAgICAgICMgKE4sIEQgKyAxKQogICAgICAgICAgICB0aGV0YSwgKl8gPSBucC5saW5hbGcubHN0c3EoQSwgeSkKICAgICAgICAgICAgc2VsZi5jb2VmXywgc2VsZi5pbnRlcmNlcHRfID0gdGhldGFbOmRdLCBmbG9hdCh0aGV0YVtkXSkKICAgICAgICAgICAgcmV0dXJuIHNlbGYKICAgICAgICB3LCBiID0gbnAuemVyb3MoZCksIDAuMAogICAgICAgIHNlbGYubG9zc19oaXN0b3J5XyA9IFtdCiAgICAgICAgZm9yIF8gaW4gcmFuZ2Uoc2VsZi5lcG9jaHMpOgogICAgICAgICAgICByID0gWCBAIHcgKyBiIC0geSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sKSByZXNpZHVhbHMKICAgICAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfLmFwcGVuZChmbG9hdCgociAqKiAyKS5tZWFuKCkpKQogICAgICAgICAgICB3IC09IHNlbGYubHIgKiAyLjAgLyBuICogKFguVCBAIHIpICAgICAgICAgICAgICAgICMgKEQsKQogICAgICAgICAgICBiIC09IHNlbGYubHIgKiAyLjAgLyBuICogci5zdW0oKQogICAgICAgIHNlbGYuY29lZl8sIHNlbGYuaW50ZXJjZXB0XyA9IHcsIGZsb2F0KGIpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgcHJlZGljdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBYIEAgc2VsZi5jb2VmXyArIHNlbGYuaW50ZXJjZXB0XwoKCmRlZiBfc29mdHBsdXMoejogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5tYXhpbXVtKHosIDApICsgbnAubG9nMXAobnAuZXhwKC1ucC5hYnMoeikpKQoKCmRlZiBfc2lnbW9pZCh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCgtbnAuYWJzKHopKQogICAgcmV0dXJuIG5wLndoZXJlKHogPj0gMCwgMS4wIC8gKDEuMCArIGUpLCBlIC8gKDEuMCArIGUpKQoKCmNsYXNzIExvZ2lzdGljUmVncmVzc2lvbjoKICAgIGRlZiBfX2luaXRfXyhzZWxmLCBscjogZmxvYXQgPSAwLjEsIGVwb2NoczogaW50ID0gMjAwMCwgbDI6IGZsb2F0ID0gMC4wKToKICAgICAgICBzZWxmLmxyLCBzZWxmLmVwb2Nocywgc2VsZi5sMiA9IGxyLCBlcG9jaHMsIGwyCgogICAgZGVmIGxvc3NfYW5kX2dyYWQoc2VsZiwgdywgYiwgWCwgeSk6CiAgICAgICAgbiA9IFguc2hhcGVbMF0KICAgICAgICB6ID0gWCBAIHcgKyBiICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCkgbG9naXRzCiAgICAgICAgbG9zcyA9IG5wLm1lYW4oeSAqIF9zb2Z0cGx1cygteikgKyAoMSAtIHkpICogX3NvZnRwbHVzKHopKSArIDAuNSAqIHNlbGYubDIgKiAodyBAIHcpCiAgICAgICAgZXJyID0gX3NpZ21vaWQoeikgLSB5ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwpCiAgICAgICAgZ3JhZF93ID0gWC5UIEAgZXJyIC8gbiArIHNlbGYubDIgKiB3ICAgICAgICAgICAgICAgICAgIyAoRCwpCiAgICAgICAgZ3JhZF9iID0gZXJyLm1lYW4oKQogICAgICAgIHJldHVybiBmbG9hdChsb3NzKSwgZ3JhZF93LCBmbG9hdChncmFkX2IpCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTG9naXN0aWNSZWdyZXNzaW9uIjoKICAgICAgICB3LCBiID0gbnAuemVyb3MoWC5zaGFwZVsxXSksIDAuMAogICAgICAgIHNlbGYubG9zc19oaXN0b3J5XyA9IFtdCiAgICAgICAgZm9yIF8gaW4gcmFuZ2Uoc2VsZi5lcG9jaHMpOgogICAgICAgICAgICBsb3NzLCBndywgZ2IgPSBzZWxmLmxvc3NfYW5kX2dyYWQodywgYiwgWCwgeSkKICAgICAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfLmFwcGVuZChsb3NzKQogICAgICAgICAgICB3IC09IHNlbGYubHIgKiBndwogICAgICAgICAgICBiIC09IHNlbGYubHIgKiBnYgogICAgICAgIHNlbGYuY29lZl8sIHNlbGYuaW50ZXJjZXB0XyA9IHcsIGZsb2F0KGIpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgcHJlZGljdF9wcm9iYShzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBfc2lnbW9pZChYIEAgc2VsZi5jb2VmXyArIHNlbGYuaW50ZXJjZXB0XykKCiAgICBkZWYgcHJlZGljdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiAoc2VsZi5wcmVkaWN0X3Byb2JhKFgpID49IDAuNSkuYXN0eXBlKGludCkK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBsaW5lYXIgYW5kIGxvZ2lzdGljIHJlZ3Jlc3Npb24uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpjbGFzcyBMaW5lYXJSZWdyZXNzaW9uOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG1ldGhvZDogc3RyID0gImNsb3NlZF9mb3JtIiwgbHI6IGZsb2F0ID0gMC4xLCBlcG9jaHM6IGludCA9IDIwMDApOgogICAgICAgIGlmIG1ldGhvZCBub3QgaW4gKCJjbG9zZWRfZm9ybSIsICJnZCIpOgogICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKGYidW5rbm93biBtZXRob2Qge21ldGhvZCFyfSIpCiAgICAgICAgc2VsZi5tZXRob2QsIHNlbGYubHIsIHNlbGYuZXBvY2hzID0gbWV0aG9kLCBsciwgZXBvY2hzCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5LCB5OiBucC5uZGFycmF5KSAtPiAiTGluZWFyUmVncmVzc2lvbiI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBzZWxmLm1ldGhvZCA9PSAiY2xvc2VkX2Zvcm0iOgogICAgICAgICAgICBBID0gbnAuY29sdW1uX3N0YWNrKFtYLCBucC5vbmVzKG4pXSkgICAgICAgICAgICAgICMgKE4sIEQgKyAxKQogICAgICAgICAgICB0aGV0YSwgKl8gPSBucC5saW5hbGcubHN0c3EoQSwgeSkKICAgICAgICAgICAgc2VsZi5jb2VmXywgc2VsZi5pbnRlcmNlcHRfID0gdGhldGFbOmRdLCBmbG9hdCh0aGV0YVtkXSkKICAgICAgICAgICAgcmV0dXJuIHNlbGYKICAgICAgICB3LCBiID0gbnAuemVyb3MoZCksIDAuMAogICAgICAgIHNlbGYubG9zc19oaXN0b3J5XyA9IFtdCiAgICAgICAgZm9yIF8gaW4gcmFuZ2Uoc2VsZi5lcG9jaHMpOgogICAgICAgICAgICByID0gWCBAIHcgKyBiIC0geSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sKSByZXNpZHVhbHMKICAgICAgICAgICAgc2VsZi5sb3NzX2hpc3RvcnlfLmFwcGVuZChmbG9hdCgociAqKiAyKS5tZWFuKCkpKQogICAgICAgICAgICB3IC09IHNlbGYubHIgKiAyLjAgLyBuICogKFguVCBAIHIpICAgICAgICAgICAgICAgICMgKEQsKQogICAgICAgICAgICBiIC09IHNlbGYubHIgKiAyLjAgLyBuICogci5zdW0oKQogICAgICAgIHNlbGYuY29lZl8sIHNlbGYuaW50ZXJjZXB0XyA9IHcsIGZsb2F0KGIpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgcHJlZGljdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBYIEAgc2VsZi5jb2VmXyArIHNlbGYuaW50ZXJjZXB0XwoKCmRlZiBfc29mdHBsdXMoejogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgIHJldHVybiBucC5tYXhpbXVtKHosIDApICsgbnAubG9nMXAobnAuZXhwKC1ucC5hYnMoeikpKQoKCmRlZiBfc2lnbW9pZCh6OiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCgtbnAuYWJzKHopKQogICAgcmV0dXJuIG5wLndoZXJlKHogPj0gMCwgMS4wIC8gKDEuMCArIGUpLCBlIC8gKDEuMCArIGUpKQoKCmNsYXNzIExvZ2lzdGljUmVncmVzc2lvbjoKICAgIGRlZiBfX2luaXRfXyhzZWxmLCBscjogZmxvYXQgPSAwLjEsIGVwb2NoczogaW50ID0gMjAwMCwgbDI6IGZsb2F0ID0gMC4wKToKICAgICAgICBzZWxmLmxyLCBzZWxmLmVwb2Nocywgc2VsZi5sMiA9IGxyLCBlcG9jaHMsIGwyCgogICAgZGVmIGxvc3NfYW5kX2dyYWQoc2VsZiwgdywgYiwgWCwgeSk6CiAgICAgICAgbiA9IFguc2hhcGVbMF0KICAgICAgICB6ID0gWCBAIHcgKyBiICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCkgbG9naXRzCiAgICAgICAgbG9zcyA9IG5wLm1lYW4oeSAqIF9zb2Z0cGx1cygteikgKyAoMSAtIHkpICogX3NvZnRwbHVzKHopKSArIDAuNSAqIHNlbGYubDIgKiAodyBAIHcpCiAgICAgICAgZXJyID0gX3NpZ21vaWQoeikgLSB5ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwpCiAgICAgICAgZ3JhZF93ID0gWC5UIEAgZXJyIC8gbgogICAgICAgIGdyYWRfYiA9IGVyci5tZWFuKCkKICAgICAgICByZXR1cm4gZmxvYXQobG9zcyksIGdyYWRfdywgZmxvYXQoZ3JhZF9iKQoKICAgIGRlZiBmaXQoc2VsZiwgWDogbnAubmRhcnJheSwgeTogbnAubmRhcnJheSkgLT4gIkxvZ2lzdGljUmVncmVzc2lvbiI6CiAgICAgICAgdywgYiA9IG5wLnplcm9zKFguc2hhcGVbMV0pLCAwLjAKICAgICAgICBzZWxmLmxvc3NfaGlzdG9yeV8gPSBbXQogICAgICAgIGZvciBfIGluIHJhbmdlKHNlbGYuZXBvY2hzKToKICAgICAgICAgICAgbG9zcywgZ3csIGdiID0gc2VsZi5sb3NzX2FuZF9ncmFkKHcsIGIsIFgsIHkpCiAgICAgICAgICAgIHNlbGYubG9zc19oaXN0b3J5Xy5hcHBlbmQobG9zcykKICAgICAgICAgICAgdyAtPSBzZWxmLmxyICogZ3cKICAgICAgICAgICAgYiAtPSBzZWxmLmxyICogZ2IKICAgICAgICBzZWxmLmNvZWZfLCBzZWxmLmludGVyY2VwdF8gPSB3LCBmbG9hdChiKQogICAgICAgIHJldHVybiBzZWxmCgogICAgZGVmIHByZWRpY3RfcHJvYmEoc2VsZiwgWDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gX3NpZ21vaWQoWCBAIHNlbGYuY29lZl8gKyBzZWxmLmludGVyY2VwdF8pCgogICAgZGVmIHByZWRpY3Qoc2VsZiwgWDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gKHNlbGYucHJlZGljdF9wcm9iYShYKSA+PSAwLjUpLmFzdHlwZShpbnQpCg==",
+   "witness": "TG9naXN0aWNSZWdyZXNzaW9uKGwyPTEuMCkubG9zc19hbmRfZ3JhZChucC5hcnJheShbMS4wXSksIDAuMCwgbnAuYXJyYXkoW1swLjBdXSksIG5wLmFycmF5KFswLjBdKSlbMV0udG9saXN0KCkK",
+   "diff": [
+    {
+     "correct": [
+      "        grad_w = X.T @ err / n + self.l2 * w                  # (D,)"
+     ],
+     "buggy": [
+      "        grad_w = X.T @ err / n"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/kmeans-pca-knn/centers-not-updated",
+   "kind": "hunt",
+   "exercise": "k-means, PCA and k-NN",
+   "function": "kmeans",
+   "code": "def kmeans(X: np.ndarray, k: int, rng: np.random.Generator, n_iter: int = 100) -> tuple[np.ndarray, np.ndarray]:\n    \"\"\"Lloyd's algorithm. Returns (centers (k, D), labels (N,)).\n\n    - Init: k DISTINCT data points chosen with rng.choice(N, size=k, replace=False).\n    - Repeat up to n_iter times: assign each point to its nearest center\n      (squared Euclidean; ties -> the lower center index, which argmin gives),\n      then move each center to the mean of its points. A center with no\n      points keeps its previous position. Stop early when no label changes.\n    \"\"\"\n    centers = X[rng.choice(len(X), size=k, replace=False)].astype(float)\n    labels = np.full(len(X), -1)\n    for _ in range(n_iter):\n        new_labels = _sq_dists(X, centers).argmin(axis=1)\n        if np.array_equal(new_labels, labels):\n            break\n        labels = new_labels\n        one_hot = np.eye(k)[labels]\n        counts = one_hot.sum(axis=0)\n        sums = one_hot.T @ X\n        filled = counts > 0\n        pass\n    return centers, labels",
+   "others": [
+    {
+     "signature": "def inertia(X: np.ndarray, centers: np.ndarray, labels: np.ndarray) -> float:",
+     "summary": "Sum of squared distances from each point to its assigned center."
+    },
+    {
+     "signature": "class PCA:",
+     "summary": "PCA via SVD of the centered data."
+    },
+    {
+     "signature": "def knn_predict(X_train: np.ndarray, y_train: np.ndarray, X_query: np.ndarray, k: int) -> np.ndarray:",
+     "summary": "Majority vote of the k nearest training points (squared Euclidean) for"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBrLW1lYW5zLCBQQ0EgYW5kIGstTk4uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgX3NxX2Rpc3RzKEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKChBWzosIE5vbmUsIDpdIC0gQltOb25lLCA6LCA6XSkgKiogMikuc3VtKC0xKSAgICAgICAjIChOLCBLKQoKCmRlZiBrbWVhbnMoWDogbnAubmRhcnJheSwgazogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IsIG5faXRlcjogaW50ID0gMTAwKSAtPiB0dXBsZVtucC5uZGFycmF5LCBucC5uZGFycmF5XToKICAgIGNlbnRlcnMgPSBYW3JuZy5jaG9pY2UobGVuKFgpLCBzaXplPWssIHJlcGxhY2U9RmFsc2UpXS5hc3R5cGUoZmxvYXQpICAgIyAoaywgRCkKICAgIGxhYmVscyA9IG5wLmZ1bGwobGVuKFgpLCAtMSkKICAgIGZvciBfIGluIHJhbmdlKG5faXRlcik6CiAgICAgICAgbmV3X2xhYmVscyA9IF9zcV9kaXN0cyhYLCBjZW50ZXJzKS5hcmdtaW4oYXhpcz0xKSAgICAgICAgICMgKE4sKQogICAgICAgIGlmIG5wLmFycmF5X2VxdWFsKG5ld19sYWJlbHMsIGxhYmVscyk6CiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgbGFiZWxzID0gbmV3X2xhYmVscwogICAgICAgIG9uZV9ob3QgPSBucC5leWUoaylbbGFiZWxzXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBrKQogICAgICAgIGNvdW50cyA9IG9uZV9ob3Quc3VtKGF4aXM9MCkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCkKICAgICAgICBzdW1zID0gb25lX2hvdC5UIEAgWCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoaywgRCkKICAgICAgICBmaWxsZWQgPSBjb3VudHMgPiAwCiAgICAgICAgY2VudGVyc1tmaWxsZWRdID0gc3Vtc1tmaWxsZWRdIC8gY291bnRzW2ZpbGxlZCwgTm9uZV0gICAgICMgZW1wdHkgY2x1c3RlcnMga2VlcCB0aGVpciBjZW50ZXIKICAgIHJldHVybiBjZW50ZXJzLCBsYWJlbHMKCgpkZWYgaW5lcnRpYShYOiBucC5uZGFycmF5LCBjZW50ZXJzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgcmV0dXJuIGZsb2F0KCgoWCAtIGNlbnRlcnNbbGFiZWxzXSkgKiogMikuc3VtKCkpCgoKY2xhc3MgUENBOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG5fY29tcG9uZW50czogaW50KToKICAgICAgICBzZWxmLm5fY29tcG9uZW50cyA9IG5fY29tcG9uZW50cwoKICAgIGRlZiBmaXQoc2VsZiwgWDogbnAubmRhcnJheSkgLT4gIlBDQSI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBub3QgMSA8PSBzZWxmLm5fY29tcG9uZW50cyA8PSBtaW4obiwgZCk6CiAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIm5fY29tcG9uZW50cyBtdXN0IGJlIGluIFsxLCBtaW4oTiwgRCldIikKICAgICAgICBzZWxmLm1lYW5fID0gWC5tZWFuKGF4aXM9MCkKICAgICAgICBfLCBTLCBWdCA9IG5wLmxpbmFsZy5zdmQoWCAtIHNlbGYubWVhbl8sIGZ1bGxfbWF0cmljZXM9RmFsc2UpICAgICMgUyBzb3J0ZWQgZGVzY2VuZGluZwogICAgICAgIHNlbGYuY29tcG9uZW50c18gPSBWdFs6IHNlbGYubl9jb21wb25lbnRzXSAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCBEKQogICAgICAgIHNlbGYuZXhwbGFpbmVkX3ZhcmlhbmNlXyA9IFNbOiBzZWxmLm5fY29tcG9uZW50c10gKiogMiAvIChuIC0gMSkKICAgICAgICByZXR1cm4gc2VsZgoKICAgIGRlZiB0cmFuc2Zvcm0oc2VsZiwgWDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gKFggLSBzZWxmLm1lYW5fKSBAIHNlbGYuY29tcG9uZW50c18uVCAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgaykKCiAgICBkZWYgaW52ZXJzZV90cmFuc2Zvcm0oc2VsZiwgWjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gWiBAIHNlbGYuY29tcG9uZW50c18gKyBzZWxmLm1lYW5fICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgRCkKCgpkZWYga25uX3ByZWRpY3QoWF90cmFpbjogbnAubmRhcnJheSwgeV90cmFpbjogbnAubmRhcnJheSwgWF9xdWVyeTogbnAubmRhcnJheSwgazogaW50KSAtPiBucC5uZGFycmF5OgogICAgZCA9IF9zcV9kaXN0cyhYX3F1ZXJ5LCBYX3RyYWluKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoUSwgTikKICAgIG5lYXJlc3QgPSBucC5hcmdwYXJ0aXRpb24oZCwga3RoPWsgLSAxLCBheGlzPTEpWzosIDprXSAgICAgICAgICAgICAgICAgICMgKFEsIGspCiAgICB2b3RlcyA9IHlfdHJhaW5bbmVhcmVzdF0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChRLCBrKQogICAgbl9jbGFzc2VzID0gaW50KHlfdHJhaW4ubWF4KCkpICsgMQogICAgY291bnRzID0gbnAuemVyb3MoKGxlbihYX3F1ZXJ5KSwgbl9jbGFzc2VzKSwgZHR5cGU9aW50KQogICAgbnAuYWRkLmF0KGNvdW50cywgKG5wLmFyYW5nZShsZW4oWF9xdWVyeSkpWzosIE5vbmVdLCB2b3RlcyksIDEpICAgICAgICAgIyBzY2F0dGVyLWFkZCB2b3RlcwogICAgcmV0dXJuIGNvdW50cy5hcmdtYXgoYXhpcz0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyB0aWVzIC0+IHNtYWxsZXN0IGxhYmVsCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBrLW1lYW5zLCBQQ0EgYW5kIGstTk4uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgX3NxX2Rpc3RzKEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKChBWzosIE5vbmUsIDpdIC0gQltOb25lLCA6LCA6XSkgKiogMikuc3VtKC0xKSAgICAgICAjIChOLCBLKQoKCmRlZiBrbWVhbnMoWDogbnAubmRhcnJheSwgazogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IsIG5faXRlcjogaW50ID0gMTAwKSAtPiB0dXBsZVtucC5uZGFycmF5LCBucC5uZGFycmF5XToKICAgIGNlbnRlcnMgPSBYW3JuZy5jaG9pY2UobGVuKFgpLCBzaXplPWssIHJlcGxhY2U9RmFsc2UpXS5hc3R5cGUoZmxvYXQpICAgIyAoaywgRCkKICAgIGxhYmVscyA9IG5wLmZ1bGwobGVuKFgpLCAtMSkKICAgIGZvciBfIGluIHJhbmdlKG5faXRlcik6CiAgICAgICAgbmV3X2xhYmVscyA9IF9zcV9kaXN0cyhYLCBjZW50ZXJzKS5hcmdtaW4oYXhpcz0xKSAgICAgICAgICMgKE4sKQogICAgICAgIGlmIG5wLmFycmF5X2VxdWFsKG5ld19sYWJlbHMsIGxhYmVscyk6CiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgbGFiZWxzID0gbmV3X2xhYmVscwogICAgICAgIG9uZV9ob3QgPSBucC5leWUoaylbbGFiZWxzXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBrKQogICAgICAgIGNvdW50cyA9IG9uZV9ob3Quc3VtKGF4aXM9MCkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCkKICAgICAgICBzdW1zID0gb25lX2hvdC5UIEAgWCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoaywgRCkKICAgICAgICBmaWxsZWQgPSBjb3VudHMgPiAwCiAgICAgICAgcGFzcwogICAgcmV0dXJuIGNlbnRlcnMsIGxhYmVscwoKCmRlZiBpbmVydGlhKFg6IG5wLm5kYXJyYXksIGNlbnRlcnM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSkgLT4gZmxvYXQ6CiAgICByZXR1cm4gZmxvYXQoKChYIC0gY2VudGVyc1tsYWJlbHNdKSAqKiAyKS5zdW0oKSkKCgpjbGFzcyBQQ0E6CiAgICBkZWYgX19pbml0X18oc2VsZiwgbl9jb21wb25lbnRzOiBpbnQpOgogICAgICAgIHNlbGYubl9jb21wb25lbnRzID0gbl9jb21wb25lbnRzCgogICAgZGVmIGZpdChzZWxmLCBYOiBucC5uZGFycmF5KSAtPiAiUENBIjoKICAgICAgICBuLCBkID0gWC5zaGFwZQogICAgICAgIGlmIG5vdCAxIDw9IHNlbGYubl9jb21wb25lbnRzIDw9IG1pbihuLCBkKToKICAgICAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigibl9jb21wb25lbnRzIG11c3QgYmUgaW4gWzEsIG1pbihOLCBEKV0iKQogICAgICAgIHNlbGYubWVhbl8gPSBYLm1lYW4oYXhpcz0wKQogICAgICAgIF8sIFMsIFZ0ID0gbnAubGluYWxnLnN2ZChYIC0gc2VsZi5tZWFuXywgZnVsbF9tYXRyaWNlcz1GYWxzZSkgICAgIyBTIHNvcnRlZCBkZXNjZW5kaW5nCiAgICAgICAgc2VsZi5jb21wb25lbnRzXyA9IFZ0Wzogc2VsZi5uX2NvbXBvbmVudHNdICAgICAgICAgICAgICAgICAgICAgICAgICMgKGssIEQpCiAgICAgICAgc2VsZi5leHBsYWluZWRfdmFyaWFuY2VfID0gU1s6IHNlbGYubl9jb21wb25lbnRzXSAqKiAyIC8gKG4gLSAxKQogICAgICAgIHJldHVybiBzZWxmCgogICAgZGVmIHRyYW5zZm9ybShzZWxmLCBYOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiAoWCAtIHNlbGYubWVhbl8pIEAgc2VsZi5jb21wb25lbnRzXy5UICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBrKQoKICAgIGRlZiBpbnZlcnNlX3RyYW5zZm9ybShzZWxmLCBaOiBucC5uZGFycmF5KSAtPiBucC5uZGFycmF5OgogICAgICAgIHJldHVybiBaIEAgc2VsZi5jb21wb25lbnRzXyArIHNlbGYubWVhbl8gICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBEKQoKCmRlZiBrbm5fcHJlZGljdChYX3RyYWluOiBucC5uZGFycmF5LCB5X3RyYWluOiBucC5uZGFycmF5LCBYX3F1ZXJ5OiBucC5uZGFycmF5LCBrOiBpbnQpIC0+IG5wLm5kYXJyYXk6CiAgICBkID0gX3NxX2Rpc3RzKFhfcXVlcnksIFhfdHJhaW4pICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChRLCBOKQogICAgbmVhcmVzdCA9IG5wLmFyZ3BhcnRpdGlvbihkLCBrdGg9ayAtIDEsIGF4aXM9MSlbOiwgOmtdICAgICAgICAgICAgICAgICAgIyAoUSwgaykKICAgIHZvdGVzID0geV90cmFpbltuZWFyZXN0XSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKFEsIGspCiAgICBuX2NsYXNzZXMgPSBpbnQoeV90cmFpbi5tYXgoKSkgKyAxCiAgICBjb3VudHMgPSBucC56ZXJvcygobGVuKFhfcXVlcnkpLCBuX2NsYXNzZXMpLCBkdHlwZT1pbnQpCiAgICBucC5hZGQuYXQoY291bnRzLCAobnAuYXJhbmdlKGxlbihYX3F1ZXJ5KSlbOiwgTm9uZV0sIHZvdGVzKSwgMSkgICAgICAgICAjIHNjYXR0ZXItYWRkIHZvdGVzCiAgICByZXR1cm4gY291bnRzLmFyZ21heChheGlzPTEpICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIHRpZXMgLT4gc21hbGxlc3QgbGFiZWwK",
+   "witness": "WCA9IG5wLmFycmF5KFtbMC4wXSwgWzEuMF0sIFsxMC4wXSwgWzExLjBdXSkKY2VudGVycywgbGFiZWxzID0ga21lYW5zKFgsIDIsIG5wLnJhbmRvbS5kZWZhdWx0X3JuZygwKSkKc29ydGVkKGNlbnRlcnMucmF2ZWwoKS50b2xpc3QoKSkK",
+   "diff": [
+    {
+     "correct": [
+      "        centers[filled] = sums[filled] / counts[filled, None]     # empty clusters keep their center"
+     ],
+     "buggy": [
+      "        pass"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/kmeans-pca-knn/not-centered",
+   "kind": "hunt",
+   "exercise": "k-means, PCA and k-NN",
+   "function": "PCA",
+   "code": "class PCA:\n    \"\"\"PCA via SVD of the centered data.\n\n    PCA(n_components).fit(X) sets:\n      mean_ (D,), components_ (n_components, D) - orthonormal rows, sorted by\n      explained variance (largest first), explained_variance_ (n_components,)\n      = S**2 / (N - 1) for the kept singular values S.\n    transform(X) -> (N, n_components);  inverse_transform(Z) -> (N, D).\n    n_components must be between 1 and min(N, D), else ValueError (in fit).\n    \"\"\"\n    def __init__(self, n_components: int):\n        self.n_components = n_components\n\n    def fit(self, X: np.ndarray) -> \"PCA\":\n        n, d = X.shape\n        if not 1 <= self.n_components <= min(n, d):\n            raise ValueError(\"n_components must be in [1, min(N, D)]\")\n        self.mean_ = X.mean(axis=0)\n        _, S, Vt = np.linalg.svd(X, full_matrices=False)\n        self.components_ = Vt[: self.n_components]\n        self.explained_variance_ = S[: self.n_components] ** 2 / (n - 1)\n        return self\n\n    def transform(self, X: np.ndarray) -> np.ndarray:\n        return (X - self.mean_) @ self.components_.T\n\n    def inverse_transform(self, Z: np.ndarray) -> np.ndarray:\n        return Z @ self.components_ + self.mean_",
+   "others": [
+    {
+     "signature": "def kmeans(X: np.ndarray, k: int, rng: np.random.Generator, n_iter: int = 100) -> tuple[np.ndarray, np.ndarray]:",
+     "summary": "Lloyd's algorithm. Returns (centers (k, D), labels (N,))."
+    },
+    {
+     "signature": "def inertia(X: np.ndarray, centers: np.ndarray, labels: np.ndarray) -> float:",
+     "summary": "Sum of squared distances from each point to its assigned center."
+    },
+    {
+     "signature": "def knn_predict(X_train: np.ndarray, y_train: np.ndarray, X_query: np.ndarray, k: int) -> np.ndarray:",
+     "summary": "Majority vote of the k nearest training points (squared Euclidean) for"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBrLW1lYW5zLCBQQ0EgYW5kIGstTk4uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgX3NxX2Rpc3RzKEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKChBWzosIE5vbmUsIDpdIC0gQltOb25lLCA6LCA6XSkgKiogMikuc3VtKC0xKSAgICAgICAjIChOLCBLKQoKCmRlZiBrbWVhbnMoWDogbnAubmRhcnJheSwgazogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IsIG5faXRlcjogaW50ID0gMTAwKSAtPiB0dXBsZVtucC5uZGFycmF5LCBucC5uZGFycmF5XToKICAgIGNlbnRlcnMgPSBYW3JuZy5jaG9pY2UobGVuKFgpLCBzaXplPWssIHJlcGxhY2U9RmFsc2UpXS5hc3R5cGUoZmxvYXQpICAgIyAoaywgRCkKICAgIGxhYmVscyA9IG5wLmZ1bGwobGVuKFgpLCAtMSkKICAgIGZvciBfIGluIHJhbmdlKG5faXRlcik6CiAgICAgICAgbmV3X2xhYmVscyA9IF9zcV9kaXN0cyhYLCBjZW50ZXJzKS5hcmdtaW4oYXhpcz0xKSAgICAgICAgICMgKE4sKQogICAgICAgIGlmIG5wLmFycmF5X2VxdWFsKG5ld19sYWJlbHMsIGxhYmVscyk6CiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgbGFiZWxzID0gbmV3X2xhYmVscwogICAgICAgIG9uZV9ob3QgPSBucC5leWUoaylbbGFiZWxzXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBrKQogICAgICAgIGNvdW50cyA9IG9uZV9ob3Quc3VtKGF4aXM9MCkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCkKICAgICAgICBzdW1zID0gb25lX2hvdC5UIEAgWCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoaywgRCkKICAgICAgICBmaWxsZWQgPSBjb3VudHMgPiAwCiAgICAgICAgY2VudGVyc1tmaWxsZWRdID0gc3Vtc1tmaWxsZWRdIC8gY291bnRzW2ZpbGxlZCwgTm9uZV0gICAgICMgZW1wdHkgY2x1c3RlcnMga2VlcCB0aGVpciBjZW50ZXIKICAgIHJldHVybiBjZW50ZXJzLCBsYWJlbHMKCgpkZWYgaW5lcnRpYShYOiBucC5uZGFycmF5LCBjZW50ZXJzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgcmV0dXJuIGZsb2F0KCgoWCAtIGNlbnRlcnNbbGFiZWxzXSkgKiogMikuc3VtKCkpCgoKY2xhc3MgUENBOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG5fY29tcG9uZW50czogaW50KToKICAgICAgICBzZWxmLm5fY29tcG9uZW50cyA9IG5fY29tcG9uZW50cwoKICAgIGRlZiBmaXQoc2VsZiwgWDogbnAubmRhcnJheSkgLT4gIlBDQSI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBub3QgMSA8PSBzZWxmLm5fY29tcG9uZW50cyA8PSBtaW4obiwgZCk6CiAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIm5fY29tcG9uZW50cyBtdXN0IGJlIGluIFsxLCBtaW4oTiwgRCldIikKICAgICAgICBzZWxmLm1lYW5fID0gWC5tZWFuKGF4aXM9MCkKICAgICAgICBfLCBTLCBWdCA9IG5wLmxpbmFsZy5zdmQoWCAtIHNlbGYubWVhbl8sIGZ1bGxfbWF0cmljZXM9RmFsc2UpICAgICMgUyBzb3J0ZWQgZGVzY2VuZGluZwogICAgICAgIHNlbGYuY29tcG9uZW50c18gPSBWdFs6IHNlbGYubl9jb21wb25lbnRzXSAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCBEKQogICAgICAgIHNlbGYuZXhwbGFpbmVkX3ZhcmlhbmNlXyA9IFNbOiBzZWxmLm5fY29tcG9uZW50c10gKiogMiAvIChuIC0gMSkKICAgICAgICByZXR1cm4gc2VsZgoKICAgIGRlZiB0cmFuc2Zvcm0oc2VsZiwgWDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gKFggLSBzZWxmLm1lYW5fKSBAIHNlbGYuY29tcG9uZW50c18uVCAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgaykKCiAgICBkZWYgaW52ZXJzZV90cmFuc2Zvcm0oc2VsZiwgWjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gWiBAIHNlbGYuY29tcG9uZW50c18gKyBzZWxmLm1lYW5fICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgRCkKCgpkZWYga25uX3ByZWRpY3QoWF90cmFpbjogbnAubmRhcnJheSwgeV90cmFpbjogbnAubmRhcnJheSwgWF9xdWVyeTogbnAubmRhcnJheSwgazogaW50KSAtPiBucC5uZGFycmF5OgogICAgZCA9IF9zcV9kaXN0cyhYX3F1ZXJ5LCBYX3RyYWluKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoUSwgTikKICAgIG5lYXJlc3QgPSBucC5hcmdwYXJ0aXRpb24oZCwga3RoPWsgLSAxLCBheGlzPTEpWzosIDprXSAgICAgICAgICAgICAgICAgICMgKFEsIGspCiAgICB2b3RlcyA9IHlfdHJhaW5bbmVhcmVzdF0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChRLCBrKQogICAgbl9jbGFzc2VzID0gaW50KHlfdHJhaW4ubWF4KCkpICsgMQogICAgY291bnRzID0gbnAuemVyb3MoKGxlbihYX3F1ZXJ5KSwgbl9jbGFzc2VzKSwgZHR5cGU9aW50KQogICAgbnAuYWRkLmF0KGNvdW50cywgKG5wLmFyYW5nZShsZW4oWF9xdWVyeSkpWzosIE5vbmVdLCB2b3RlcyksIDEpICAgICAgICAgIyBzY2F0dGVyLWFkZCB2b3RlcwogICAgcmV0dXJuIGNvdW50cy5hcmdtYXgoYXhpcz0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyB0aWVzIC0+IHNtYWxsZXN0IGxhYmVsCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBrLW1lYW5zLCBQQ0EgYW5kIGstTk4uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgX3NxX2Rpc3RzKEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKChBWzosIE5vbmUsIDpdIC0gQltOb25lLCA6LCA6XSkgKiogMikuc3VtKC0xKSAgICAgICAjIChOLCBLKQoKCmRlZiBrbWVhbnMoWDogbnAubmRhcnJheSwgazogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IsIG5faXRlcjogaW50ID0gMTAwKSAtPiB0dXBsZVtucC5uZGFycmF5LCBucC5uZGFycmF5XToKICAgIGNlbnRlcnMgPSBYW3JuZy5jaG9pY2UobGVuKFgpLCBzaXplPWssIHJlcGxhY2U9RmFsc2UpXS5hc3R5cGUoZmxvYXQpICAgIyAoaywgRCkKICAgIGxhYmVscyA9IG5wLmZ1bGwobGVuKFgpLCAtMSkKICAgIGZvciBfIGluIHJhbmdlKG5faXRlcik6CiAgICAgICAgbmV3X2xhYmVscyA9IF9zcV9kaXN0cyhYLCBjZW50ZXJzKS5hcmdtaW4oYXhpcz0xKSAgICAgICAgICMgKE4sKQogICAgICAgIGlmIG5wLmFycmF5X2VxdWFsKG5ld19sYWJlbHMsIGxhYmVscyk6CiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgbGFiZWxzID0gbmV3X2xhYmVscwogICAgICAgIG9uZV9ob3QgPSBucC5leWUoaylbbGFiZWxzXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBrKQogICAgICAgIGNvdW50cyA9IG9uZV9ob3Quc3VtKGF4aXM9MCkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCkKICAgICAgICBzdW1zID0gb25lX2hvdC5UIEAgWCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoaywgRCkKICAgICAgICBmaWxsZWQgPSBjb3VudHMgPiAwCiAgICAgICAgY2VudGVyc1tmaWxsZWRdID0gc3Vtc1tmaWxsZWRdIC8gY291bnRzW2ZpbGxlZCwgTm9uZV0gICAgICMgZW1wdHkgY2x1c3RlcnMga2VlcCB0aGVpciBjZW50ZXIKICAgIHJldHVybiBjZW50ZXJzLCBsYWJlbHMKCgpkZWYgaW5lcnRpYShYOiBucC5uZGFycmF5LCBjZW50ZXJzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgcmV0dXJuIGZsb2F0KCgoWCAtIGNlbnRlcnNbbGFiZWxzXSkgKiogMikuc3VtKCkpCgoKY2xhc3MgUENBOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG5fY29tcG9uZW50czogaW50KToKICAgICAgICBzZWxmLm5fY29tcG9uZW50cyA9IG5fY29tcG9uZW50cwoKICAgIGRlZiBmaXQoc2VsZiwgWDogbnAubmRhcnJheSkgLT4gIlBDQSI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBub3QgMSA8PSBzZWxmLm5fY29tcG9uZW50cyA8PSBtaW4obiwgZCk6CiAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIm5fY29tcG9uZW50cyBtdXN0IGJlIGluIFsxLCBtaW4oTiwgRCldIikKICAgICAgICBzZWxmLm1lYW5fID0gWC5tZWFuKGF4aXM9MCkKICAgICAgICBfLCBTLCBWdCA9IG5wLmxpbmFsZy5zdmQoWCwgZnVsbF9tYXRyaWNlcz1GYWxzZSkKICAgICAgICBzZWxmLmNvbXBvbmVudHNfID0gVnRbOiBzZWxmLm5fY29tcG9uZW50c10gICAgICAgICAgICAgICAgICAgICAgICAgIyAoaywgRCkKICAgICAgICBzZWxmLmV4cGxhaW5lZF92YXJpYW5jZV8gPSBTWzogc2VsZi5uX2NvbXBvbmVudHNdICoqIDIgLyAobiAtIDEpCiAgICAgICAgcmV0dXJuIHNlbGYKCiAgICBkZWYgdHJhbnNmb3JtKHNlbGYsIFg6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICAgICAgcmV0dXJuIChYIC0gc2VsZi5tZWFuXykgQCBzZWxmLmNvbXBvbmVudHNfLlQgICAgICAgICAgICAgICAgICAgICAgICMgKE4sIGspCgogICAgZGVmIGludmVyc2VfdHJhbnNmb3JtKHNlbGYsIFo6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICAgICAgcmV0dXJuIFogQCBzZWxmLmNvbXBvbmVudHNfICsgc2VsZi5tZWFuXyAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKE4sIEQpCgoKZGVmIGtubl9wcmVkaWN0KFhfdHJhaW46IG5wLm5kYXJyYXksIHlfdHJhaW46IG5wLm5kYXJyYXksIFhfcXVlcnk6IG5wLm5kYXJyYXksIGs6IGludCkgLT4gbnAubmRhcnJheToKICAgIGQgPSBfc3FfZGlzdHMoWF9xdWVyeSwgWF90cmFpbikgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKFEsIE4pCiAgICBuZWFyZXN0ID0gbnAuYXJncGFydGl0aW9uKGQsIGt0aD1rIC0gMSwgYXhpcz0xKVs6LCA6a10gICAgICAgICAgICAgICAgICAjIChRLCBrKQogICAgdm90ZXMgPSB5X3RyYWluW25lYXJlc3RdICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoUSwgaykKICAgIG5fY2xhc3NlcyA9IGludCh5X3RyYWluLm1heCgpKSArIDEKICAgIGNvdW50cyA9IG5wLnplcm9zKChsZW4oWF9xdWVyeSksIG5fY2xhc3NlcyksIGR0eXBlPWludCkKICAgIG5wLmFkZC5hdChjb3VudHMsIChucC5hcmFuZ2UobGVuKFhfcXVlcnkpKVs6LCBOb25lXSwgdm90ZXMpLCAxKSAgICAgICAgICMgc2NhdHRlci1hZGQgdm90ZXMKICAgIHJldHVybiBjb3VudHMuYXJnbWF4KGF4aXM9MSkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgdGllcyAtPiBzbWFsbGVzdCBsYWJlbAo=",
+   "witness": "cGNhID0gUENBKDEpLmZpdChucC5hcnJheShbWzEwLjAsIDAuMF0sIFsxMC4wLCAxLjBdLCBbMTAuMCwgMi4wXV0pKQpucC5hYnMocGNhLmNvbXBvbmVudHNfWzBdKS5yb3VuZCgzKS50b2xpc3QoKQo=",
+   "diff": [
+    {
+     "correct": [
+      "        _, S, Vt = np.linalg.svd(X - self.mean_, full_matrices=False)    # S sorted descending"
+     ],
+     "buggy": [
+      "        _, S, Vt = np.linalg.svd(X, full_matrices=False)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/kmeans-pca-knn/divides-by-n",
+   "kind": "hunt",
+   "exercise": "k-means, PCA and k-NN",
+   "function": "PCA",
+   "code": "class PCA:\n    \"\"\"PCA via SVD of the centered data.\n\n    PCA(n_components).fit(X) sets:\n      mean_ (D,), components_ (n_components, D) - orthonormal rows, sorted by\n      explained variance (largest first), explained_variance_ (n_components,)\n      = S**2 / (N - 1) for the kept singular values S.\n    transform(X) -> (N, n_components);  inverse_transform(Z) -> (N, D).\n    n_components must be between 1 and min(N, D), else ValueError (in fit).\n    \"\"\"\n    def __init__(self, n_components: int):\n        self.n_components = n_components\n\n    def fit(self, X: np.ndarray) -> \"PCA\":\n        n, d = X.shape\n        if not 1 <= self.n_components <= min(n, d):\n            raise ValueError(\"n_components must be in [1, min(N, D)]\")\n        self.mean_ = X.mean(axis=0)\n        _, S, Vt = np.linalg.svd(X - self.mean_, full_matrices=False)\n        self.components_ = Vt[: self.n_components]\n        self.explained_variance_ = S[: self.n_components] ** 2 / n\n        return self\n\n    def transform(self, X: np.ndarray) -> np.ndarray:\n        return (X - self.mean_) @ self.components_.T\n\n    def inverse_transform(self, Z: np.ndarray) -> np.ndarray:\n        return Z @ self.components_ + self.mean_",
+   "others": [
+    {
+     "signature": "def kmeans(X: np.ndarray, k: int, rng: np.random.Generator, n_iter: int = 100) -> tuple[np.ndarray, np.ndarray]:",
+     "summary": "Lloyd's algorithm. Returns (centers (k, D), labels (N,))."
+    },
+    {
+     "signature": "def inertia(X: np.ndarray, centers: np.ndarray, labels: np.ndarray) -> float:",
+     "summary": "Sum of squared distances from each point to its assigned center."
+    },
+    {
+     "signature": "def knn_predict(X_train: np.ndarray, y_train: np.ndarray, X_query: np.ndarray, k: int) -> np.ndarray:",
+     "summary": "Majority vote of the k nearest training points (squared Euclidean) for"
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBrLW1lYW5zLCBQQ0EgYW5kIGstTk4uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgX3NxX2Rpc3RzKEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKChBWzosIE5vbmUsIDpdIC0gQltOb25lLCA6LCA6XSkgKiogMikuc3VtKC0xKSAgICAgICAjIChOLCBLKQoKCmRlZiBrbWVhbnMoWDogbnAubmRhcnJheSwgazogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IsIG5faXRlcjogaW50ID0gMTAwKSAtPiB0dXBsZVtucC5uZGFycmF5LCBucC5uZGFycmF5XToKICAgIGNlbnRlcnMgPSBYW3JuZy5jaG9pY2UobGVuKFgpLCBzaXplPWssIHJlcGxhY2U9RmFsc2UpXS5hc3R5cGUoZmxvYXQpICAgIyAoaywgRCkKICAgIGxhYmVscyA9IG5wLmZ1bGwobGVuKFgpLCAtMSkKICAgIGZvciBfIGluIHJhbmdlKG5faXRlcik6CiAgICAgICAgbmV3X2xhYmVscyA9IF9zcV9kaXN0cyhYLCBjZW50ZXJzKS5hcmdtaW4oYXhpcz0xKSAgICAgICAgICMgKE4sKQogICAgICAgIGlmIG5wLmFycmF5X2VxdWFsKG5ld19sYWJlbHMsIGxhYmVscyk6CiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgbGFiZWxzID0gbmV3X2xhYmVscwogICAgICAgIG9uZV9ob3QgPSBucC5leWUoaylbbGFiZWxzXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBrKQogICAgICAgIGNvdW50cyA9IG9uZV9ob3Quc3VtKGF4aXM9MCkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCkKICAgICAgICBzdW1zID0gb25lX2hvdC5UIEAgWCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoaywgRCkKICAgICAgICBmaWxsZWQgPSBjb3VudHMgPiAwCiAgICAgICAgY2VudGVyc1tmaWxsZWRdID0gc3Vtc1tmaWxsZWRdIC8gY291bnRzW2ZpbGxlZCwgTm9uZV0gICAgICMgZW1wdHkgY2x1c3RlcnMga2VlcCB0aGVpciBjZW50ZXIKICAgIHJldHVybiBjZW50ZXJzLCBsYWJlbHMKCgpkZWYgaW5lcnRpYShYOiBucC5uZGFycmF5LCBjZW50ZXJzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgcmV0dXJuIGZsb2F0KCgoWCAtIGNlbnRlcnNbbGFiZWxzXSkgKiogMikuc3VtKCkpCgoKY2xhc3MgUENBOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG5fY29tcG9uZW50czogaW50KToKICAgICAgICBzZWxmLm5fY29tcG9uZW50cyA9IG5fY29tcG9uZW50cwoKICAgIGRlZiBmaXQoc2VsZiwgWDogbnAubmRhcnJheSkgLT4gIlBDQSI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBub3QgMSA8PSBzZWxmLm5fY29tcG9uZW50cyA8PSBtaW4obiwgZCk6CiAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIm5fY29tcG9uZW50cyBtdXN0IGJlIGluIFsxLCBtaW4oTiwgRCldIikKICAgICAgICBzZWxmLm1lYW5fID0gWC5tZWFuKGF4aXM9MCkKICAgICAgICBfLCBTLCBWdCA9IG5wLmxpbmFsZy5zdmQoWCAtIHNlbGYubWVhbl8sIGZ1bGxfbWF0cmljZXM9RmFsc2UpICAgICMgUyBzb3J0ZWQgZGVzY2VuZGluZwogICAgICAgIHNlbGYuY29tcG9uZW50c18gPSBWdFs6IHNlbGYubl9jb21wb25lbnRzXSAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCBEKQogICAgICAgIHNlbGYuZXhwbGFpbmVkX3ZhcmlhbmNlXyA9IFNbOiBzZWxmLm5fY29tcG9uZW50c10gKiogMiAvIChuIC0gMSkKICAgICAgICByZXR1cm4gc2VsZgoKICAgIGRlZiB0cmFuc2Zvcm0oc2VsZiwgWDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gKFggLSBzZWxmLm1lYW5fKSBAIHNlbGYuY29tcG9uZW50c18uVCAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgaykKCiAgICBkZWYgaW52ZXJzZV90cmFuc2Zvcm0oc2VsZiwgWjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gWiBAIHNlbGYuY29tcG9uZW50c18gKyBzZWxmLm1lYW5fICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgRCkKCgpkZWYga25uX3ByZWRpY3QoWF90cmFpbjogbnAubmRhcnJheSwgeV90cmFpbjogbnAubmRhcnJheSwgWF9xdWVyeTogbnAubmRhcnJheSwgazogaW50KSAtPiBucC5uZGFycmF5OgogICAgZCA9IF9zcV9kaXN0cyhYX3F1ZXJ5LCBYX3RyYWluKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoUSwgTikKICAgIG5lYXJlc3QgPSBucC5hcmdwYXJ0aXRpb24oZCwga3RoPWsgLSAxLCBheGlzPTEpWzosIDprXSAgICAgICAgICAgICAgICAgICMgKFEsIGspCiAgICB2b3RlcyA9IHlfdHJhaW5bbmVhcmVzdF0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChRLCBrKQogICAgbl9jbGFzc2VzID0gaW50KHlfdHJhaW4ubWF4KCkpICsgMQogICAgY291bnRzID0gbnAuemVyb3MoKGxlbihYX3F1ZXJ5KSwgbl9jbGFzc2VzKSwgZHR5cGU9aW50KQogICAgbnAuYWRkLmF0KGNvdW50cywgKG5wLmFyYW5nZShsZW4oWF9xdWVyeSkpWzosIE5vbmVdLCB2b3RlcyksIDEpICAgICAgICAgIyBzY2F0dGVyLWFkZCB2b3RlcwogICAgcmV0dXJuIGNvdW50cy5hcmdtYXgoYXhpcz0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyB0aWVzIC0+IHNtYWxsZXN0IGxhYmVsCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBrLW1lYW5zLCBQQ0EgYW5kIGstTk4uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgX3NxX2Rpc3RzKEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKChBWzosIE5vbmUsIDpdIC0gQltOb25lLCA6LCA6XSkgKiogMikuc3VtKC0xKSAgICAgICAjIChOLCBLKQoKCmRlZiBrbWVhbnMoWDogbnAubmRhcnJheSwgazogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IsIG5faXRlcjogaW50ID0gMTAwKSAtPiB0dXBsZVtucC5uZGFycmF5LCBucC5uZGFycmF5XToKICAgIGNlbnRlcnMgPSBYW3JuZy5jaG9pY2UobGVuKFgpLCBzaXplPWssIHJlcGxhY2U9RmFsc2UpXS5hc3R5cGUoZmxvYXQpICAgIyAoaywgRCkKICAgIGxhYmVscyA9IG5wLmZ1bGwobGVuKFgpLCAtMSkKICAgIGZvciBfIGluIHJhbmdlKG5faXRlcik6CiAgICAgICAgbmV3X2xhYmVscyA9IF9zcV9kaXN0cyhYLCBjZW50ZXJzKS5hcmdtaW4oYXhpcz0xKSAgICAgICAgICMgKE4sKQogICAgICAgIGlmIG5wLmFycmF5X2VxdWFsKG5ld19sYWJlbHMsIGxhYmVscyk6CiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgbGFiZWxzID0gbmV3X2xhYmVscwogICAgICAgIG9uZV9ob3QgPSBucC5leWUoaylbbGFiZWxzXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBrKQogICAgICAgIGNvdW50cyA9IG9uZV9ob3Quc3VtKGF4aXM9MCkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCkKICAgICAgICBzdW1zID0gb25lX2hvdC5UIEAgWCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoaywgRCkKICAgICAgICBmaWxsZWQgPSBjb3VudHMgPiAwCiAgICAgICAgY2VudGVyc1tmaWxsZWRdID0gc3Vtc1tmaWxsZWRdIC8gY291bnRzW2ZpbGxlZCwgTm9uZV0gICAgICMgZW1wdHkgY2x1c3RlcnMga2VlcCB0aGVpciBjZW50ZXIKICAgIHJldHVybiBjZW50ZXJzLCBsYWJlbHMKCgpkZWYgaW5lcnRpYShYOiBucC5uZGFycmF5LCBjZW50ZXJzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgcmV0dXJuIGZsb2F0KCgoWCAtIGNlbnRlcnNbbGFiZWxzXSkgKiogMikuc3VtKCkpCgoKY2xhc3MgUENBOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG5fY29tcG9uZW50czogaW50KToKICAgICAgICBzZWxmLm5fY29tcG9uZW50cyA9IG5fY29tcG9uZW50cwoKICAgIGRlZiBmaXQoc2VsZiwgWDogbnAubmRhcnJheSkgLT4gIlBDQSI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBub3QgMSA8PSBzZWxmLm5fY29tcG9uZW50cyA8PSBtaW4obiwgZCk6CiAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIm5fY29tcG9uZW50cyBtdXN0IGJlIGluIFsxLCBtaW4oTiwgRCldIikKICAgICAgICBzZWxmLm1lYW5fID0gWC5tZWFuKGF4aXM9MCkKICAgICAgICBfLCBTLCBWdCA9IG5wLmxpbmFsZy5zdmQoWCAtIHNlbGYubWVhbl8sIGZ1bGxfbWF0cmljZXM9RmFsc2UpICAgICMgUyBzb3J0ZWQgZGVzY2VuZGluZwogICAgICAgIHNlbGYuY29tcG9uZW50c18gPSBWdFs6IHNlbGYubl9jb21wb25lbnRzXSAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCBEKQogICAgICAgIHNlbGYuZXhwbGFpbmVkX3ZhcmlhbmNlXyA9IFNbOiBzZWxmLm5fY29tcG9uZW50c10gKiogMiAvIG4KICAgICAgICByZXR1cm4gc2VsZgoKICAgIGRlZiB0cmFuc2Zvcm0oc2VsZiwgWDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gKFggLSBzZWxmLm1lYW5fKSBAIHNlbGYuY29tcG9uZW50c18uVCAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgaykKCiAgICBkZWYgaW52ZXJzZV90cmFuc2Zvcm0oc2VsZiwgWjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gWiBAIHNlbGYuY29tcG9uZW50c18gKyBzZWxmLm1lYW5fICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgRCkKCgpkZWYga25uX3ByZWRpY3QoWF90cmFpbjogbnAubmRhcnJheSwgeV90cmFpbjogbnAubmRhcnJheSwgWF9xdWVyeTogbnAubmRhcnJheSwgazogaW50KSAtPiBucC5uZGFycmF5OgogICAgZCA9IF9zcV9kaXN0cyhYX3F1ZXJ5LCBYX3RyYWluKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoUSwgTikKICAgIG5lYXJlc3QgPSBucC5hcmdwYXJ0aXRpb24oZCwga3RoPWsgLSAxLCBheGlzPTEpWzosIDprXSAgICAgICAgICAgICAgICAgICMgKFEsIGspCiAgICB2b3RlcyA9IHlfdHJhaW5bbmVhcmVzdF0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChRLCBrKQogICAgbl9jbGFzc2VzID0gaW50KHlfdHJhaW4ubWF4KCkpICsgMQogICAgY291bnRzID0gbnAuemVyb3MoKGxlbihYX3F1ZXJ5KSwgbl9jbGFzc2VzKSwgZHR5cGU9aW50KQogICAgbnAuYWRkLmF0KGNvdW50cywgKG5wLmFyYW5nZShsZW4oWF9xdWVyeSkpWzosIE5vbmVdLCB2b3RlcyksIDEpICAgICAgICAgIyBzY2F0dGVyLWFkZCB2b3RlcwogICAgcmV0dXJuIGNvdW50cy5hcmdtYXgoYXhpcz0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyB0aWVzIC0+IHNtYWxsZXN0IGxhYmVsCg==",
+   "witness": "UENBKDEpLmZpdChucC5hcnJheShbWzAuMF0sIFsyLjBdXSkpLmV4cGxhaW5lZF92YXJpYW5jZV8ucm91bmQoNikudG9saXN0KCkK",
+   "diff": [
+    {
+     "correct": [
+      "        self.explained_variance_ = S[: self.n_components] ** 2 / (n - 1)"
+     ],
+     "buggy": [
+      "        self.explained_variance_ = S[: self.n_components] ** 2 / n"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/kmeans-pca-knn/farthest",
+   "kind": "hunt",
+   "exercise": "k-means, PCA and k-NN",
+   "function": "knn_predict",
+   "code": "def knn_predict(X_train: np.ndarray, y_train: np.ndarray, X_query: np.ndarray, k: int) -> np.ndarray:\n    \"\"\"Majority vote of the k nearest training points (squared Euclidean) for\n    every query -> (Q,) labels. y_train holds ints 0..C-1. Ties between labels\n    -> the smallest label (np.bincount(...).argmax() does that).\"\"\"\n    d = _sq_dists(X_query, X_train)\n    nearest = np.argpartition(-d, kth=k - 1, axis=1)[:, :k]\n    votes = y_train[nearest]\n    n_classes = int(y_train.max()) + 1\n    counts = np.zeros((len(X_query), n_classes), dtype=int)\n    np.add.at(counts, (np.arange(len(X_query))[:, None], votes), 1)\n    return counts.argmax(axis=1)",
+   "others": [
+    {
+     "signature": "def kmeans(X: np.ndarray, k: int, rng: np.random.Generator, n_iter: int = 100) -> tuple[np.ndarray, np.ndarray]:",
+     "summary": "Lloyd's algorithm. Returns (centers (k, D), labels (N,))."
+    },
+    {
+     "signature": "def inertia(X: np.ndarray, centers: np.ndarray, labels: np.ndarray) -> float:",
+     "summary": "Sum of squared distances from each point to its assigned center."
+    },
+    {
+     "signature": "class PCA:",
+     "summary": "PCA via SVD of the centered data."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBrLW1lYW5zLCBQQ0EgYW5kIGstTk4uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgX3NxX2Rpc3RzKEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKChBWzosIE5vbmUsIDpdIC0gQltOb25lLCA6LCA6XSkgKiogMikuc3VtKC0xKSAgICAgICAjIChOLCBLKQoKCmRlZiBrbWVhbnMoWDogbnAubmRhcnJheSwgazogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IsIG5faXRlcjogaW50ID0gMTAwKSAtPiB0dXBsZVtucC5uZGFycmF5LCBucC5uZGFycmF5XToKICAgIGNlbnRlcnMgPSBYW3JuZy5jaG9pY2UobGVuKFgpLCBzaXplPWssIHJlcGxhY2U9RmFsc2UpXS5hc3R5cGUoZmxvYXQpICAgIyAoaywgRCkKICAgIGxhYmVscyA9IG5wLmZ1bGwobGVuKFgpLCAtMSkKICAgIGZvciBfIGluIHJhbmdlKG5faXRlcik6CiAgICAgICAgbmV3X2xhYmVscyA9IF9zcV9kaXN0cyhYLCBjZW50ZXJzKS5hcmdtaW4oYXhpcz0xKSAgICAgICAgICMgKE4sKQogICAgICAgIGlmIG5wLmFycmF5X2VxdWFsKG5ld19sYWJlbHMsIGxhYmVscyk6CiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgbGFiZWxzID0gbmV3X2xhYmVscwogICAgICAgIG9uZV9ob3QgPSBucC5leWUoaylbbGFiZWxzXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBrKQogICAgICAgIGNvdW50cyA9IG9uZV9ob3Quc3VtKGF4aXM9MCkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCkKICAgICAgICBzdW1zID0gb25lX2hvdC5UIEAgWCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoaywgRCkKICAgICAgICBmaWxsZWQgPSBjb3VudHMgPiAwCiAgICAgICAgY2VudGVyc1tmaWxsZWRdID0gc3Vtc1tmaWxsZWRdIC8gY291bnRzW2ZpbGxlZCwgTm9uZV0gICAgICMgZW1wdHkgY2x1c3RlcnMga2VlcCB0aGVpciBjZW50ZXIKICAgIHJldHVybiBjZW50ZXJzLCBsYWJlbHMKCgpkZWYgaW5lcnRpYShYOiBucC5uZGFycmF5LCBjZW50ZXJzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgcmV0dXJuIGZsb2F0KCgoWCAtIGNlbnRlcnNbbGFiZWxzXSkgKiogMikuc3VtKCkpCgoKY2xhc3MgUENBOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG5fY29tcG9uZW50czogaW50KToKICAgICAgICBzZWxmLm5fY29tcG9uZW50cyA9IG5fY29tcG9uZW50cwoKICAgIGRlZiBmaXQoc2VsZiwgWDogbnAubmRhcnJheSkgLT4gIlBDQSI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBub3QgMSA8PSBzZWxmLm5fY29tcG9uZW50cyA8PSBtaW4obiwgZCk6CiAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIm5fY29tcG9uZW50cyBtdXN0IGJlIGluIFsxLCBtaW4oTiwgRCldIikKICAgICAgICBzZWxmLm1lYW5fID0gWC5tZWFuKGF4aXM9MCkKICAgICAgICBfLCBTLCBWdCA9IG5wLmxpbmFsZy5zdmQoWCAtIHNlbGYubWVhbl8sIGZ1bGxfbWF0cmljZXM9RmFsc2UpICAgICMgUyBzb3J0ZWQgZGVzY2VuZGluZwogICAgICAgIHNlbGYuY29tcG9uZW50c18gPSBWdFs6IHNlbGYubl9jb21wb25lbnRzXSAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCBEKQogICAgICAgIHNlbGYuZXhwbGFpbmVkX3ZhcmlhbmNlXyA9IFNbOiBzZWxmLm5fY29tcG9uZW50c10gKiogMiAvIChuIC0gMSkKICAgICAgICByZXR1cm4gc2VsZgoKICAgIGRlZiB0cmFuc2Zvcm0oc2VsZiwgWDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gKFggLSBzZWxmLm1lYW5fKSBAIHNlbGYuY29tcG9uZW50c18uVCAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgaykKCiAgICBkZWYgaW52ZXJzZV90cmFuc2Zvcm0oc2VsZiwgWjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gWiBAIHNlbGYuY29tcG9uZW50c18gKyBzZWxmLm1lYW5fICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgRCkKCgpkZWYga25uX3ByZWRpY3QoWF90cmFpbjogbnAubmRhcnJheSwgeV90cmFpbjogbnAubmRhcnJheSwgWF9xdWVyeTogbnAubmRhcnJheSwgazogaW50KSAtPiBucC5uZGFycmF5OgogICAgZCA9IF9zcV9kaXN0cyhYX3F1ZXJ5LCBYX3RyYWluKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoUSwgTikKICAgIG5lYXJlc3QgPSBucC5hcmdwYXJ0aXRpb24oZCwga3RoPWsgLSAxLCBheGlzPTEpWzosIDprXSAgICAgICAgICAgICAgICAgICMgKFEsIGspCiAgICB2b3RlcyA9IHlfdHJhaW5bbmVhcmVzdF0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChRLCBrKQogICAgbl9jbGFzc2VzID0gaW50KHlfdHJhaW4ubWF4KCkpICsgMQogICAgY291bnRzID0gbnAuemVyb3MoKGxlbihYX3F1ZXJ5KSwgbl9jbGFzc2VzKSwgZHR5cGU9aW50KQogICAgbnAuYWRkLmF0KGNvdW50cywgKG5wLmFyYW5nZShsZW4oWF9xdWVyeSkpWzosIE5vbmVdLCB2b3RlcyksIDEpICAgICAgICAgIyBzY2F0dGVyLWFkZCB2b3RlcwogICAgcmV0dXJuIGNvdW50cy5hcmdtYXgoYXhpcz0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyB0aWVzIC0+IHNtYWxsZXN0IGxhYmVsCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBrLW1lYW5zLCBQQ0EgYW5kIGstTk4uIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgX3NxX2Rpc3RzKEE6IG5wLm5kYXJyYXksIEI6IG5wLm5kYXJyYXkpIC0+IG5wLm5kYXJyYXk6CiAgICByZXR1cm4gKChBWzosIE5vbmUsIDpdIC0gQltOb25lLCA6LCA6XSkgKiogMikuc3VtKC0xKSAgICAgICAjIChOLCBLKQoKCmRlZiBrbWVhbnMoWDogbnAubmRhcnJheSwgazogaW50LCBybmc6IG5wLnJhbmRvbS5HZW5lcmF0b3IsIG5faXRlcjogaW50ID0gMTAwKSAtPiB0dXBsZVtucC5uZGFycmF5LCBucC5uZGFycmF5XToKICAgIGNlbnRlcnMgPSBYW3JuZy5jaG9pY2UobGVuKFgpLCBzaXplPWssIHJlcGxhY2U9RmFsc2UpXS5hc3R5cGUoZmxvYXQpICAgIyAoaywgRCkKICAgIGxhYmVscyA9IG5wLmZ1bGwobGVuKFgpLCAtMSkKICAgIGZvciBfIGluIHJhbmdlKG5faXRlcik6CiAgICAgICAgbmV3X2xhYmVscyA9IF9zcV9kaXN0cyhYLCBjZW50ZXJzKS5hcmdtaW4oYXhpcz0xKSAgICAgICAgICMgKE4sKQogICAgICAgIGlmIG5wLmFycmF5X2VxdWFsKG5ld19sYWJlbHMsIGxhYmVscyk6CiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgbGFiZWxzID0gbmV3X2xhYmVscwogICAgICAgIG9uZV9ob3QgPSBucC5leWUoaylbbGFiZWxzXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCBrKQogICAgICAgIGNvdW50cyA9IG9uZV9ob3Quc3VtKGF4aXM9MCkgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCkKICAgICAgICBzdW1zID0gb25lX2hvdC5UIEAgWCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoaywgRCkKICAgICAgICBmaWxsZWQgPSBjb3VudHMgPiAwCiAgICAgICAgY2VudGVyc1tmaWxsZWRdID0gc3Vtc1tmaWxsZWRdIC8gY291bnRzW2ZpbGxlZCwgTm9uZV0gICAgICMgZW1wdHkgY2x1c3RlcnMga2VlcCB0aGVpciBjZW50ZXIKICAgIHJldHVybiBjZW50ZXJzLCBsYWJlbHMKCgpkZWYgaW5lcnRpYShYOiBucC5uZGFycmF5LCBjZW50ZXJzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgcmV0dXJuIGZsb2F0KCgoWCAtIGNlbnRlcnNbbGFiZWxzXSkgKiogMikuc3VtKCkpCgoKY2xhc3MgUENBOgogICAgZGVmIF9faW5pdF9fKHNlbGYsIG5fY29tcG9uZW50czogaW50KToKICAgICAgICBzZWxmLm5fY29tcG9uZW50cyA9IG5fY29tcG9uZW50cwoKICAgIGRlZiBmaXQoc2VsZiwgWDogbnAubmRhcnJheSkgLT4gIlBDQSI6CiAgICAgICAgbiwgZCA9IFguc2hhcGUKICAgICAgICBpZiBub3QgMSA8PSBzZWxmLm5fY29tcG9uZW50cyA8PSBtaW4obiwgZCk6CiAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIm5fY29tcG9uZW50cyBtdXN0IGJlIGluIFsxLCBtaW4oTiwgRCldIikKICAgICAgICBzZWxmLm1lYW5fID0gWC5tZWFuKGF4aXM9MCkKICAgICAgICBfLCBTLCBWdCA9IG5wLmxpbmFsZy5zdmQoWCAtIHNlbGYubWVhbl8sIGZ1bGxfbWF0cmljZXM9RmFsc2UpICAgICMgUyBzb3J0ZWQgZGVzY2VuZGluZwogICAgICAgIHNlbGYuY29tcG9uZW50c18gPSBWdFs6IHNlbGYubl9jb21wb25lbnRzXSAgICAgICAgICAgICAgICAgICAgICAgICAjIChrLCBEKQogICAgICAgIHNlbGYuZXhwbGFpbmVkX3ZhcmlhbmNlXyA9IFNbOiBzZWxmLm5fY29tcG9uZW50c10gKiogMiAvIChuIC0gMSkKICAgICAgICByZXR1cm4gc2VsZgoKICAgIGRlZiB0cmFuc2Zvcm0oc2VsZiwgWDogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gKFggLSBzZWxmLm1lYW5fKSBAIHNlbGYuY29tcG9uZW50c18uVCAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgaykKCiAgICBkZWYgaW52ZXJzZV90cmFuc2Zvcm0oc2VsZiwgWjogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICAgICByZXR1cm4gWiBAIHNlbGYuY29tcG9uZW50c18gKyBzZWxmLm1lYW5fICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwgRCkKCgpkZWYga25uX3ByZWRpY3QoWF90cmFpbjogbnAubmRhcnJheSwgeV90cmFpbjogbnAubmRhcnJheSwgWF9xdWVyeTogbnAubmRhcnJheSwgazogaW50KSAtPiBucC5uZGFycmF5OgogICAgZCA9IF9zcV9kaXN0cyhYX3F1ZXJ5LCBYX3RyYWluKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoUSwgTikKICAgIG5lYXJlc3QgPSBucC5hcmdwYXJ0aXRpb24oLWQsIGt0aD1rIC0gMSwgYXhpcz0xKVs6LCA6a10KICAgIHZvdGVzID0geV90cmFpbltuZWFyZXN0XSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgKFEsIGspCiAgICBuX2NsYXNzZXMgPSBpbnQoeV90cmFpbi5tYXgoKSkgKyAxCiAgICBjb3VudHMgPSBucC56ZXJvcygobGVuKFhfcXVlcnkpLCBuX2NsYXNzZXMpLCBkdHlwZT1pbnQpCiAgICBucC5hZGQuYXQoY291bnRzLCAobnAuYXJhbmdlKGxlbihYX3F1ZXJ5KSlbOiwgTm9uZV0sIHZvdGVzKSwgMSkgICAgICAgICAjIHNjYXR0ZXItYWRkIHZvdGVzCiAgICByZXR1cm4gY291bnRzLmFyZ21heChheGlzPTEpICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIHRpZXMgLT4gc21hbGxlc3QgbGFiZWwK",
+   "witness": "a25uX3ByZWRpY3QobnAuYXJyYXkoW1swLjBdLCBbMS4wXSwgWzEwLjBdXSksIG5wLmFycmF5KFswLCAwLCAxXSksIG5wLmFycmF5KFtbMC4yXV0pLCAxKS50b2xpc3QoKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    nearest = np.argpartition(d, kth=k - 1, axis=1)[:, :k]                  # (Q, k)"
+     ],
+     "buggy": [
+      "    nearest = np.argpartition(-d, kth=k - 1, axis=1)[:, :k]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/masked-mean/multiplies-by-mask",
+   "kind": "hunt",
+   "exercise": "A masked mean",
+   "function": "masked_mean",
+   "code": "def masked_mean(x: np.ndarray, mask: np.ndarray, empty_value: float = 0.0) -> np.ndarray:\n    \"\"\"Mean of each row of x over the positions where mask is true.\n\n    x (B, T) float, mask (B, T) bool or 0/1 -> (B,).\n    Padding positions may contain NaN or inf and must not affect the result.\n    A row with no valid entry returns empty_value.\n    No Python loops.\n    \"\"\"\n    mask = mask.astype(bool)\n    total = (x * mask).sum(axis=1)\n    count = mask.sum(axis=1)\n    out = np.full(x.shape[0], empty_value, dtype=np.result_type(x.dtype, np.float32))\n    np.divide(total, count, out=out, where=count > 0)\n    return out",
+   "others": [],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIG1hc2tlZCBtZWFuLiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIG1hc2tlZF9tZWFuKHg6IG5wLm5kYXJyYXksIG1hc2s6IG5wLm5kYXJyYXksIGVtcHR5X3ZhbHVlOiBmbG9hdCA9IDAuMCkgLT4gbnAubmRhcnJheToKICAgIG1hc2sgPSBtYXNrLmFzdHlwZShib29sKQogICAgdG90YWwgPSBucC53aGVyZShtYXNrLCB4LCAwLjApLnN1bShheGlzPTEpICAgICAgICMgKEIsKSAgTmFOIGluIHBhZGRpbmcgaXMgc2FmZQogICAgY291bnQgPSBtYXNrLnN1bShheGlzPTEpICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCkKICAgIG91dCA9IG5wLmZ1bGwoeC5zaGFwZVswXSwgZW1wdHlfdmFsdWUsIGR0eXBlPW5wLnJlc3VsdF90eXBlKHguZHR5cGUsIG5wLmZsb2F0MzIpKQogICAgbnAuZGl2aWRlKHRvdGFsLCBjb3VudCwgb3V0PW91dCwgd2hlcmU9Y291bnQgPiAwKQogICAgcmV0dXJuIG91dAoKCmRlZiBfc2VsZl90ZXN0KCkgLT4gTm9uZToKICAgIHggPSBucC5hcnJheShbWzEuMCwgMi4wLCAzLjBdLCBbNC4wLCAwLjAsIDAuMF1dKQogICAgbSA9IG5wLmFycmF5KFtbVHJ1ZSwgVHJ1ZSwgRmFsc2VdLCBbVHJ1ZSwgRmFsc2UsIEZhbHNlXV0pCiAgICBhc3NlcnQgbnAuYWxsY2xvc2UobWFza2VkX21lYW4oeCwgbSksIFsxLjUsIDQuMF0pCiAgICB4X25hbiA9IG5wLmFycmF5KFtbMS4wLCBucC5uYW5dLCBbMi4wLCA0LjBdXSkKICAgIGFzc2VydCBucC5hbGxjbG9zZShtYXNrZWRfbWVhbih4X25hbiwgbnAuYXJyYXkoW1sxLCAwXSwgWzEsIDFdXSkpLCBbMS4wLCAzLjBdKSAgICMgTmFOIGluIHBhZGRpbmcsIDAvMSBtYXNrCiAgICBlbXB0eSA9IG1hc2tlZF9tZWFuKG5wLmFycmF5KFtbNS4wLCA2LjBdXSksIG5wLmFycmF5KFtbRmFsc2UsIEZhbHNlXV0pLCBlbXB0eV92YWx1ZT0tMS4wKQogICAgYXNzZXJ0IGVtcHR5LnRvbGlzdCgpID09IFstMS4wXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIGZ1bGx5IG1hc2tlZCByb3cKICAgIGFzc2VydCBtYXNrZWRfbWVhbihucC56ZXJvcygoMCwgMykpLCBucC56ZXJvcygoMCwgMyksIGJvb2wpKS5zaGFwZSA9PSAoMCwpCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIF9zZWxmX3Rlc3QoKQogICAgcHJpbnQoIm9rIikK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIG1hc2tlZCBtZWFuLiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIG1hc2tlZF9tZWFuKHg6IG5wLm5kYXJyYXksIG1hc2s6IG5wLm5kYXJyYXksIGVtcHR5X3ZhbHVlOiBmbG9hdCA9IDAuMCkgLT4gbnAubmRhcnJheToKICAgIG1hc2sgPSBtYXNrLmFzdHlwZShib29sKQogICAgdG90YWwgPSAoeCAqIG1hc2spLnN1bShheGlzPTEpCiAgICBjb3VudCA9IG1hc2suc3VtKGF4aXM9MSkgICAgICAgICAgICAgICAgICAgICAgICAgICMgKEIsKQogICAgb3V0ID0gbnAuZnVsbCh4LnNoYXBlWzBdLCBlbXB0eV92YWx1ZSwgZHR5cGU9bnAucmVzdWx0X3R5cGUoeC5kdHlwZSwgbnAuZmxvYXQzMikpCiAgICBucC5kaXZpZGUodG90YWwsIGNvdW50LCBvdXQ9b3V0LCB3aGVyZT1jb3VudCA+IDApCiAgICByZXR1cm4gb3V0CgoKZGVmIF9zZWxmX3Rlc3QoKSAtPiBOb25lOgogICAgeCA9IG5wLmFycmF5KFtbMS4wLCAyLjAsIDMuMF0sIFs0LjAsIDAuMCwgMC4wXV0pCiAgICBtID0gbnAuYXJyYXkoW1tUcnVlLCBUcnVlLCBGYWxzZV0sIFtUcnVlLCBGYWxzZSwgRmFsc2VdXSkKICAgIGFzc2VydCBucC5hbGxjbG9zZShtYXNrZWRfbWVhbih4LCBtKSwgWzEuNSwgNC4wXSkKICAgIHhfbmFuID0gbnAuYXJyYXkoW1sxLjAsIG5wLm5hbl0sIFsyLjAsIDQuMF1dKQogICAgYXNzZXJ0IG5wLmFsbGNsb3NlKG1hc2tlZF9tZWFuKHhfbmFuLCBucC5hcnJheShbWzEsIDBdLCBbMSwgMV1dKSksIFsxLjAsIDMuMF0pICAgIyBOYU4gaW4gcGFkZGluZywgMC8xIG1hc2sKICAgIGVtcHR5ID0gbWFza2VkX21lYW4obnAuYXJyYXkoW1s1LjAsIDYuMF1dKSwgbnAuYXJyYXkoW1tGYWxzZSwgRmFsc2VdXSksIGVtcHR5X3ZhbHVlPS0xLjApCiAgICBhc3NlcnQgZW1wdHkudG9saXN0KCkgPT0gWy0xLjBdICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgZnVsbHkgbWFza2VkIHJvdwogICAgYXNzZXJ0IG1hc2tlZF9tZWFuKG5wLnplcm9zKCgwLCAzKSksIG5wLnplcm9zKCgwLCAzKSwgYm9vbCkpLnNoYXBlID09ICgwLCkKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgX3NlbGZfdGVzdCgpCiAgICBwcmludCgib2siKQo=",
+   "witness": "bWFza2VkX21lYW4obnAuYXJyYXkoW1sxLjAsIG5wLm5hbl1dKSwgbnAuYXJyYXkoW1sxLCAwXV0pKS50b2xpc3QoKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    total = np.where(mask, x, 0.0).sum(axis=1)       # (B,)  NaN in padding is safe"
+     ],
+     "buggy": [
+      "    total = (x * mask).sum(axis=1)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/masked-mean/empty-row",
+   "kind": "hunt",
+   "exercise": "A masked mean",
+   "function": "masked_mean",
+   "code": "def masked_mean(x: np.ndarray, mask: np.ndarray, empty_value: float = 0.0) -> np.ndarray:\n    \"\"\"Mean of each row of x over the positions where mask is true.\n\n    x (B, T) float, mask (B, T) bool or 0/1 -> (B,).\n    Padding positions may contain NaN or inf and must not affect the result.\n    A row with no valid entry returns empty_value.\n    No Python loops.\n    \"\"\"\n    mask = mask.astype(bool)\n    total = np.where(mask, x, 0.0).sum(axis=1)\n    count = mask.sum(axis=1)\n    out = np.full(x.shape[0], empty_value, dtype=np.result_type(x.dtype, np.float32))\n    return total / count",
+   "others": [],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIG1hc2tlZCBtZWFuLiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIG1hc2tlZF9tZWFuKHg6IG5wLm5kYXJyYXksIG1hc2s6IG5wLm5kYXJyYXksIGVtcHR5X3ZhbHVlOiBmbG9hdCA9IDAuMCkgLT4gbnAubmRhcnJheToKICAgIG1hc2sgPSBtYXNrLmFzdHlwZShib29sKQogICAgdG90YWwgPSBucC53aGVyZShtYXNrLCB4LCAwLjApLnN1bShheGlzPTEpICAgICAgICMgKEIsKSAgTmFOIGluIHBhZGRpbmcgaXMgc2FmZQogICAgY291bnQgPSBtYXNrLnN1bShheGlzPTEpICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCkKICAgIG91dCA9IG5wLmZ1bGwoeC5zaGFwZVswXSwgZW1wdHlfdmFsdWUsIGR0eXBlPW5wLnJlc3VsdF90eXBlKHguZHR5cGUsIG5wLmZsb2F0MzIpKQogICAgbnAuZGl2aWRlKHRvdGFsLCBjb3VudCwgb3V0PW91dCwgd2hlcmU9Y291bnQgPiAwKQogICAgcmV0dXJuIG91dAoKCmRlZiBfc2VsZl90ZXN0KCkgLT4gTm9uZToKICAgIHggPSBucC5hcnJheShbWzEuMCwgMi4wLCAzLjBdLCBbNC4wLCAwLjAsIDAuMF1dKQogICAgbSA9IG5wLmFycmF5KFtbVHJ1ZSwgVHJ1ZSwgRmFsc2VdLCBbVHJ1ZSwgRmFsc2UsIEZhbHNlXV0pCiAgICBhc3NlcnQgbnAuYWxsY2xvc2UobWFza2VkX21lYW4oeCwgbSksIFsxLjUsIDQuMF0pCiAgICB4X25hbiA9IG5wLmFycmF5KFtbMS4wLCBucC5uYW5dLCBbMi4wLCA0LjBdXSkKICAgIGFzc2VydCBucC5hbGxjbG9zZShtYXNrZWRfbWVhbih4X25hbiwgbnAuYXJyYXkoW1sxLCAwXSwgWzEsIDFdXSkpLCBbMS4wLCAzLjBdKSAgICMgTmFOIGluIHBhZGRpbmcsIDAvMSBtYXNrCiAgICBlbXB0eSA9IG1hc2tlZF9tZWFuKG5wLmFycmF5KFtbNS4wLCA2LjBdXSksIG5wLmFycmF5KFtbRmFsc2UsIEZhbHNlXV0pLCBlbXB0eV92YWx1ZT0tMS4wKQogICAgYXNzZXJ0IGVtcHR5LnRvbGlzdCgpID09IFstMS4wXSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIGZ1bGx5IG1hc2tlZCByb3cKICAgIGFzc2VydCBtYXNrZWRfbWVhbihucC56ZXJvcygoMCwgMykpLCBucC56ZXJvcygoMCwgMyksIGJvb2wpKS5zaGFwZSA9PSAoMCwpCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIF9zZWxmX3Rlc3QoKQogICAgcHJpbnQoIm9rIikK",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIG1hc2tlZCBtZWFuLiIiIgoKaW1wb3J0IG51bXB5IGFzIG5wCgoKZGVmIG1hc2tlZF9tZWFuKHg6IG5wLm5kYXJyYXksIG1hc2s6IG5wLm5kYXJyYXksIGVtcHR5X3ZhbHVlOiBmbG9hdCA9IDAuMCkgLT4gbnAubmRhcnJheToKICAgIG1hc2sgPSBtYXNrLmFzdHlwZShib29sKQogICAgdG90YWwgPSBucC53aGVyZShtYXNrLCB4LCAwLjApLnN1bShheGlzPTEpICAgICAgICMgKEIsKSAgTmFOIGluIHBhZGRpbmcgaXMgc2FmZQogICAgY291bnQgPSBtYXNrLnN1bShheGlzPTEpICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCkKICAgIG91dCA9IG5wLmZ1bGwoeC5zaGFwZVswXSwgZW1wdHlfdmFsdWUsIGR0eXBlPW5wLnJlc3VsdF90eXBlKHguZHR5cGUsIG5wLmZsb2F0MzIpKQogICAgcmV0dXJuIHRvdGFsIC8gY291bnQKCgpkZWYgX3NlbGZfdGVzdCgpIC0+IE5vbmU6CiAgICB4ID0gbnAuYXJyYXkoW1sxLjAsIDIuMCwgMy4wXSwgWzQuMCwgMC4wLCAwLjBdXSkKICAgIG0gPSBucC5hcnJheShbW1RydWUsIFRydWUsIEZhbHNlXSwgW1RydWUsIEZhbHNlLCBGYWxzZV1dKQogICAgYXNzZXJ0IG5wLmFsbGNsb3NlKG1hc2tlZF9tZWFuKHgsIG0pLCBbMS41LCA0LjBdKQogICAgeF9uYW4gPSBucC5hcnJheShbWzEuMCwgbnAubmFuXSwgWzIuMCwgNC4wXV0pCiAgICBhc3NlcnQgbnAuYWxsY2xvc2UobWFza2VkX21lYW4oeF9uYW4sIG5wLmFycmF5KFtbMSwgMF0sIFsxLCAxXV0pKSwgWzEuMCwgMy4wXSkgICAjIE5hTiBpbiBwYWRkaW5nLCAwLzEgbWFzawogICAgZW1wdHkgPSBtYXNrZWRfbWVhbihucC5hcnJheShbWzUuMCwgNi4wXV0pLCBucC5hcnJheShbW0ZhbHNlLCBGYWxzZV1dKSwgZW1wdHlfdmFsdWU9LTEuMCkKICAgIGFzc2VydCBlbXB0eS50b2xpc3QoKSA9PSBbLTEuMF0gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBmdWxseSBtYXNrZWQgcm93CiAgICBhc3NlcnQgbWFza2VkX21lYW4obnAuemVyb3MoKDAsIDMpKSwgbnAuemVyb3MoKDAsIDMpLCBib29sKSkuc2hhcGUgPT0gKDAsKQoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBfc2VsZl90ZXN0KCkKICAgIHByaW50KCJvayIpCg==",
+   "witness": "bWFza2VkX21lYW4obnAuYXJyYXkoW1s1LjAsIDYuMF1dKSwgbnAuYXJyYXkoW1tGYWxzZSwgRmFsc2VdXSksIGVtcHR5X3ZhbHVlPS0xLjApLnRvbGlzdCgpCg==",
+   "diff": [
+    {
+     "correct": [
+      "    np.divide(total, count, out=out, where=count > 0)",
+      "    return out"
+     ],
+     "buggy": [
+      "    return total / count"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/distances/sums-over-batch",
+   "kind": "hunt",
+   "exercise": "Pairwise distances",
+   "function": "batched_pairwise_sq_dists",
+   "code": "def batched_pairwise_sq_dists(X: np.ndarray, Y: np.ndarray) -> np.ndarray:\n    \"\"\"X: (B, N, D), Y: (B, M, D) -> (B, N, M)\"\"\"\n    x2 = (X ** 2).sum(-1)[:, :, None]\n    y2 = (Y ** 2).sum(-1)[:, None, :]\n    xy = np.einsum(\"bnd,bnd->bn\", X, X)[:, :, None] * 0 + np.einsum(\"bnd,bmd->bnm\", X, Y).sum(0, keepdims=True)\n    return np.maximum(x2 + y2 - 2.0 * xy, 0.0)",
+   "others": [
+    {
+     "signature": "def pairwise_sq_dists(X: np.ndarray, Y: np.ndarray) -> np.ndarray:",
+     "summary": "Squared Euclidean distances: X (N, D), Y (M, D) -> (N, M)."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBwYWlyd2lzZSBkaXN0YW5jZXMuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgcGFpcndpc2Vfc3FfZGlzdHMoWDogbnAubmRhcnJheSwgWTogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICIiIlg6IChOLCBEKSwgWTogKE0sIEQpIC0+IChOLCBNKSIiIgogICAgeDIgPSAoWCAqKiAyKS5zdW0oYXhpcz0xKVs6LCBOb25lXSAgICAgICAgICAgICMgKE4sIDEpCiAgICB5MiA9IChZICoqIDIpLnN1bShheGlzPTEpW05vbmUsIDpdICAgICAgICAgICAgIyAoMSwgTSkKICAgIGQgPSB4MiArIHkyIC0gMi4wICogWCBAIFkuVCAgICAgICAgICAgICAgICAgICAjIChOLCBNKQogICAgcmV0dXJuIG5wLm1heGltdW0oZCwgMC4wKSAgICAgICAgICAgICAgICAgICAgICMgcm91bmQtb2ZmIGNhbiBnaXZlIHRpbnkgbmVnYXRpdmVzCgoKZGVmIGJhdGNoZWRfcGFpcndpc2Vfc3FfZGlzdHMoWDogbnAubmRhcnJheSwgWTogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICIiIlg6IChCLCBOLCBEKSwgWTogKEIsIE0sIEQpIC0+IChCLCBOLCBNKSIiIgogICAgeDIgPSAoWCAqKiAyKS5zdW0oLTEpWzosIDosIE5vbmVdICAgICAgICAgICAgICMgKEIsIE4sIDEpCiAgICB5MiA9IChZICoqIDIpLnN1bSgtMSlbOiwgTm9uZSwgOl0gICAgICAgICAgICAgIyAoQiwgMSwgTSkKICAgIHh5ID0gbnAuZWluc3VtKCJibmQsYm1kLT5ibm0iLCBYLCBZKSAgICAgICAgICAjIHNhbWUgYXMgWCBAIFkuc3dhcGF4ZXMoMSwgMikKICAgIHJldHVybiBucC5tYXhpbXVtKHgyICsgeTIgLSAyLjAgKiB4eSwgMC4wKQoKCmRlZiBfc2VsZl90ZXN0KCkgLT4gTm9uZToKICAgIFggPSBucC5hcnJheShbWzAuMCwgMC4wXSwgWzEuMCwgMS4wXV0pCiAgICBZID0gbnAuYXJyYXkoW1sxLjAsIDAuMF0sIFsyLjAsIDIuMF1dKQogICAgYXNzZXJ0IG5wLmFsbGNsb3NlKHBhaXJ3aXNlX3NxX2Rpc3RzKFgsIFkpLCBbWzEuMCwgOC4wXSwgWzEuMCwgMi4wXV0pCiAgICBybmcgPSBucC5yYW5kb20uZGVmYXVsdF9ybmcoMCkKICAgIEEsIEIgPSBybmcubm9ybWFsKHNpemU9KDUsIDMpKSwgcm5nLm5vcm1hbChzaXplPSg0LCAzKSkKICAgIHJlZiA9ICgoQVs6LCBOb25lLCA6XSAtIEJbTm9uZSwgOiwgOl0pICoqIDIpLnN1bSgtMSkKICAgIGFzc2VydCBucC5hbGxjbG9zZShwYWlyd2lzZV9zcV9kaXN0cyhBLCBCKSwgcmVmKQogICAgZCA9IHBhaXJ3aXNlX3NxX2Rpc3RzKEEsIEEpCiAgICBhc3NlcnQgbnAuYWxsY2xvc2UobnAuZGlhZyhkKSwgMC4wKSBhbmQgKGQgPj0gMCkuYWxsKCkKICAgIFhiLCBZYiA9IHJuZy5ub3JtYWwoc2l6ZT0oMiwgNSwgMykpLCBybmcubm9ybWFsKHNpemU9KDIsIDQsIDMpKQogICAgb3V0ID0gYmF0Y2hlZF9wYWlyd2lzZV9zcV9kaXN0cyhYYiwgWWIpCiAgICBhc3NlcnQgb3V0LnNoYXBlID09ICgyLCA1LCA0KQogICAgYXNzZXJ0IGFsbChucC5hbGxjbG9zZShvdXRbYl0sIHBhaXJ3aXNlX3NxX2Rpc3RzKFhiW2JdLCBZYltiXSkpIGZvciBiIGluIHJhbmdlKDIpKQoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBfc2VsZl90ZXN0KCkKICAgIHByaW50KCJvayIpCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBwYWlyd2lzZSBkaXN0YW5jZXMuIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpkZWYgcGFpcndpc2Vfc3FfZGlzdHMoWDogbnAubmRhcnJheSwgWTogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICIiIlg6IChOLCBEKSwgWTogKE0sIEQpIC0+IChOLCBNKSIiIgogICAgeDIgPSAoWCAqKiAyKS5zdW0oYXhpcz0xKVs6LCBOb25lXSAgICAgICAgICAgICMgKE4sIDEpCiAgICB5MiA9IChZICoqIDIpLnN1bShheGlzPTEpW05vbmUsIDpdICAgICAgICAgICAgIyAoMSwgTSkKICAgIGQgPSB4MiArIHkyIC0gMi4wICogWCBAIFkuVCAgICAgICAgICAgICAgICAgICAjIChOLCBNKQogICAgcmV0dXJuIG5wLm1heGltdW0oZCwgMC4wKSAgICAgICAgICAgICAgICAgICAgICMgcm91bmQtb2ZmIGNhbiBnaXZlIHRpbnkgbmVnYXRpdmVzCgoKZGVmIGJhdGNoZWRfcGFpcndpc2Vfc3FfZGlzdHMoWDogbnAubmRhcnJheSwgWTogbnAubmRhcnJheSkgLT4gbnAubmRhcnJheToKICAgICIiIlg6IChCLCBOLCBEKSwgWTogKEIsIE0sIEQpIC0+IChCLCBOLCBNKSIiIgogICAgeDIgPSAoWCAqKiAyKS5zdW0oLTEpWzosIDosIE5vbmVdICAgICAgICAgICAgICMgKEIsIE4sIDEpCiAgICB5MiA9IChZICoqIDIpLnN1bSgtMSlbOiwgTm9uZSwgOl0gICAgICAgICAgICAgIyAoQiwgMSwgTSkKICAgIHh5ID0gbnAuZWluc3VtKCJibmQsYm5kLT5ibiIsIFgsIFgpWzosIDosIE5vbmVdICogMCArIG5wLmVpbnN1bSgiYm5kLGJtZC0+Ym5tIiwgWCwgWSkuc3VtKDAsIGtlZXBkaW1zPVRydWUpCiAgICByZXR1cm4gbnAubWF4aW11bSh4MiArIHkyIC0gMi4wICogeHksIDAuMCkKCgpkZWYgX3NlbGZfdGVzdCgpIC0+IE5vbmU6CiAgICBYID0gbnAuYXJyYXkoW1swLjAsIDAuMF0sIFsxLjAsIDEuMF1dKQogICAgWSA9IG5wLmFycmF5KFtbMS4wLCAwLjBdLCBbMi4wLCAyLjBdXSkKICAgIGFzc2VydCBucC5hbGxjbG9zZShwYWlyd2lzZV9zcV9kaXN0cyhYLCBZKSwgW1sxLjAsIDguMF0sIFsxLjAsIDIuMF1dKQogICAgcm5nID0gbnAucmFuZG9tLmRlZmF1bHRfcm5nKDApCiAgICBBLCBCID0gcm5nLm5vcm1hbChzaXplPSg1LCAzKSksIHJuZy5ub3JtYWwoc2l6ZT0oNCwgMykpCiAgICByZWYgPSAoKEFbOiwgTm9uZSwgOl0gLSBCW05vbmUsIDosIDpdKSAqKiAyKS5zdW0oLTEpCiAgICBhc3NlcnQgbnAuYWxsY2xvc2UocGFpcndpc2Vfc3FfZGlzdHMoQSwgQiksIHJlZikKICAgIGQgPSBwYWlyd2lzZV9zcV9kaXN0cyhBLCBBKQogICAgYXNzZXJ0IG5wLmFsbGNsb3NlKG5wLmRpYWcoZCksIDAuMCkgYW5kIChkID49IDApLmFsbCgpCiAgICBYYiwgWWIgPSBybmcubm9ybWFsKHNpemU9KDIsIDUsIDMpKSwgcm5nLm5vcm1hbChzaXplPSgyLCA0LCAzKSkKICAgIG91dCA9IGJhdGNoZWRfcGFpcndpc2Vfc3FfZGlzdHMoWGIsIFliKQogICAgYXNzZXJ0IG91dC5zaGFwZSA9PSAoMiwgNSwgNCkKICAgIGFzc2VydCBhbGwobnAuYWxsY2xvc2Uob3V0W2JdLCBwYWlyd2lzZV9zcV9kaXN0cyhYYltiXSwgWWJbYl0pKSBmb3IgYiBpbiByYW5nZSgyKSkKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgX3NlbGZfdGVzdCgpCiAgICBwcmludCgib2siKQo=",
+   "witness": "YmF0Y2hlZF9wYWlyd2lzZV9zcV9kaXN0cyhucC5hcnJheShbW1sxLjBdXSwgW1syLjBdXV0pLCBucC5hcnJheShbW1sxLjBdXSwgW1szLjBdXV0pKS50b2xpc3QoKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    xy = np.einsum(\"bnd,bmd->bnm\", X, Y)          # same as X @ Y.swapaxes(1, 2)"
+     ],
+     "buggy": [
+      "    xy = np.einsum(\"bnd,bnd->bn\", X, X)[:, :, None] * 0 + np.einsum(\"bnd,bmd->bnm\", X, Y).sum(0, keepdims=True)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/softmax-ce/no-shift",
+   "kind": "hunt",
+   "exercise": "Softmax and cross-entropy",
+   "function": "softmax",
+   "code": "def softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:\n    \"\"\"Softmax along `axis`, for any shape. Stable for logits like 1000.\"\"\"\n    e = np.exp(x)\n    return e / e.sum(axis=axis, keepdims=True)",
+   "others": [
+    {
+     "signature": "def logsumexp(x: np.ndarray, axis: int = -1) -> np.ndarray:",
+     "summary": "log(sum(exp(x))) along `axis`, computed stably; that axis is removed."
+    },
+    {
+     "signature": "def cross_entropy(logits: np.ndarray, labels: np.ndarray) -> float:",
+     "summary": "Mean negative log-likelihood: logits (N, C), labels (N,) ints -> float."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzb2Z0bWF4IGFuZCBjcm9zcy1lbnRyb3B5LiIiIgoKaW1wb3J0IG1hdGgKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzb2Z0bWF4KHg6IG5wLm5kYXJyYXksIGF4aXM6IGludCA9IC0xKSAtPiBucC5uZGFycmF5OgogICAgeiA9IHggLSB4Lm1heChheGlzPWF4aXMsIGtlZXBkaW1zPVRydWUpICAgICAgICMgc2hpZnQ6IGV4cCBuZXZlciBvdmVyZmxvd3MKICAgIGUgPSBucC5leHAoeikKICAgIHJldHVybiBlIC8gZS5zdW0oYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKQoKCmRlZiBsb2dzdW1leHAoeDogbnAubmRhcnJheSwgYXhpczogaW50ID0gLTEpIC0+IG5wLm5kYXJyYXk6CiAgICBtID0geC5tYXgoYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKQogICAgcmV0dXJuIChtICsgbnAubG9nKG5wLmV4cCh4IC0gbSkuc3VtKGF4aXM9YXhpcywga2VlcGRpbXM9VHJ1ZSkpKS5zcXVlZXplKGF4aXMpCgoKZGVmIGNyb3NzX2VudHJvcHkobG9naXRzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgIiIibG9naXRzOiAoTiwgQyksIGxhYmVsczogKE4sKSBpbnQgLT4gbWVhbiBOTEwsIHN0YWJsZS4iIiIKICAgIGxzZSA9IGxvZ3N1bWV4cChsb2dpdHMsIGF4aXM9MSkgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwpCiAgICBjb3JyZWN0ID0gbG9naXRzW25wLmFyYW5nZShsZW4obGFiZWxzKSksIGxhYmVsc10gICAgICAgICMgKE4sKSBnYXRoZXIKICAgIHJldHVybiBmbG9hdCgobHNlIC0gY29ycmVjdCkubWVhbigpKQoKCmRlZiBfc2VsZl90ZXN0KCkgLT4gTm9uZToKICAgIHggPSBucC5hcnJheShbWzEuMCwgMi4wLCAzLjBdLCBbMC4wLCAwLjAsIDAuMF1dKQogICAgcCA9IHNvZnRtYXgoeCkKICAgIGFzc2VydCBucC5hbGxjbG9zZShwLnN1bShheGlzPTEpLCAxLjApCiAgICBhc3NlcnQgbnAuYWxsY2xvc2Uoc29mdG1heCh4ICsgMTAwLjApLCBwKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBzaGlmdCBpbnZhcmlhbmNlCiAgICB3aXRoIG5wLmVycnN0YXRlKG92ZXI9InJhaXNlIik6CiAgICAgICAgYXNzZXJ0IG5wLmlzZmluaXRlKHNvZnRtYXgobnAuYXJyYXkoWzEwMDAuMCwgMC4wXSkpKS5hbGwoKSAgICAgICAgICAgICAgIyBsYXJnZSBsb2dpdHMKICAgICAgICBhc3NlcnQgbWF0aC5pc2Nsb3NlKGZsb2F0KGxvZ3N1bWV4cChucC5hcnJheShbMTAwMC4wLCAxMDAwLjBdKSkpLCAxMDAwICsgbWF0aC5sb2coMikpCiAgICBhc3NlcnQgbWF0aC5pc2Nsb3NlKGNyb3NzX2VudHJvcHkobnAuemVyb3MoKDQsIDUpKSwgbnAuYXJyYXkoWzAsIDEsIDIsIDNdKSksIG1hdGgubG9nKDUpKQogICAgYXNzZXJ0IGNyb3NzX2VudHJvcHkobnAuYXJyYXkoW1sxMDAuMCwgMC4wXV0pLCBucC5hcnJheShbMF0pKSA8IDFlLTYgICAgICAgICAjIGNvbmZpZGVudCBhbmQgcmlnaHQKICAgIGFzc2VydCBtYXRoLmlzY2xvc2UoY3Jvc3NfZW50cm9weShucC5hcnJheShbWzAuMCwgMTAwLjBdXSksIG5wLmFycmF5KFswXSkpLCAxMDAuMCwgcmVsX3RvbD0xZS02KQoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBfc2VsZl90ZXN0KCkKICAgIHByaW50KCJvayIpCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzb2Z0bWF4IGFuZCBjcm9zcy1lbnRyb3B5LiIiIgoKaW1wb3J0IG1hdGgKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzb2Z0bWF4KHg6IG5wLm5kYXJyYXksIGF4aXM6IGludCA9IC0xKSAtPiBucC5uZGFycmF5OgogICAgZSA9IG5wLmV4cCh4KQogICAgcmV0dXJuIGUgLyBlLnN1bShheGlzPWF4aXMsIGtlZXBkaW1zPVRydWUpCgoKZGVmIGxvZ3N1bWV4cCh4OiBucC5uZGFycmF5LCBheGlzOiBpbnQgPSAtMSkgLT4gbnAubmRhcnJheToKICAgIG0gPSB4Lm1heChheGlzPWF4aXMsIGtlZXBkaW1zPVRydWUpCiAgICByZXR1cm4gKG0gKyBucC5sb2cobnAuZXhwKHggLSBtKS5zdW0oYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKSkpLnNxdWVlemUoYXhpcykKCgpkZWYgY3Jvc3NfZW50cm9weShsb2dpdHM6IG5wLm5kYXJyYXksIGxhYmVsczogbnAubmRhcnJheSkgLT4gZmxvYXQ6CiAgICAiIiJsb2dpdHM6IChOLCBDKSwgbGFiZWxzOiAoTiwpIGludCAtPiBtZWFuIE5MTCwgc3RhYmxlLiIiIgogICAgbHNlID0gbG9nc3VtZXhwKGxvZ2l0cywgYXhpcz0xKSAgICAgICAgICAgICAgICAgICAgICAgICAjIChOLCkKICAgIGNvcnJlY3QgPSBsb2dpdHNbbnAuYXJhbmdlKGxlbihsYWJlbHMpKSwgbGFiZWxzXSAgICAgICAgIyAoTiwpIGdhdGhlcgogICAgcmV0dXJuIGZsb2F0KChsc2UgLSBjb3JyZWN0KS5tZWFuKCkpCgoKZGVmIF9zZWxmX3Rlc3QoKSAtPiBOb25lOgogICAgeCA9IG5wLmFycmF5KFtbMS4wLCAyLjAsIDMuMF0sIFswLjAsIDAuMCwgMC4wXV0pCiAgICBwID0gc29mdG1heCh4KQogICAgYXNzZXJ0IG5wLmFsbGNsb3NlKHAuc3VtKGF4aXM9MSksIDEuMCkKICAgIGFzc2VydCBucC5hbGxjbG9zZShzb2Z0bWF4KHggKyAxMDAuMCksIHApICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIHNoaWZ0IGludmFyaWFuY2UKICAgIHdpdGggbnAuZXJyc3RhdGUob3Zlcj0icmFpc2UiKToKICAgICAgICBhc3NlcnQgbnAuaXNmaW5pdGUoc29mdG1heChucC5hcnJheShbMTAwMC4wLCAwLjBdKSkpLmFsbCgpICAgICAgICAgICAgICAjIGxhcmdlIGxvZ2l0cwogICAgICAgIGFzc2VydCBtYXRoLmlzY2xvc2UoZmxvYXQobG9nc3VtZXhwKG5wLmFycmF5KFsxMDAwLjAsIDEwMDAuMF0pKSksIDEwMDAgKyBtYXRoLmxvZygyKSkKICAgIGFzc2VydCBtYXRoLmlzY2xvc2UoY3Jvc3NfZW50cm9weShucC56ZXJvcygoNCwgNSkpLCBucC5hcnJheShbMCwgMSwgMiwgM10pKSwgbWF0aC5sb2coNSkpCiAgICBhc3NlcnQgY3Jvc3NfZW50cm9weShucC5hcnJheShbWzEwMC4wLCAwLjBdXSksIG5wLmFycmF5KFswXSkpIDwgMWUtNiAgICAgICAgICMgY29uZmlkZW50IGFuZCByaWdodAogICAgYXNzZXJ0IG1hdGguaXNjbG9zZShjcm9zc19lbnRyb3B5KG5wLmFycmF5KFtbMC4wLCAxMDAuMF1dKSwgbnAuYXJyYXkoWzBdKSksIDEwMC4wLCByZWxfdG9sPTFlLTYpCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIF9zZWxmX3Rlc3QoKQogICAgcHJpbnQoIm9rIikK",
+   "witness": "c29mdG1heChucC5hcnJheShbMTAwMC4wLCAwLjBdKSkudG9saXN0KCkK",
+   "diff": [
+    {
+     "correct": [
+      "    z = x - x.max(axis=axis, keepdims=True)       # shift: exp never overflows",
+      "    e = np.exp(z)"
+     ],
+     "buggy": [
+      "    e = np.exp(x)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/hunt/softmax-ce/log-of-softmax",
+   "kind": "hunt",
+   "exercise": "Softmax and cross-entropy",
+   "function": "cross_entropy",
+   "code": "def cross_entropy(logits: np.ndarray, labels: np.ndarray) -> float:\n    \"\"\"logits: (N, C), labels: (N,) int -> mean NLL, stable.\"\"\"\n    p = softmax(logits, axis=1)\n    return float(-np.log(p[np.arange(len(labels)), labels]).mean())",
+   "others": [
+    {
+     "signature": "def softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:",
+     "summary": "Softmax along `axis`, for any shape. Stable for logits like 1000."
+    },
+    {
+     "signature": "def logsumexp(x: np.ndarray, axis: int = -1) -> np.ndarray:",
+     "summary": "log(sum(exp(x))) along `axis`, computed stably; that axis is removed."
+    }
+   ],
+   "uses_files": false,
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzb2Z0bWF4IGFuZCBjcm9zcy1lbnRyb3B5LiIiIgoKaW1wb3J0IG1hdGgKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzb2Z0bWF4KHg6IG5wLm5kYXJyYXksIGF4aXM6IGludCA9IC0xKSAtPiBucC5uZGFycmF5OgogICAgeiA9IHggLSB4Lm1heChheGlzPWF4aXMsIGtlZXBkaW1zPVRydWUpICAgICAgICMgc2hpZnQ6IGV4cCBuZXZlciBvdmVyZmxvd3MKICAgIGUgPSBucC5leHAoeikKICAgIHJldHVybiBlIC8gZS5zdW0oYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKQoKCmRlZiBsb2dzdW1leHAoeDogbnAubmRhcnJheSwgYXhpczogaW50ID0gLTEpIC0+IG5wLm5kYXJyYXk6CiAgICBtID0geC5tYXgoYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKQogICAgcmV0dXJuIChtICsgbnAubG9nKG5wLmV4cCh4IC0gbSkuc3VtKGF4aXM9YXhpcywga2VlcGRpbXM9VHJ1ZSkpKS5zcXVlZXplKGF4aXMpCgoKZGVmIGNyb3NzX2VudHJvcHkobG9naXRzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgIiIibG9naXRzOiAoTiwgQyksIGxhYmVsczogKE4sKSBpbnQgLT4gbWVhbiBOTEwsIHN0YWJsZS4iIiIKICAgIGxzZSA9IGxvZ3N1bWV4cChsb2dpdHMsIGF4aXM9MSkgICAgICAgICAgICAgICAgICAgICAgICAgIyAoTiwpCiAgICBjb3JyZWN0ID0gbG9naXRzW25wLmFyYW5nZShsZW4obGFiZWxzKSksIGxhYmVsc10gICAgICAgICMgKE4sKSBnYXRoZXIKICAgIHJldHVybiBmbG9hdCgobHNlIC0gY29ycmVjdCkubWVhbigpKQoKCmRlZiBfc2VsZl90ZXN0KCkgLT4gTm9uZToKICAgIHggPSBucC5hcnJheShbWzEuMCwgMi4wLCAzLjBdLCBbMC4wLCAwLjAsIDAuMF1dKQogICAgcCA9IHNvZnRtYXgoeCkKICAgIGFzc2VydCBucC5hbGxjbG9zZShwLnN1bShheGlzPTEpLCAxLjApCiAgICBhc3NlcnQgbnAuYWxsY2xvc2Uoc29mdG1heCh4ICsgMTAwLjApLCBwKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBzaGlmdCBpbnZhcmlhbmNlCiAgICB3aXRoIG5wLmVycnN0YXRlKG92ZXI9InJhaXNlIik6CiAgICAgICAgYXNzZXJ0IG5wLmlzZmluaXRlKHNvZnRtYXgobnAuYXJyYXkoWzEwMDAuMCwgMC4wXSkpKS5hbGwoKSAgICAgICAgICAgICAgIyBsYXJnZSBsb2dpdHMKICAgICAgICBhc3NlcnQgbWF0aC5pc2Nsb3NlKGZsb2F0KGxvZ3N1bWV4cChucC5hcnJheShbMTAwMC4wLCAxMDAwLjBdKSkpLCAxMDAwICsgbWF0aC5sb2coMikpCiAgICBhc3NlcnQgbWF0aC5pc2Nsb3NlKGNyb3NzX2VudHJvcHkobnAuemVyb3MoKDQsIDUpKSwgbnAuYXJyYXkoWzAsIDEsIDIsIDNdKSksIG1hdGgubG9nKDUpKQogICAgYXNzZXJ0IGNyb3NzX2VudHJvcHkobnAuYXJyYXkoW1sxMDAuMCwgMC4wXV0pLCBucC5hcnJheShbMF0pKSA8IDFlLTYgICAgICAgICAjIGNvbmZpZGVudCBhbmQgcmlnaHQKICAgIGFzc2VydCBtYXRoLmlzY2xvc2UoY3Jvc3NfZW50cm9weShucC5hcnJheShbWzAuMCwgMTAwLjBdXSksIG5wLmFycmF5KFswXSkpLCAxMDAuMCwgcmVsX3RvbD0xZS02KQoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBfc2VsZl90ZXN0KCkKICAgIHByaW50KCJvayIpCg==",
+   "mutant": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBzb2Z0bWF4IGFuZCBjcm9zcy1lbnRyb3B5LiIiIgoKaW1wb3J0IG1hdGgKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBzb2Z0bWF4KHg6IG5wLm5kYXJyYXksIGF4aXM6IGludCA9IC0xKSAtPiBucC5uZGFycmF5OgogICAgeiA9IHggLSB4Lm1heChheGlzPWF4aXMsIGtlZXBkaW1zPVRydWUpICAgICAgICMgc2hpZnQ6IGV4cCBuZXZlciBvdmVyZmxvd3MKICAgIGUgPSBucC5leHAoeikKICAgIHJldHVybiBlIC8gZS5zdW0oYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKQoKCmRlZiBsb2dzdW1leHAoeDogbnAubmRhcnJheSwgYXhpczogaW50ID0gLTEpIC0+IG5wLm5kYXJyYXk6CiAgICBtID0geC5tYXgoYXhpcz1heGlzLCBrZWVwZGltcz1UcnVlKQogICAgcmV0dXJuIChtICsgbnAubG9nKG5wLmV4cCh4IC0gbSkuc3VtKGF4aXM9YXhpcywga2VlcGRpbXM9VHJ1ZSkpKS5zcXVlZXplKGF4aXMpCgoKZGVmIGNyb3NzX2VudHJvcHkobG9naXRzOiBucC5uZGFycmF5LCBsYWJlbHM6IG5wLm5kYXJyYXkpIC0+IGZsb2F0OgogICAgIiIibG9naXRzOiAoTiwgQyksIGxhYmVsczogKE4sKSBpbnQgLT4gbWVhbiBOTEwsIHN0YWJsZS4iIiIKICAgIHAgPSBzb2Z0bWF4KGxvZ2l0cywgYXhpcz0xKQogICAgcmV0dXJuIGZsb2F0KC1ucC5sb2cocFtucC5hcmFuZ2UobGVuKGxhYmVscykpLCBsYWJlbHNdKS5tZWFuKCkpCgoKZGVmIF9zZWxmX3Rlc3QoKSAtPiBOb25lOgogICAgeCA9IG5wLmFycmF5KFtbMS4wLCAyLjAsIDMuMF0sIFswLjAsIDAuMCwgMC4wXV0pCiAgICBwID0gc29mdG1heCh4KQogICAgYXNzZXJ0IG5wLmFsbGNsb3NlKHAuc3VtKGF4aXM9MSksIDEuMCkKICAgIGFzc2VydCBucC5hbGxjbG9zZShzb2Z0bWF4KHggKyAxMDAuMCksIHApICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIHNoaWZ0IGludmFyaWFuY2UKICAgIHdpdGggbnAuZXJyc3RhdGUob3Zlcj0icmFpc2UiKToKICAgICAgICBhc3NlcnQgbnAuaXNmaW5pdGUoc29mdG1heChucC5hcnJheShbMTAwMC4wLCAwLjBdKSkpLmFsbCgpICAgICAgICAgICAgICAjIGxhcmdlIGxvZ2l0cwogICAgICAgIGFzc2VydCBtYXRoLmlzY2xvc2UoZmxvYXQobG9nc3VtZXhwKG5wLmFycmF5KFsxMDAwLjAsIDEwMDAuMF0pKSksIDEwMDAgKyBtYXRoLmxvZygyKSkKICAgIGFzc2VydCBtYXRoLmlzY2xvc2UoY3Jvc3NfZW50cm9weShucC56ZXJvcygoNCwgNSkpLCBucC5hcnJheShbMCwgMSwgMiwgM10pKSwgbWF0aC5sb2coNSkpCiAgICBhc3NlcnQgY3Jvc3NfZW50cm9weShucC5hcnJheShbWzEwMC4wLCAwLjBdXSksIG5wLmFycmF5KFswXSkpIDwgMWUtNiAgICAgICAgICMgY29uZmlkZW50IGFuZCByaWdodAogICAgYXNzZXJ0IG1hdGguaXNjbG9zZShjcm9zc19lbnRyb3B5KG5wLmFycmF5KFtbMC4wLCAxMDAuMF1dKSwgbnAuYXJyYXkoWzBdKSksIDEwMC4wLCByZWxfdG9sPTFlLTYpCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIF9zZWxmX3Rlc3QoKQogICAgcHJpbnQoIm9rIikK",
+   "witness": "Y3Jvc3NfZW50cm9weShucC5hcnJheShbWzAuMCwgMTAwMC4wXV0pLCBucC5hcnJheShbMF0pKQo=",
+   "diff": [
+    {
+     "correct": [
+      "    lse = logsumexp(logits, axis=1)                         # (N,)",
+      "    correct = logits[np.arange(len(labels)), labels]        # (N,) gather",
+      "    return float((lse - correct).mean())"
+     ],
+     "buggy": [
+      "    p = softmax(logits, axis=1)",
+      "    return float(-np.log(p[np.arange(len(labels)), labels]).mean())"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "numpy/verify/shape-review",
+   "kind": "verify",
+   "title": "Three array helpers an assistant wrote",
+   "instructions": "An AI assistant wrote these three NumPy helpers. The docstrings are the specification; trust them, not the code. Each function hides one bug. Write assert lines that pass on the correct versions and fail on the buggy ones. NumPy is available as np.",
+   "spec": "",
+   "visible": "def normalize_rows(X):\n    \"\"\"X (N, D) with non-negative entries -> each row divided by its sum,\n    so every row sums to 1. Rows that sum to 0 are left as zeros.\"\"\"\n    s = X.sum(axis=1)\n    s = np.where(s == 0, 1.0, s)\n    return X / s\n\n\ndef softmax(x):\n    \"\"\"Softmax over the last axis of x (..., C). Must work for logits of\n    any size, e.g. 1000, without overflow or NaN.\"\"\"\n    e = np.exp(x)\n    return e / e.sum(axis=-1, keepdims=True)\n\n\ndef masked_time_mean(x, mask):\n    \"\"\"x (B, T, D), mask (B, T) of 0/1 -> (B, D): the mean over the time steps\n    where mask is 1. Padding positions may contain NaN and must be ignored.\n    Every row has at least one valid step.\"\"\"\n    total = np.where(mask[..., None] == 1, x, 0.0).sum(axis=1)     # (B, D)\n    count = mask.sum(axis=1)                                         # (B,)\n    return total / count",
+   "labels": {
+    "normalize_rows": "normalize_rows bug",
+    "softmax": "softmax bug",
+    "masked_time_mean": "masked_time_mean bug"
+   },
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiB0aHJlZSBhcnJheSBoZWxwZXJzIHRvIHJldmlldy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBub3JtYWxpemVfcm93cyhYKToKICAgICIiIlggKE4sIEQpIHdpdGggbm9uLW5lZ2F0aXZlIGVudHJpZXMgLT4gZWFjaCByb3cgZGl2aWRlZCBieSBpdHMgc3VtLAogICAgc28gZXZlcnkgcm93IHN1bXMgdG8gMS4gUm93cyB0aGF0IHN1bSB0byAwIGFyZSBsZWZ0IGFzIHplcm9zLiIiIgogICAgcyA9IFguc3VtKGF4aXM9MSkKICAgIHMgPSBucC53aGVyZShzID09IDAsIDEuMCwgcykKICAgIHJldHVybiBYIC8gc1s6LCBOb25lXSAgICAgICAgICAgICAgICAgICAgICMgYnVnIDE6IGtlZXBkaW1zIHdhcyBtaXNzaW5nOiAoTiwgRCkgLyAoTiwpIGFsaWduZWQgd2l0aCBECgoKZGVmIHNvZnRtYXgoeCk6CiAgICAiIiJTb2Z0bWF4IG92ZXIgdGhlIGxhc3QgYXhpcyBvZiB4ICguLi4sIEMpLiBNdXN0IHdvcmsgZm9yIGxvZ2l0cyBvZgogICAgYW55IHNpemUsIGUuZy4gMTAwMCwgd2l0aG91dCBvdmVyZmxvdyBvciBOYU4uIiIiCiAgICBlID0gbnAuZXhwKHggLSB4Lm1heChheGlzPS0xLCBrZWVwZGltcz1UcnVlKSkgICAjIGJ1ZyAyOiBzaGlmdCBieSB0aGUgbWF4IHRvIGF2b2lkIG92ZXJmbG93CiAgICByZXR1cm4gZSAvIGUuc3VtKGF4aXM9LTEsIGtlZXBkaW1zPVRydWUpCgoKZGVmIG1hc2tlZF90aW1lX21lYW4oeCwgbWFzayk6CiAgICAiIiJ4IChCLCBULCBEKSwgbWFzayAoQiwgVCkgb2YgMC8xIC0+IChCLCBEKTogdGhlIG1lYW4gb3ZlciB0aGUgdGltZSBzdGVwcwogICAgd2hlcmUgbWFzayBpcyAxLiBQYWRkaW5nIHBvc2l0aW9ucyBtYXkgY29udGFpbiBOYU4gYW5kIG11c3QgYmUgaWdub3JlZC4KICAgIEV2ZXJ5IHJvdyBoYXMgYXQgbGVhc3Qgb25lIHZhbGlkIHN0ZXAuIiIiCiAgICB0b3RhbCA9IG5wLndoZXJlKG1hc2tbLi4uLCBOb25lXSA9PSAxLCB4LCAwLjApLnN1bShheGlzPTEpICAgICAjIChCLCBEKQogICAgY291bnQgPSBtYXNrLnN1bShheGlzPTEpICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCkKICAgIHJldHVybiB0b3RhbCAvIGNvdW50WzosIE5vbmVdICAgICAgICAgICAgICMgYnVnIDM6IChCLCBEKSAvIChCLCkgZGl2aWRlZCBhbG9uZyBECgoKIyBCdWdzIGZvdW5kIChvbmUgbGluZSBlYWNoKToKIyAxLgojIDIuCiMgMy4KIwojIEZvbGxvdy11cCBxdWVzdGlvbnMKIyAxLiBXaGljaCBvZiB0aGUgdGhyZWUgYnVncyBjYW4gaGlkZSB3aGVuIHRoZSBjb2RlIGlzIG9ubHkgdHJpZWQgb24gc3F1YXJlCiMgICAgaW5wdXRzPyBXaHk/CiMgMi4gV2hhdCBzaW5nbGUgaGFiaXQgd291bGQgaGF2ZSBjYXVnaHQgdGhlIHNoYXBlIGJ1Z3Mgd2hpbGUgd3JpdGluZz8KIyAzLiBJcyBhIHNoYXBlIGFzc2VydCBpbnNpZGUgYSBsaWJyYXJ5IGZ1bmN0aW9uIGEgZ29vZCBpZGVhPyBXaGVyZSB3b3VsZAojICAgIHlvdSBwdXQgaXQ/Cg==",
+   "versions": {
+    "normalize_rows": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiB0aHJlZSBhcnJheSBoZWxwZXJzIHRvIHJldmlldy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBub3JtYWxpemVfcm93cyhYKToKICAgICIiIlggKE4sIEQpIHdpdGggbm9uLW5lZ2F0aXZlIGVudHJpZXMgLT4gZWFjaCByb3cgZGl2aWRlZCBieSBpdHMgc3VtLAogICAgc28gZXZlcnkgcm93IHN1bXMgdG8gMS4gUm93cyB0aGF0IHN1bSB0byAwIGFyZSBsZWZ0IGFzIHplcm9zLiIiIgogICAgcyA9IFguc3VtKGF4aXM9MSkKICAgIHMgPSBucC53aGVyZShzID09IDAsIDEuMCwgcykKICAgIHJldHVybiBYIC8gcwoKCmRlZiBzb2Z0bWF4KHgpOgogICAgIiIiU29mdG1heCBvdmVyIHRoZSBsYXN0IGF4aXMgb2YgeCAoLi4uLCBDKS4gTXVzdCB3b3JrIGZvciBsb2dpdHMgb2YKICAgIGFueSBzaXplLCBlLmcuIDEwMDAsIHdpdGhvdXQgb3ZlcmZsb3cgb3IgTmFOLiIiIgogICAgZSA9IG5wLmV4cCh4IC0geC5tYXgoYXhpcz0tMSwga2VlcGRpbXM9VHJ1ZSkpICAgIyBidWcgMjogc2hpZnQgYnkgdGhlIG1heCB0byBhdm9pZCBvdmVyZmxvdwogICAgcmV0dXJuIGUgLyBlLnN1bShheGlzPS0xLCBrZWVwZGltcz1UcnVlKQoKCmRlZiBtYXNrZWRfdGltZV9tZWFuKHgsIG1hc2spOgogICAgIiIieCAoQiwgVCwgRCksIG1hc2sgKEIsIFQpIG9mIDAvMSAtPiAoQiwgRCk6IHRoZSBtZWFuIG92ZXIgdGhlIHRpbWUgc3RlcHMKICAgIHdoZXJlIG1hc2sgaXMgMS4gUGFkZGluZyBwb3NpdGlvbnMgbWF5IGNvbnRhaW4gTmFOIGFuZCBtdXN0IGJlIGlnbm9yZWQuCiAgICBFdmVyeSByb3cgaGFzIGF0IGxlYXN0IG9uZSB2YWxpZCBzdGVwLiIiIgogICAgdG90YWwgPSBucC53aGVyZShtYXNrWy4uLiwgTm9uZV0gPT0gMSwgeCwgMC4wKS5zdW0oYXhpcz0xKSAgICAgIyAoQiwgRCkKICAgIGNvdW50ID0gbWFzay5zdW0oYXhpcz0xKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyAoQiwpCiAgICByZXR1cm4gdG90YWwgLyBjb3VudFs6LCBOb25lXSAgICAgICAgICAgICAjIGJ1ZyAzOiAoQiwgRCkgLyAoQiwpIGRpdmlkZWQgYWxvbmcgRAoKCiMgQnVncyBmb3VuZCAob25lIGxpbmUgZWFjaCk6CiMgMS4KIyAyLgojIDMuCiMKIyBGb2xsb3ctdXAgcXVlc3Rpb25zCiMgMS4gV2hpY2ggb2YgdGhlIHRocmVlIGJ1Z3MgY2FuIGhpZGUgd2hlbiB0aGUgY29kZSBpcyBvbmx5IHRyaWVkIG9uIHNxdWFyZQojICAgIGlucHV0cz8gV2h5PwojIDIuIFdoYXQgc2luZ2xlIGhhYml0IHdvdWxkIGhhdmUgY2F1Z2h0IHRoZSBzaGFwZSBidWdzIHdoaWxlIHdyaXRpbmc/CiMgMy4gSXMgYSBzaGFwZSBhc3NlcnQgaW5zaWRlIGEgbGlicmFyeSBmdW5jdGlvbiBhIGdvb2QgaWRlYT8gV2hlcmUgd291bGQKIyAgICB5b3UgcHV0IGl0Pwo=",
+    "softmax": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiB0aHJlZSBhcnJheSBoZWxwZXJzIHRvIHJldmlldy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBub3JtYWxpemVfcm93cyhYKToKICAgICIiIlggKE4sIEQpIHdpdGggbm9uLW5lZ2F0aXZlIGVudHJpZXMgLT4gZWFjaCByb3cgZGl2aWRlZCBieSBpdHMgc3VtLAogICAgc28gZXZlcnkgcm93IHN1bXMgdG8gMS4gUm93cyB0aGF0IHN1bSB0byAwIGFyZSBsZWZ0IGFzIHplcm9zLiIiIgogICAgcyA9IFguc3VtKGF4aXM9MSkKICAgIHMgPSBucC53aGVyZShzID09IDAsIDEuMCwgcykKICAgIHJldHVybiBYIC8gc1s6LCBOb25lXSAgICAgICAgICAgICAgICAgICAgICMgYnVnIDE6IGtlZXBkaW1zIHdhcyBtaXNzaW5nOiAoTiwgRCkgLyAoTiwpIGFsaWduZWQgd2l0aCBECgoKZGVmIHNvZnRtYXgoeCk6CiAgICAiIiJTb2Z0bWF4IG92ZXIgdGhlIGxhc3QgYXhpcyBvZiB4ICguLi4sIEMpLiBNdXN0IHdvcmsgZm9yIGxvZ2l0cyBvZgogICAgYW55IHNpemUsIGUuZy4gMTAwMCwgd2l0aG91dCBvdmVyZmxvdyBvciBOYU4uIiIiCiAgICBlID0gbnAuZXhwKHgpCiAgICByZXR1cm4gZSAvIGUuc3VtKGF4aXM9LTEsIGtlZXBkaW1zPVRydWUpCgoKZGVmIG1hc2tlZF90aW1lX21lYW4oeCwgbWFzayk6CiAgICAiIiJ4IChCLCBULCBEKSwgbWFzayAoQiwgVCkgb2YgMC8xIC0+IChCLCBEKTogdGhlIG1lYW4gb3ZlciB0aGUgdGltZSBzdGVwcwogICAgd2hlcmUgbWFzayBpcyAxLiBQYWRkaW5nIHBvc2l0aW9ucyBtYXkgY29udGFpbiBOYU4gYW5kIG11c3QgYmUgaWdub3JlZC4KICAgIEV2ZXJ5IHJvdyBoYXMgYXQgbGVhc3Qgb25lIHZhbGlkIHN0ZXAuIiIiCiAgICB0b3RhbCA9IG5wLndoZXJlKG1hc2tbLi4uLCBOb25lXSA9PSAxLCB4LCAwLjApLnN1bShheGlzPTEpICAgICAjIChCLCBEKQogICAgY291bnQgPSBtYXNrLnN1bShheGlzPTEpICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCkKICAgIHJldHVybiB0b3RhbCAvIGNvdW50WzosIE5vbmVdICAgICAgICAgICAgICMgYnVnIDM6IChCLCBEKSAvIChCLCkgZGl2aWRlZCBhbG9uZyBECgoKIyBCdWdzIGZvdW5kIChvbmUgbGluZSBlYWNoKToKIyAxLgojIDIuCiMgMy4KIwojIEZvbGxvdy11cCBxdWVzdGlvbnMKIyAxLiBXaGljaCBvZiB0aGUgdGhyZWUgYnVncyBjYW4gaGlkZSB3aGVuIHRoZSBjb2RlIGlzIG9ubHkgdHJpZWQgb24gc3F1YXJlCiMgICAgaW5wdXRzPyBXaHk/CiMgMi4gV2hhdCBzaW5nbGUgaGFiaXQgd291bGQgaGF2ZSBjYXVnaHQgdGhlIHNoYXBlIGJ1Z3Mgd2hpbGUgd3JpdGluZz8KIyAzLiBJcyBhIHNoYXBlIGFzc2VydCBpbnNpZGUgYSBsaWJyYXJ5IGZ1bmN0aW9uIGEgZ29vZCBpZGVhPyBXaGVyZSB3b3VsZAojICAgIHlvdSBwdXQgaXQ/Cg==",
+    "masked_time_mean": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiB0aHJlZSBhcnJheSBoZWxwZXJzIHRvIHJldmlldy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBub3JtYWxpemVfcm93cyhYKToKICAgICIiIlggKE4sIEQpIHdpdGggbm9uLW5lZ2F0aXZlIGVudHJpZXMgLT4gZWFjaCByb3cgZGl2aWRlZCBieSBpdHMgc3VtLAogICAgc28gZXZlcnkgcm93IHN1bXMgdG8gMS4gUm93cyB0aGF0IHN1bSB0byAwIGFyZSBsZWZ0IGFzIHplcm9zLiIiIgogICAgcyA9IFguc3VtKGF4aXM9MSkKICAgIHMgPSBucC53aGVyZShzID09IDAsIDEuMCwgcykKICAgIHJldHVybiBYIC8gc1s6LCBOb25lXSAgICAgICAgICAgICAgICAgICAgICMgYnVnIDE6IGtlZXBkaW1zIHdhcyBtaXNzaW5nOiAoTiwgRCkgLyAoTiwpIGFsaWduZWQgd2l0aCBECgoKZGVmIHNvZnRtYXgoeCk6CiAgICAiIiJTb2Z0bWF4IG92ZXIgdGhlIGxhc3QgYXhpcyBvZiB4ICguLi4sIEMpLiBNdXN0IHdvcmsgZm9yIGxvZ2l0cyBvZgogICAgYW55IHNpemUsIGUuZy4gMTAwMCwgd2l0aG91dCBvdmVyZmxvdyBvciBOYU4uIiIiCiAgICBlID0gbnAuZXhwKHggLSB4Lm1heChheGlzPS0xLCBrZWVwZGltcz1UcnVlKSkgICAjIGJ1ZyAyOiBzaGlmdCBieSB0aGUgbWF4IHRvIGF2b2lkIG92ZXJmbG93CiAgICByZXR1cm4gZSAvIGUuc3VtKGF4aXM9LTEsIGtlZXBkaW1zPVRydWUpCgoKZGVmIG1hc2tlZF90aW1lX21lYW4oeCwgbWFzayk6CiAgICAiIiJ4IChCLCBULCBEKSwgbWFzayAoQiwgVCkgb2YgMC8xIC0+IChCLCBEKTogdGhlIG1lYW4gb3ZlciB0aGUgdGltZSBzdGVwcwogICAgd2hlcmUgbWFzayBpcyAxLiBQYWRkaW5nIHBvc2l0aW9ucyBtYXkgY29udGFpbiBOYU4gYW5kIG11c3QgYmUgaWdub3JlZC4KICAgIEV2ZXJ5IHJvdyBoYXMgYXQgbGVhc3Qgb25lIHZhbGlkIHN0ZXAuIiIiCiAgICB0b3RhbCA9IG5wLndoZXJlKG1hc2tbLi4uLCBOb25lXSA9PSAxLCB4LCAwLjApLnN1bShheGlzPTEpICAgICAjIChCLCBEKQogICAgY291bnQgPSBtYXNrLnN1bShheGlzPTEpICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCkKICAgIHJldHVybiB0b3RhbCAvIGNvdW50CgoKIyBCdWdzIGZvdW5kIChvbmUgbGluZSBlYWNoKToKIyAxLgojIDIuCiMgMy4KIwojIEZvbGxvdy11cCBxdWVzdGlvbnMKIyAxLiBXaGljaCBvZiB0aGUgdGhyZWUgYnVncyBjYW4gaGlkZSB3aGVuIHRoZSBjb2RlIGlzIG9ubHkgdHJpZWQgb24gc3F1YXJlCiMgICAgaW5wdXRzPyBXaHk/CiMgMi4gV2hhdCBzaW5nbGUgaGFiaXQgd291bGQgaGF2ZSBjYXVnaHQgdGhlIHNoYXBlIGJ1Z3Mgd2hpbGUgd3JpdGluZz8KIyAzLiBJcyBhIHNoYXBlIGFzc2VydCBpbnNpZGUgYSBsaWJyYXJ5IGZ1bmN0aW9uIGEgZ29vZCBpZGVhPyBXaGVyZSB3b3VsZAojICAgIHlvdSBwdXQgaXQ/Cg=="
+   },
+   "diff": {
+    "normalize_rows": [
+     {
+      "correct": [
+       "    \"\"\"X (N, D) with non-negative entries -> each row divided by its sum,",
+       "    so every row sums to 1. Rows that sum to 0 are left as zeros.\"\"\""
+      ],
+      "buggy": []
+     },
+     {
+      "correct": [
+       "    return X / s[:, None]"
+      ],
+      "buggy": [
+       "    return X / s"
+      ]
+     }
+    ],
+    "softmax": [
+     {
+      "correct": [
+       "    \"\"\"Softmax over the last axis of x (..., C). Must work for logits of",
+       "    any size, e.g. 1000, without overflow or NaN.\"\"\"",
+       "    e = np.exp(x - x.max(axis=-1, keepdims=True))"
+      ],
+      "buggy": [
+       "    e = np.exp(x)"
+      ]
+     }
+    ],
+    "masked_time_mean": [
+     {
+      "correct": [
+       "    \"\"\"x (B, T, D), mask (B, T) of 0/1 -> (B, D): the mean over the time steps",
+       "    where mask is 1. Padding positions may contain NaN and must be ignored.",
+       "    Every row has at least one valid step.\"\"\"",
+       "    total = np.where(mask[..., None] == 1, x, 0.0).sum(axis=1)",
+       "    count = mask.sum(axis=1)",
+       "    return total / count[:, None]"
+      ],
+      "buggy": [
+       "    total = np.where(mask[..., None] == 1, x, 0.0).sum(axis=1)     # (B, D)",
+       "    count = mask.sum(axis=1)                                         # (B,)",
+       "    return total / count"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "numpy/explain/broadcasting-rules",
+   "kind": "explain",
+   "question": "Explain NumPy's broadcasting rules.",
+   "answer": "Shapes are aligned from the right. Two dimensions are compatible if they are equal or one of them is 1; a missing dimension on the left counts as 1. A size-1 dimension is stretched to match the other, without copying memory. So (N, D) minus (D,) subtracts the same vector from every row, and (N, 1) plus (1, M) gives an (N, M) outer sum. The dangerous case is a silent one: (B, 1) minus (B,) gives (B, B) instead of an error."
+  },
+  {
+   "id": "numpy/explain/views-and-copies",
+   "kind": "explain",
+   "question": "What is the difference between a view and a copy? Which operations return which?",
+   "answer": "A view is a new array object that shares memory with the original, so writing to it changes the original. Basic slicing, `reshape` (when possible), `transpose` and `.T` return views. Fancy indexing with integer arrays and boolean masks return copies. If I need an independent array I call `.copy()` explicitly, and `np.shares_memory` tells me which case I am in."
+  },
+  {
+   "id": "numpy/explain/why-vectorize",
+   "kind": "explain",
+   "question": "Why is vectorized NumPy code faster than a Python loop?",
+   "answer": "A Python loop runs the interpreter for every element: type checks, object creation, function dispatch. A vectorized NumPy operation runs one compiled C loop over a contiguous typed buffer, often using SIMD instructions and good cache behaviour. The difference is typically 10 to 100 times or more. The cost is that intermediate arrays use memory, so for very large problems I process in chunks."
+  },
+  {
+   "id": "numpy/explain/pairwise-distances",
+   "kind": "explain",
+   "question": "How do you compute a pairwise distance matrix efficiently?",
+   "answer": "I use the expansion ‖x − y‖² = ‖x‖² + ‖y‖² − 2x·y. The squared norms are two vectors, and the cross term is a single matrix product `X @ Y.T`, so memory is O(NM) and the heavy part runs in optimized BLAS. I clamp the result at zero, because round-off can produce tiny negative values, and the square root of those would be NaN. If the data is far from the origin, I center it first, because the expansion subtracts large, nearly equal numbers and loses precision."
+  },
+  {
+   "id": "numpy/explain/stable-softmax",
+   "kind": "explain",
+   "question": "How do you implement a numerically stable softmax and cross-entropy?",
+   "answer": "For softmax I subtract the row maximum before `exp`. That does not change the result, because the factor e⁻ᵐ cancels in the numerator and the denominator, but the largest exponent becomes 0, so nothing overflows. For cross-entropy I never take `log(softmax)`. I use `logsumexp(logits) − logits[correct class]`, where logsumexp is computed with the same max shift. This is stable, and it is also what frameworks do inside `CrossEntropyLoss`, which therefore takes raw logits.\n\n```python\n>>> import numpy as np\n>>> x = np.array([1000.0, 1001.0])\n>>> z = x - x.max()\n>>> np.exp(z) / np.exp(z).sum()\narray([0.26894142, 0.73105858])\n```"
+  },
+  {
+   "id": "numpy/explain/softmax-gradient",
+   "kind": "explain",
+   "question": "What is the gradient of softmax cross-entropy with respect to the logits?",
+   "answer": "It is softmax(z) minus the one-hot vector of the true class, divided by the batch size when the loss is a mean. This simple form is why softmax and cross-entropy are almost always fused into one function: it is cheap and numerically stable. The same pattern, prediction minus target, appears for the sigmoid with binary cross-entropy and for linear regression with MSE, up to a factor of 2."
+  },
+  {
+   "id": "numpy/explain/gradient-check",
+   "kind": "explain",
+   "question": "How do you check that a hand-derived gradient is correct?",
+   "answer": "With a finite-difference gradient check. For each parameter I compute the loss at θ + ε and θ − ε and use (L(θ + ε) − L(θ − ε)) / 2ε, the central difference, whose error is O(ε²). I compare it with the analytic gradient by relative error, which should be around 1e-6 or smaller in float64. I use float64 and an ε around 1e-6, because in float32 the difference of two nearly equal losses loses most of its digits."
+  },
+  {
+   "id": "numpy/explain/matlab-reshape",
+   "kind": "explain",
+   "question": "Why is MATLAB's `reshape` different from NumPy's?",
+   "answer": "NumPy arrays are row-major (C order) by default: the last index changes fastest in memory. MATLAB is column-major (Fortran order): the first index changes fastest. Reshape reads and writes elements in memory order, so the same reshape gives different layouts. `np.reshape(x, shape, order=\"F\")` reproduces MATLAB, and `A.ravel(order=\"F\")` is MATLAB's `A(:)`. This matters when porting code or loading `.mat` files."
+  },
+  {
+   "id": "numpy/explain/float32-vs-float64",
+   "kind": "explain",
+   "question": "What is the difference between float32 and float64, and when does it matter?",
+   "answer": "float32 has about 7 significant decimal digits, float64 about 16. Deep learning trains in float32, or in bfloat16 or float16 with mixed precision, because it halves memory and is much faster on GPUs, and the noise of SGD dwarfs the rounding error. It matters for long accumulations, like running sums or statistics over millions of values, for subtracting nearly equal numbers, and for gradient checks. In those places I accumulate in float64 or use a stable algorithm such as Welford or pairwise summation."
+  },
+  {
+   "id": "numpy/explain/pca",
+   "kind": "explain",
+   "question": "Explain PCA and how you would implement it.",
+   "answer": "PCA finds orthogonal directions of maximum variance. I center the data, compute the SVD of the centered matrix, X_c = U S Vᵀ. The rows of Vᵀ are the principal directions, the explained variances are S² / (N − 1), and the projection onto the first k components is X_c V_kᵀ. Using the SVD of the data is more stable than forming the covariance matrix and taking its eigendecomposition. The sign of each component is arbitrary, so comparisons must allow for a sign flip."
+  },
+  {
+   "id": "numpy/explain/kmeans",
+   "kind": "explain",
+   "question": "How does k-means work, and what are its weaknesses?",
+   "answer": "Alternate two steps until assignments stop changing: assign each point to its nearest center, then move each center to the mean of its points. Each step cannot increase the within-cluster sum of squares, so it converges, but only to a local optimum that depends on the initialization. Mitigations are k-means++ initialization and several restarts keeping the lowest inertia. It assumes roughly spherical clusters of similar size, needs k in advance, is sensitive to feature scaling and outliers, and an empty cluster needs a rule."
+  },
+  {
+   "id": "numpy/explain/pass-a-generator",
+   "kind": "explain",
+   "question": "Why should you pass a random generator into functions instead of calling `np.random.seed`?",
+   "answer": "`np.random.seed` sets hidden global state shared by the whole program, so any library call that also draws random numbers changes my results, and the order of calls matters. A `Generator` from `np.random.default_rng(seed)` is an explicit object: functions that take it as an argument are reproducible and testable in isolation, and I can create independent streams for data shuffling, initialization and augmentation."
+  },
+  {
+   "id": "numpy/write/shape-review-repair",
+   "kind": "write",
+   "title": "Repair the three array helpers",
+   "instructions": "These are the three NumPy helpers an assistant wrote. Each has one bug. Fix the code until every check passes; the docstrings are the specification.",
+   "spec": "",
+   "starter": "import numpy as np\n\n\ndef normalize_rows(X):\n    \"\"\"X (N, D) with non-negative entries -> each row divided by its sum,\n    so every row sums to 1. Rows that sum to 0 are left as zeros.\"\"\"\n    s = X.sum(axis=1)\n    s = np.where(s == 0, 1.0, s)\n    return X / s\n\n\ndef softmax(x):\n    \"\"\"Softmax over the last axis of x (..., C). Must work for logits of\n    any size, e.g. 1000, without overflow or NaN.\"\"\"\n    e = np.exp(x)\n    return e / e.sum(axis=-1, keepdims=True)\n\n\ndef masked_time_mean(x, mask):\n    \"\"\"x (B, T, D), mask (B, T) of 0/1 -> (B, D): the mean over the time steps\n    where mask is 1. Padding positions may contain NaN and must be ignored.\n    Every row has at least one valid step.\"\"\"\n    total = np.where(mask[..., None] == 1, x, 0.0).sum(axis=1)     # (B, D)\n    count = mask.sum(axis=1)                                         # (B,)\n    return total / count\n",
+   "prelude": "",
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiB0aHJlZSBhcnJheSBoZWxwZXJzIHRvIHJldmlldy4iIiIKCmltcG9ydCBudW1weSBhcyBucAoKCmRlZiBub3JtYWxpemVfcm93cyhYKToKICAgICIiIlggKE4sIEQpIHdpdGggbm9uLW5lZ2F0aXZlIGVudHJpZXMgLT4gZWFjaCByb3cgZGl2aWRlZCBieSBpdHMgc3VtLAogICAgc28gZXZlcnkgcm93IHN1bXMgdG8gMS4gUm93cyB0aGF0IHN1bSB0byAwIGFyZSBsZWZ0IGFzIHplcm9zLiIiIgogICAgcyA9IFguc3VtKGF4aXM9MSkKICAgIHMgPSBucC53aGVyZShzID09IDAsIDEuMCwgcykKICAgIHJldHVybiBYIC8gc1s6LCBOb25lXSAgICAgICAgICAgICAgICAgICAgICMgYnVnIDE6IGtlZXBkaW1zIHdhcyBtaXNzaW5nOiAoTiwgRCkgLyAoTiwpIGFsaWduZWQgd2l0aCBECgoKZGVmIHNvZnRtYXgoeCk6CiAgICAiIiJTb2Z0bWF4IG92ZXIgdGhlIGxhc3QgYXhpcyBvZiB4ICguLi4sIEMpLiBNdXN0IHdvcmsgZm9yIGxvZ2l0cyBvZgogICAgYW55IHNpemUsIGUuZy4gMTAwMCwgd2l0aG91dCBvdmVyZmxvdyBvciBOYU4uIiIiCiAgICBlID0gbnAuZXhwKHggLSB4Lm1heChheGlzPS0xLCBrZWVwZGltcz1UcnVlKSkgICAjIGJ1ZyAyOiBzaGlmdCBieSB0aGUgbWF4IHRvIGF2b2lkIG92ZXJmbG93CiAgICByZXR1cm4gZSAvIGUuc3VtKGF4aXM9LTEsIGtlZXBkaW1zPVRydWUpCgoKZGVmIG1hc2tlZF90aW1lX21lYW4oeCwgbWFzayk6CiAgICAiIiJ4IChCLCBULCBEKSwgbWFzayAoQiwgVCkgb2YgMC8xIC0+IChCLCBEKTogdGhlIG1lYW4gb3ZlciB0aGUgdGltZSBzdGVwcwogICAgd2hlcmUgbWFzayBpcyAxLiBQYWRkaW5nIHBvc2l0aW9ucyBtYXkgY29udGFpbiBOYU4gYW5kIG11c3QgYmUgaWdub3JlZC4KICAgIEV2ZXJ5IHJvdyBoYXMgYXQgbGVhc3Qgb25lIHZhbGlkIHN0ZXAuIiIiCiAgICB0b3RhbCA9IG5wLndoZXJlKG1hc2tbLi4uLCBOb25lXSA9PSAxLCB4LCAwLjApLnN1bShheGlzPTEpICAgICAjIChCLCBEKQogICAgY291bnQgPSBtYXNrLnN1bShheGlzPTEpICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIChCLCkKICAgIHJldHVybiB0b3RhbCAvIGNvdW50WzosIE5vbmVdICAgICAgICAgICAgICMgYnVnIDM6IChCLCBEKSAvIChCLCkgZGl2aWRlZCBhbG9uZyBECgoKIyBCdWdzIGZvdW5kIChvbmUgbGluZSBlYWNoKToKIyAxLgojIDIuCiMgMy4KIwojIEZvbGxvdy11cCBxdWVzdGlvbnMKIyAxLiBXaGljaCBvZiB0aGUgdGhyZWUgYnVncyBjYW4gaGlkZSB3aGVuIHRoZSBjb2RlIGlzIG9ubHkgdHJpZWQgb24gc3F1YXJlCiMgICAgaW5wdXRzPyBXaHk/CiMgMi4gV2hhdCBzaW5nbGUgaGFiaXQgd291bGQgaGF2ZSBjYXVnaHQgdGhlIHNoYXBlIGJ1Z3Mgd2hpbGUgd3JpdGluZz8KIyAzLiBJcyBhIHNoYXBlIGFzc2VydCBpbnNpZGUgYSBsaWJyYXJ5IGZ1bmN0aW9uIGEgZ29vZCBpZGVhPyBXaGVyZSB3b3VsZAojICAgIHlvdSBwdXQgaXQ/Cg==",
+   "checks": [
+    {
+     "name": "normalize_rows makes every row sum to 1",
+     "code": "YXNzZXJ0IG5wLmFsbGNsb3NlKG5vcm1hbGl6ZV9yb3dzKG5wLmFycmF5KFtbMS4wLCAzLjBdLCBbMS4wLCAxLjBdXSkpLCBbWzAuMjUsIDAuNzVdLCBbMC41LCAwLjVdXSkK"
+    },
+    {
+     "name": "normalize_rows works when N differs from D",
+     "code": "b3V0ID0gbm9ybWFsaXplX3Jvd3MobnAub25lcygoMiwgNCkpKQphc3NlcnQgb3V0LnNoYXBlID09ICgyLCA0KSBhbmQgbnAuYWxsY2xvc2Uob3V0LCAwLjI1KQo="
+    },
+    {
+     "name": "normalize_rows leaves all-zero rows as zeros",
+     "code": "YXNzZXJ0IG5wLmFsbGNsb3NlKG5vcm1hbGl6ZV9yb3dzKG5wLmFycmF5KFtbMC4wLCAwLjBdLCBbMS4wLCAxLjBdXSkpLCBbWzAuMCwgMC4wXSwgWzAuNSwgMC41XV0pCg=="
+    },
+    {
+     "name": "softmax rows sum to 1",
+     "code": "YXNzZXJ0IG5wLmFsbGNsb3NlKHNvZnRtYXgobnAuYXJyYXkoW1sxLjAsIDIuMCwgMy4wXV0pKS5zdW0oYXhpcz0tMSksIDEuMCkK"
+    },
+    {
+     "name": "softmax survives logits of 1000",
+     "code": "YXNzZXJ0IG5wLmFsbGNsb3NlKHNvZnRtYXgobnAuYXJyYXkoWzEwMDAuMCwgMTAwMC4wXSkpLCBbMC41LCAwLjVdKQo="
+    },
+    {
+     "name": "masked_time_mean averages over the valid steps",
+     "code": "eCA9IG5wLmFycmF5KFtbWzIuMCwgNC4wXSwgWzYuMCwgOC4wXV0sIFtbMS4wLCAxLjBdLCBbNS4wLCA1LjBdXV0pCm1hc2sgPSBucC5hcnJheShbWzEsIDFdLCBbMSwgMF1dKQphc3NlcnQgbnAuYWxsY2xvc2UobWFza2VkX3RpbWVfbWVhbih4LCBtYXNrKSwgW1s0LjAsIDYuMF0sIFsxLjAsIDEuMF1dKQo="
+    },
+    {
+     "name": "masked_time_mean ignores NaN in the padding",
+     "code": "eCA9IG5wLmFycmF5KFtbWzEuMCwgMS4wXSwgW25wLm5hbiwgbnAubmFuXV1dKQphc3NlcnQgbnAuYWxsY2xvc2UobWFza2VkX3RpbWVfbWVhbih4LCBucC5hcnJheShbWzEsIDBdXSkpLCBbWzEuMCwgMS4wXV0pCg=="
+    }
+   ],
+   "against": "numpy/verify/shape-review"
+  }
+ ],
+ "packages": [
+  "numpy"
+ ]
+}

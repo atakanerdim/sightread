@@ -55,7 +55,7 @@ Nothing in sightread is correct because somebody wrote it down.
 
 Explain is the one exception: a model answer is prose, and you are the judge. Even there, every code example inside a model answer is executed before it ships.
 
-The decks themselves are held to the same standard. `tools/verify.py` runs 730 checks: every predict item must accept its expected value and reject a wrong one, every mutant must be caught by a known experiment that stays quiet on the reference, every verify item must have tests that kill each buggy version on their own, and the hidden checks of every write item must pass on the reference and fail on each mutant. The checks run twice on every push, under CPython and under the Pyodide build the browser uses.
+The decks themselves are held to the same standard. `tools/verify.py` runs 924 checks: every predict item must accept its expected value and reject a wrong one, every mutant must be caught by a known experiment that stays quiet on the reference, every verify item must have tests that kill each buggy version on their own, and the hidden checks of every write item must pass on the reference and fail on each mutant. The checks run twice on every push, under CPython and under the Pyodide build the browser uses.
 
 ## What is in the decks
 
@@ -66,6 +66,7 @@ The decks themselves are held to the same standard. `tools/verify.py` runs 730 c
 | Op. 2 | *Idiomatic Python* | 24 | 32 |  | 12 |  | comprehensions, generators, Counter and defaultdict, heapq, bisect and deque, sorting, functools and itertools, closures and decorators, context managers, type hints, unpacking and match |
 | Op. 3 | *Objects and classes* | 16 | 33 | 1 | 12 | 1 | class and instance attributes, special methods, properties, dataclasses, inheritance and abstract classes, a data loader, command-line configuration and logging, a replay buffer, an LRU cache |
 | Op. 4 | *Algorithms and complexity* | 12 | 25 |  | 10 |  | counting steps and growth, hash maps and two pointers, sliding windows, stacks, graph search and topological order, heaps, binary search, dynamic programming, a function to debug |
+| Op. 5 | *NumPy* | 22 | 30 | 1 | 12 | 1 | views and copies, dtypes, indexing, broadcasting, reductions, linear algebra, random generators, vectorization, numerical stability, regression, k-means, PCA and k-NN, softmax and cross-entropy |
 <!-- /decks -->
 
 New exercises come from one deck at a time, the one you pick on the title page. Reviews come from everything you have seen.
@@ -102,7 +103,7 @@ A deck is a folder under `content/`, listed in `content/decks.json`: specificati
 
 ## Where this is going
 
-More decks: NumPy.
+Next: a deck for data work with pandas, which the browser's Python can load too.
 
 ## Credits
 

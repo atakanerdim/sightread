@@ -46,5 +46,20 @@
    "explain": 10,
    "write": 0
   }
+ },
+ {
+  "deck": "numpy",
+  "title": "NumPy",
+  "version": "numpy-ef8c313a4c",
+  "counts": {
+   "predict": 22,
+   "hunt": 30,
+   "verify": 1,
+   "explain": 12,
+   "write": 1
+  },
+  "packages": [
+   "numpy"
+  ]
  }
 ]
