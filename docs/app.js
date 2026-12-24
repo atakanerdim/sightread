@@ -8,11 +8,13 @@ const GAPS = [0, 1, 3, 7, 14, 30];        // box -> days until an item comes bac
 const NEW_PER_DAY = 6;
 const KEY_PROGRESS = "sightread.progress.v1";
 const KEY_DRAFTS = "sightread.drafts.v1";
-const KINDS = ["predict", "hunt", "verify"];
+const KINDS = ["predict", "hunt", "verify", "explain", "write"];
 const SKILL = {
   predict: ["Predict", "Say what a snippet leaves in result, before anything runs."],
   hunt: ["Hunt", "A function breaks its own docstring. Prove it with an experiment."],
   verify: ["Verify", "Write asserts that pass on correct code and fail on every buggy version."],
+  explain: ["Explain", "Answer in your own words, then hold it against a model answer."],
+  write: ["Write", "The small core worth writing from a blank page. Hidden checks judge it."],
 };
 
 const s = { deck: null, items: [], progress: {}, drafts: {}, call: null, engine: { state: "loading", note: "" }, queue: [], at: 0, session: null, view: "home" };
@@ -29,14 +31,14 @@ function el(tag, props = {}, ...kids) {
     else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
     else node.setAttribute(key, value === true ? "" : value);
   }
-  for (const kid of kids.flat()) {
+  for (const kid of kids.flat(Infinity)) {
     if (kid === null || kid === undefined || kid === false) continue;
     node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
   }
   return node;
 }
 
-const put = (node, ...kids) => node.replaceChildren(...kids.flat().filter(Boolean));
+const put = (node, ...kids) => node.replaceChildren(...kids.flat(Infinity).filter(Boolean));
 const show = (...kids) => { document.body.dataset.view = s.view; put($("main"), ...kids); window.scrollTo(0, 0); };
 const decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
 const day = (t = new Date()) => t.toLocaleDateString("sv-SE");
@@ -157,14 +159,16 @@ function needsEngine(button, label) {
 // ------------------------------------------------------------------ queue
 function lessonOrder() {
   const of = (kind) => s.items.filter((i) => i.kind === kind);
-  const [p, h, v] = KINDS.map(of);
+  const [p, h, v, e, w] = KINDS.map(of);
   const order = [];
+  let told = 0;
   for (let i = 0; i < Math.max(p.length, h.length); i++) {
     if (p[i]) order.push(p[i]);
     if (h[i]) order.push(h[i]);
+    if (i % 3 === 2 && e[told]) order.push(e[told++]);
     if (i === 5 && v[0]) order.push(v[0]);
   }
-  return order.concat(v.slice(1));
+  return order.concat(e.slice(told), v.slice(1), w);
 }
 
 function todaysSet() {
@@ -187,14 +191,35 @@ function next() {
   if (s.at >= s.queue.length) return finished();
   const item = s.queue[s.at++];
   s.view = "item";
-  ({ predict: predictView, hunt: huntView, verify: verifyView })[item.kind](item);
+  ({ predict: predictView, hunt: huntView, verify: verifyView, explain: explainView, write: writeView })[item.kind](item);
 }
 
 const heading = (item) => el("div", { class: "row between" },
   el("span", { class: "tempo", text: SKILL[item.kind][0] }),
   s.queue.length > 1 ? el("span", { class: "count", text: `${s.at} of ${s.queue.length}` }) : null);
 
-const codeField = (tag, id, placeholder) => el(tag, { id, type: tag === "input" ? "text" : null, autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder });
+function codeField(tag, id, placeholder) {
+  const field = el(tag, { id, type: tag === "input" ? "text" : null, autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder });
+  if (tag === "textarea") codeKeys(field);
+  return field;
+}
+
+// Tab inserts four spaces; Enter keeps the indentation and adds a level after a colon.
+function codeKeys(field) {
+  field.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key !== "Tab" && e.key !== "Enter") return;
+    const { selectionStart: a, selectionEnd: b, value } = field;
+    let insert = "    ";
+    if (e.key === "Enter") {
+      const line = value.slice(value.lastIndexOf("\n", a - 1) + 1, a);
+      insert = "\n" + line.match(/^[ \t]*/)[0] + (line.trimEnd().endsWith(":") ? "    " : "");
+    } else if (e.shiftKey) return;
+    e.preventDefault();
+    field.setRangeText(insert, a, b, "end");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
 
 function onModEnter(field, button) {
   field.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); button.click(); } });
@@ -369,10 +394,99 @@ function verifyView(item) {
     el("div", { class: "row" }, run, finish), result, reveal);
 }
 
+// ------------------------------------------------------------------ explain
+// A model answer is prose with fenced code: ``` blocks become code, the rest paragraphs.
+function answerView(text) {
+  return el("div", { class: "stack" }, text.split("```").map((part, i) => {
+    if (i % 2) return score(part.replace(/^[a-z]*\n/, "").trimEnd(), { numbered: false });
+    return part.split(/\n\s*\n/).map((para) => para.trim()).filter(Boolean).map((para) => prose(para.replace(/\s*\n\s*/g, " ")));
+  }));
+}
+
+function explainView(item) {
+  const field = el("textarea", { id: "answer", placeholder: "Say it out loud, or write it here." });
+  field.value = s.drafts[item.id] || "";
+  field.addEventListener("input", () => draft(item.id, field.value));
+  const reveal = el("div", { class: "stack" });
+  const showIt = el("button", { class: "btn", type: "button", text: "Show a model answer" });
+  const mark = (ok) => { grade(item, ok, { answer: field.value.trim().slice(0, 1500) }); draft(item.id, ""); next(); };
+  showIt.addEventListener("click", () => {
+    showIt.remove();
+    field.disabled = true;
+    const yes = el("button", { class: "btn", type: "button", text: "I had the key ideas", onclick: () => mark(true) });
+    put(reveal, el("h3", { text: "A model answer" }), answerView(item.answer),
+      el("p", { class: "quiet small", text: "It is not a script to memorise. Check whether your answer carried the same ideas." }),
+      el("div", { class: "row" }, yes, el("button", { class: "link", type: "button", text: "I missed something", onclick: () => mark(false) })));
+    yes.focus();
+  });
+  show(heading(item), el("h2", {}, Array.from(prose(item.question).childNodes)), el("label", { for: "answer" }, "Your answer",
+    el("span", { class: "hint", text: "Nothing checks this but you. Answer first, then look." })), field,
+    el("div", { class: "row" }, showIt), reveal);
+}
+
+// ------------------------------------------------------------------ write
+function writeView(item) {
+  const checks = item.checks.map((c) => [c.name, decode(c.code)]);
+  let runs = 0, over = false, allPassed = false;
+  const field = codeField("textarea", "solution", "");
+  field.style.minHeight = "20rem";
+  field.value = s.drafts[item.id] || item.starter;
+  field.addEventListener("input", () => draft(item.id, field.value));
+  const run = el("button", { class: "btn", type: "button" });
+  needsEngine(run, "Run the checks");
+  onModEnter(field, run);
+  const finish = el("button", { class: "link", type: "button", text: "Finish and show one solution" });
+  const restart = el("button", { class: "link", type: "button", text: "Start over", onclick: () => { field.value = item.starter; draft(item.id, item.starter); } });
+  const result = el("div", { class: "stack", "aria-live": "polite" });
+  const reveal = el("div", { class: "stack" });
+
+  run.addEventListener("click", async () => {
+    if (!s.call || over || !field.value.trim()) return;
+    run.disabled = true;
+    await pause(20);
+    const r = s.call("write", { solution: field.value, checks, prelude: item.prelude });
+    runs += 1;
+    run.disabled = false;
+    let out;
+    if (r.status === "ok") {
+      allPassed = r.passed === r.total;
+      out = verdict(allPassed ? "good" : "plain", `${r.passed} of ${r.total} checks pass.`,
+        el("div", { class: "checks" }, r.results.map((c) => el("div", { class: c.passed ? "pass" : "fail" },
+          el("span", { text: (c.passed ? "pass  " : "fail  ") + c.name }),
+          c.passed || !c.error || c.error === "AssertionError" && !c.message ? null : el("span", { class: "why", text: `${c.error}${c.message ? ": " + c.message : ""}` })))));
+    } else if (r.status === "syntax") {
+      out = el("p", { class: "quiet", text: `Syntax error: ${r.message}` });
+    } else if (r.status === "crashed") {
+      out = verdict("bad", "Your module fails while loading.", el("pre", { class: "out", text: `${r.error}${r.message ? ": " + r.message : ""}` }));
+    } else {
+      out = el("p", { class: "quiet", text: `Engine error: ${r.message || r.status}` });
+    }
+    put(result, el("span", { class: "count", text: `Run ${runs}` }), out);
+  });
+
+  finish.addEventListener("click", () => {
+    if (over) return;
+    over = true;
+    grade(item, allPassed, { runs });
+    run.remove();
+    finish.remove();
+    restart.remove();
+    field.disabled = true;
+    put(reveal, el("h3", { text: "One way to write it" }), score(decode(item.reference).trimEnd()),
+      el("div", { class: "row" }, el("button", { class: "btn", type: "button", text: "Next", onclick: next })));
+  });
+
+  show(heading(item), el("h2", { text: item.title }), el("p", { text: item.instructions }),
+    item.spec ? el("pre", { class: "out", text: item.spec }) : null,
+    el("label", { for: "solution" }, "Your code", el("span", { class: "hint", text: "It is kept in this browser as you type." })), field,
+    el("div", { class: "row" }, run, finish, restart), result, reveal);
+}
+
 // ------------------------------------------------------------------ home
 function itemName(item) {
   if (item.kind === "predict") return item.topic;
   if (item.kind === "hunt") return `${item.function} (${item.exercise.toLowerCase()})`;
+  if (item.kind === "explain") return item.question.replace(/`/g, "");
   return item.title;
 }
 

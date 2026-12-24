@@ -1,11 +1,13 @@
 {
  "deck": "core",
  "title": "Python core",
- "version": "core-4b3fff4710",
+ "version": "core-8c8422d8c6",
  "counts": {
   "predict": 22,
   "hunt": 22,
-  "verify": 2
+  "verify": 2,
+  "explain": 14,
+  "write": 2
  },
  "items": [
   {
@@ -1044,6 +1046,204 @@
      }
     ]
    }
+  },
+  {
+   "id": "core/explain/lists-vs-tuples",
+   "kind": "explain",
+   "question": "Lists vs. tuples: what is the difference and when do you use each?",
+   "answer": "Both are ordered sequences. A list is mutable: you can append, remove, or change elements in place. A tuple is immutable, so it is hashable when its elements are hashable, which means it can be a dictionary key or a set element. I use a list for a collection of similar items that grows or changes, and a tuple for a fixed record whose positions have a meaning, like `(height, width)` or a function returning several values."
+  },
+  {
+   "id": "core/explain/assignment-and-copies",
+   "kind": "explain",
+   "question": "What happens when you write `b = a` for a list? How do you really copy it?",
+   "answer": "Assignment never copies in Python; it binds a second name to the same object. After `b = a`, mutating `b` also changes what `a` shows. `a.copy()`, `list(a)` or `a[:]` make a shallow copy: a new outer list whose elements are the same objects. If the elements are mutable, like inner lists, they are still shared. `copy.deepcopy` copies recursively, at a higher cost.\n\n```python\n>>> a = [[1, 2], [3]]\n>>> b = a.copy()\n>>> b[0].append(99)\n>>> a\n[[1, 2, 99], [3]]\n```"
+  },
+  {
+   "id": "core/explain/is-vs-equals",
+   "kind": "explain",
+   "question": "What is the difference between `is` and `==`?",
+   "answer": "`==` compares values by calling `__eq__`. `is` compares identity: whether both names refer to the very same object. Use `is` only for singletons such as `None` (`if x is None`), and `==` for everything else. Two equal lists are usually different objects, so `[] == []` is True but two separately created lists are not `is`-identical."
+  },
+  {
+   "id": "core/explain/mutable-default",
+   "kind": "explain",
+   "question": "Explain the mutable default argument problem.",
+   "answer": "Default values are evaluated once, when the `def` statement runs, not on every call. So a default like `acc=[]` is a single list shared by all calls that do not pass `acc`, and it keeps growing. The standard fix is `acc=None` plus `if acc is None: acc = []` inside the function.\n\n```python\n>>> def add(x, acc=[]):\n...     acc.append(x)\n...     return acc\n>>> add(1), add(2)\n([1, 2], [1, 2])\n```"
+  },
+  {
+   "id": "core/explain/unhashable-keys",
+   "kind": "explain",
+   "question": "Why can't a list be a dictionary key?",
+   "answer": "Dictionary and set lookups use the hash of the key to find a bucket. If a key could change after insertion, its hash would change and the entry could no longer be found. So only hashable objects, whose hash never changes during their lifetime, can be keys. Lists are mutable and therefore unhashable; tuples of hashable items, strings, numbers and frozensets are fine."
+  },
+  {
+   "id": "core/explain/membership-cost",
+   "kind": "explain",
+   "question": "What is the time complexity of `x in my_list` versus `x in my_set`?",
+   "answer": "For a list it is O(n): Python scans the elements one by one. For a set or a dict key it is O(1) on average, because it jumps straight to the hash bucket. In the worst case, when many keys collide, a hash lookup degrades to O(n), but that is rare in practice. So for repeated membership tests I convert the list to a set first."
+  },
+  {
+   "id": "core/explain/dunder-main",
+   "kind": "explain",
+   "question": "What does `if __name__ == \"__main__\":` do?",
+   "answer": "Every module has a `__name__` variable. When a file is run directly, its `__name__` is `\"__main__\"`; when it is imported, `__name__` is the module's name. The guard lets a file be both an importable module and a runnable script: code under the guard, like parsing command-line arguments, runs only when the file is executed directly, not when tests or other modules import it."
+  },
+  {
+   "id": "core/explain/args-kwargs",
+   "kind": "explain",
+   "question": "`*args` and `**kwargs`: what are they, and what is a keyword-only argument?",
+   "answer": "`*args` collects extra positional arguments into a tuple, and `**kwargs` collects extra keyword arguments into a dict. Any parameter that comes after `*args`, or after a bare `*`, is keyword-only: it can only be passed by name. That is useful for options like `precision=2` or `strict=True`, because the call site becomes self-documenting and the order cannot be confused."
+  },
+  {
+   "id": "core/explain/try-except-else-finally",
+   "kind": "explain",
+   "question": "Explain `try`, `except`, `else` and `finally`.",
+   "answer": "The `try` block holds code that may fail. An `except` block runs if a matching exception is raised. `else` runs only if no exception happened, which keeps the `try` block small, so I do not accidentally catch errors from unrelated code. `finally` always runs, with or without an exception and even after a `return`, so it is used for cleanup, although a `with` statement is usually the cleaner way to do cleanup."
+  },
+  {
+   "id": "core/explain/custom-exceptions",
+   "kind": "explain",
+   "question": "Why define your own exception class?",
+   "answer": "A custom exception, like `ConfigError(ValueError)`, lets callers catch exactly the errors of my component and nothing else, and its name documents what went wrong. Subclassing an appropriate built-in, here `ValueError`, keeps it compatible with code that already catches the broader type. When I translate a low-level error, I use `raise NewError(...) from err`, so the original cause stays in the traceback."
+  },
+  {
+   "id": "core/explain/with-statement",
+   "kind": "explain",
+   "question": "What does the `with` statement guarantee?",
+   "answer": "`with` uses a context manager: it calls `__enter__` at the start and guarantees that `__exit__` is called at the end of the block, even if an exception is raised inside it. For files, that means the file is always closed. The same pattern is used for locks, database transactions and, in PyTorch, `torch.no_grad()`."
+  },
+  {
+   "id": "core/explain/float-comparison",
+   "kind": "explain",
+   "question": "Why is `0.1 + 0.2 != 0.3`, and how do you compare floats?",
+   "answer": "Floats are stored in binary, and 0.1 has no exact binary representation, just as 1/3 has no exact decimal one. The small representation errors add up, so the sum is 0.30000000000000004. I compare floats with a tolerance: `math.isclose` in code, `pytest.approx` in tests, `np.allclose` for arrays. For money I would use integers (cents) or the `decimal` module.\n\n```python\n>>> 0.1 + 0.2\n0.30000000000000004\n>>> import math\n>>> math.isclose(0.1 + 0.2, 0.3)\nTrue\n```"
+  },
+  {
+   "id": "core/explain/floor-division-and-modulo",
+   "kind": "explain",
+   "question": "What do `7 // -2` and `-7 % 3` return, and why?",
+   "answer": "`7 // -2` is `-4`, because floor division rounds toward minus infinity, not toward zero. `-7 % 3` is `2`, because the result of `%` always has the sign of the divisor, which keeps the identity `a == (a // b) * b + a % b` true. This differs from C and from MATLAB's `rem`, but it matches MATLAB's `mod`."
+  },
+  {
+   "id": "core/explain/reproducible-randomness",
+   "kind": "explain",
+   "question": "How do you make a random experiment reproducible?",
+   "answer": "I seed every source of randomness and avoid hidden global state. Inside a function I prefer a private generator, `random.Random(seed)` or `np.random.default_rng(seed)`, and pass it around, rather than calling `random.seed`, which resets the generator that the whole program shares. In a deep learning project I also seed PyTorch and data-loader workers, and I record the seed together with the results."
+  },
+  {
+   "id": "core/write/wordstats",
+   "kind": "write",
+   "title": "Write wordstats from its specification",
+   "instructions": "Write compute_stats and main so that they meet the specification. The checks stay hidden; you see their names and which ones fail. If you need a file, use a relative path.",
+   "spec": "Specification\n-------------\n1. compute_stats(text: str, top: int = 3) -> dict\n   Words are found by splitting text on whitespace; each word is lowercased\n   and punctuation (string.punctuation) is stripped from both ends; words\n   that become empty are dropped. Return a dict with exactly these keys:\n     \"lines\":  number of lines (use str.splitlines; \"\" has 0 lines)\n     \"words\":  number of words\n     \"unique\": number of distinct words\n     \"top\":    list of (word, count) tuples for the `top` most frequent\n               words, highest count first, ties broken alphabetically.\n               If there are fewer distinct words than `top`, return them all.\n\n   compute_stats(\"The cat. The hat!\nA cat\") == {\n       \"lines\": 2, \"words\": 6, \"unique\": 4,\n       \"top\": [(\"cat\", 2), (\"the\", 2), (\"a\", 1)],\n   }\n\n2. main(argv: list[str]) -> int\n   argv is the list of command-line arguments WITHOUT the program name,\n   i.e. sys.argv[1:]. Accepted forms:   PATH     or     PATH N\n   (N = how many top words; default 3). Read the file as UTF-8 and print:\n       lines: 2\n       words: 6\n       unique: 4\n       top: cat=2, the=2, a=1\n   If there are no words, the last line is:   top: (none)\n   Return 0 on success. On errors print ONE line to stderr and return:\n     - wrong number of arguments  -> \"usage: wordstats PATH [N]\", return 2\n     - N is not a positive integer -> \"error: N must be a positive integer\", return 2\n     - the file does not exist     -> \"error: file not found: PATH\", return 1",
+   "starter": "import string\nimport sys\nfrom pathlib import Path\n\n\ndef compute_stats(text: str, top: int = 3) -> dict:\n    raise NotImplementedError\n\n\ndef main(argv: list[str]) -> int:\n    raise NotImplementedError\n\n\nif __name__ == \"__main__\":\n    sys.exit(main(sys.argv[1:]))\n",
+   "prelude": "import contextlib\nimport io\nfrom pathlib import Path\n\n\ndef run_main(argv):\n    out, err = io.StringIO(), io.StringIO()\n    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):\n        code = main(argv)\n    return code, out.getvalue(), err.getvalue()\n",
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiBhIGNvbW1hbmQtbGluZSB3b3JkIHN0YXRpc3RpY3MgdG9vbC4iIiIKCmltcG9ydCBzdHJpbmcKaW1wb3J0IHN5cwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCgpkZWYgbm9ybWFsaXplX3dvcmRzKHRleHQ6IHN0cikgLT4gbGlzdFtzdHJdOgogICAgd29yZHMgPSBbXQogICAgZm9yIHJhdyBpbiB0ZXh0LnNwbGl0KCk6CiAgICAgICAgd29yZCA9IHJhdy5sb3dlcigpLnN0cmlwKHN0cmluZy5wdW5jdHVhdGlvbikKICAgICAgICBpZiB3b3JkOgogICAgICAgICAgICB3b3Jkcy5hcHBlbmQod29yZCkKICAgIHJldHVybiB3b3JkcwoKCmRlZiBjb21wdXRlX3N0YXRzKHRleHQ6IHN0ciwgdG9wOiBpbnQgPSAzKSAtPiBkaWN0OgogICAgd29yZHMgPSBub3JtYWxpemVfd29yZHModGV4dCkKICAgIGNvdW50czogZGljdFtzdHIsIGludF0gPSB7fQogICAgZm9yIHcgaW4gd29yZHM6CiAgICAgICAgY291bnRzW3ddID0gY291bnRzLmdldCh3LCAwKSArIDEKICAgIHJhbmtlZCA9IHNvcnRlZChjb3VudHMuaXRlbXMoKSwga2V5PWxhbWJkYSBrdjogKC1rdlsxXSwga3ZbMF0pKQogICAgcmV0dXJuIHsKICAgICAgICAibGluZXMiOiBsZW4odGV4dC5zcGxpdGxpbmVzKCkpLAogICAgICAgICJ3b3JkcyI6IGxlbih3b3JkcyksCiAgICAgICAgInVuaXF1ZSI6IGxlbihjb3VudHMpLAogICAgICAgICJ0b3AiOiByYW5rZWRbOnRvcF0sCiAgICB9CgoKZGVmIG1haW4oYXJndjogbGlzdFtzdHJdKSAtPiBpbnQ6CiAgICBpZiBsZW4oYXJndikgbm90IGluICgxLCAyKToKICAgICAgICBwcmludCgidXNhZ2U6IHdvcmRzdGF0cyBQQVRIIFtOXSIsIGZpbGU9c3lzLnN0ZGVycikKICAgICAgICByZXR1cm4gMgogICAgdG9wID0gMwogICAgaWYgbGVuKGFyZ3YpID09IDI6CiAgICAgICAgdHJ5OgogICAgICAgICAgICB0b3AgPSBpbnQoYXJndlsxXSkKICAgICAgICBleGNlcHQgVmFsdWVFcnJvcjoKICAgICAgICAgICAgdG9wID0gMAogICAgICAgIGlmIHRvcCA8PSAwOgogICAgICAgICAgICBwcmludCgiZXJyb3I6IE4gbXVzdCBiZSBhIHBvc2l0aXZlIGludGVnZXIiLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgICAgIHJldHVybiAyCiAgICBwYXRoID0gUGF0aChhcmd2WzBdKQogICAgdHJ5OgogICAgICAgIHRleHQgPSBwYXRoLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiKQogICAgZXhjZXB0IEZpbGVOb3RGb3VuZEVycm9yOgogICAgICAgIHByaW50KGYiZXJyb3I6IGZpbGUgbm90IGZvdW5kOiB7YXJndlswXX0iLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgcmV0dXJuIDEKICAgIHN0YXRzID0gY29tcHV0ZV9zdGF0cyh0ZXh0LCB0b3ApCiAgICBwcmludChmImxpbmVzOiB7c3RhdHNbJ2xpbmVzJ119IikKICAgIHByaW50KGYid29yZHM6IHtzdGF0c1snd29yZHMnXX0iKQogICAgcHJpbnQoZiJ1bmlxdWU6IHtzdGF0c1sndW5pcXVlJ119IikKICAgIGlmIHN0YXRzWyJ0b3AiXToKICAgICAgICBwcmludCgidG9wOiAiICsgIiwgIi5qb2luKGYie3d9PXtjfSIgZm9yIHcsIGMgaW4gc3RhdHNbInRvcCJdKSkKICAgIGVsc2U6CiAgICAgICAgcHJpbnQoInRvcDogKG5vbmUpIikKICAgIHJldHVybiAwCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIHN5cy5leGl0KG1haW4oc3lzLmFyZ3ZbMTpdKSkK",
+   "checks": [
+    {
+     "name": "the example from the specification",
+     "code": "YXNzZXJ0IGNvbXB1dGVfc3RhdHMoIlRoZSBjYXQuIFRoZSBoYXQhXG5BIGNhdCIpID09IHsKICAgICJsaW5lcyI6IDIsICJ3b3JkcyI6IDYsICJ1bmlxdWUiOiA0LCAidG9wIjogWygiY2F0IiwgMiksICgidGhlIiwgMiksICgiYSIsIDEpXX0K"
+    },
+    {
+     "name": "words are lowercased",
+     "code": "YXNzZXJ0IGNvbXB1dGVfc3RhdHMoIlRlYSB0ZWEgVEVBIilbInRvcCJdID09IFsoInRlYSIsIDMpXQo="
+    },
+    {
+     "name": "punctuation is stripped from the ends, not from the middle",
+     "code": "c3RhdHMgPSBjb21wdXRlX3N0YXRzKCIoaGVsbG8pIGRvbid0IC0tLSBzdG9wISIsIHRvcD01KQphc3NlcnQgc3RhdHNbIndvcmRzIl0gPT0gMyBhbmQgc3RhdHNbInVuaXF1ZSJdID09IDMKYXNzZXJ0ICgiZG9uJ3QiLCAxKSBpbiBzdGF0c1sidG9wIl0gYW5kICgiaGVsbG8iLCAxKSBpbiBzdGF0c1sidG9wIl0K"
+    },
+    {
+     "name": "ties are broken alphabetically",
+     "code": "YXNzZXJ0IGNvbXB1dGVfc3RhdHMoImIgYSBjIGEgYiBjIilbInRvcCJdID09IFsoImEiLCAyKSwgKCJiIiwgMiksICgiYyIsIDIpXQo="
+    },
+    {
+     "name": "top limits the list, and never pads it",
+     "code": "YXNzZXJ0IGNvbXB1dGVfc3RhdHMoImEgYSBiIGMiLCB0b3A9MSlbInRvcCJdID09IFsoImEiLCAyKV0KYXNzZXJ0IGxlbihjb21wdXRlX3N0YXRzKCJhIGIiLCB0b3A9NSlbInRvcCJdKSA9PSAyCg=="
+    },
+    {
+     "name": "lines are counted the way str.splitlines counts them",
+     "code": "YXNzZXJ0IGNvbXB1dGVfc3RhdHMoIiIpWyJsaW5lcyJdID09IDAKYXNzZXJ0IGNvbXB1dGVfc3RhdHMoImFcbiIpWyJsaW5lcyJdID09IDEKYXNzZXJ0IGNvbXB1dGVfc3RhdHMoImFcbmIiKVsibGluZXMiXSA9PSAyCg=="
+    },
+    {
+     "name": "an empty text",
+     "code": "YXNzZXJ0IGNvbXB1dGVfc3RhdHMoIiIpID09IHsibGluZXMiOiAwLCAid29yZHMiOiAwLCAidW5pcXVlIjogMCwgInRvcCI6IFtdfQo="
+    },
+    {
+     "name": "main prints the four lines and returns 0",
+     "code": "UGF0aCgibm90ZXMudHh0Iikud3JpdGVfdGV4dCgiVGhlIGNhdC4gVGhlIGhhdCFcbkEgY2F0IiwgZW5jb2Rpbmc9InV0Zi04IikKY29kZSwgb3V0LCBlcnIgPSBydW5fbWFpbihbIm5vdGVzLnR4dCJdKQphc3NlcnQgY29kZSA9PSAwCmFzc2VydCBvdXQuc3BsaXRsaW5lcygpID09IFsibGluZXM6IDIiLCAid29yZHM6IDYiLCAidW5pcXVlOiA0IiwgInRvcDogY2F0PTIsIHRoZT0yLCBhPTEiXQo="
+    },
+    {
+     "name": "main takes N",
+     "code": "UGF0aCgiZi50eHQiKS53cml0ZV90ZXh0KCJ4IHkgeSB6IiwgZW5jb2Rpbmc9InV0Zi04IikKY29kZSwgb3V0LCBlcnIgPSBydW5fbWFpbihbImYudHh0IiwgIjEiXSkKYXNzZXJ0IGNvZGUgPT0gMCBhbmQgb3V0LnNwbGl0bGluZXMoKVstMV0gPT0gInRvcDogeT0yIgo="
+    },
+    {
+     "name": "a file with no words prints top: (none)",
+     "code": "UGF0aCgiZW1wdHkudHh0Iikud3JpdGVfdGV4dCgiIiwgZW5jb2Rpbmc9InV0Zi04IikKY29kZSwgb3V0LCBlcnIgPSBydW5fbWFpbihbImVtcHR5LnR4dCJdKQphc3NlcnQgY29kZSA9PSAwIGFuZCBvdXQuc3BsaXRsaW5lcygpWy0xXSA9PSAidG9wOiAobm9uZSkiCg=="
+    },
+    {
+     "name": "the file is read as UTF-8",
+     "code": "UGF0aCgidHIudHh0Iikud3JpdGVfdGV4dCgiw6dheSDFn2VrZXIgw6dheSIsIGVuY29kaW5nPSJ1dGYtOCIpCmNvZGUsIG91dCwgZXJyID0gcnVuX21haW4oWyJ0ci50eHQiXSkKYXNzZXJ0IG91dC5zcGxpdGxpbmVzKClbLTFdID09ICJ0b3A6IMOnYXk9MiwgxZ9la2VyPTEiCg=="
+    },
+    {
+     "name": "wrong number of arguments",
+     "code": "Zm9yIGFyZ3YgaW4gKFtdLCBbImEiLCAiMSIsICIyIl0pOgogICAgY29kZSwgb3V0LCBlcnIgPSBydW5fbWFpbihhcmd2KQogICAgYXNzZXJ0IGNvZGUgPT0gMiBhbmQgZXJyLnN0cmlwKCkgPT0gInVzYWdlOiB3b3Jkc3RhdHMgUEFUSCBbTl0iIGFuZCBvdXQgPT0gIiIK"
+    },
+    {
+     "name": "N must be a positive integer",
+     "code": "UGF0aCgiZi50eHQiKS53cml0ZV90ZXh0KCJ4IiwgZW5jb2Rpbmc9InV0Zi04IikKZm9yIG4gaW4gKCIwIiwgIi0xIiwgImFiYyIsICIxLjUiKToKICAgIGNvZGUsIG91dCwgZXJyID0gcnVuX21haW4oWyJmLnR4dCIsIG5dKQogICAgYXNzZXJ0IGNvZGUgPT0gMiBhbmQgZXJyLnN0cmlwKCkgPT0gImVycm9yOiBOIG11c3QgYmUgYSBwb3NpdGl2ZSBpbnRlZ2VyIgo="
+    },
+    {
+     "name": "a missing file",
+     "code": "Y29kZSwgb3V0LCBlcnIgPSBydW5fbWFpbihbIm1pc3NpbmcudHh0Il0pCmFzc2VydCBjb2RlID09IDEgYW5kIGVyci5zdHJpcCgpID09ICJlcnJvcjogZmlsZSBub3QgZm91bmQ6IG1pc3NpbmcudHh0Igo="
+    },
+    {
+     "name": "importing the file prints nothing",
+     "code": "YXNzZXJ0IElNUE9SVF9PVVRQVVQgPT0gIiIK"
+    }
+   ],
+   "against": "core/verify/wordstats"
+  },
+  {
+   "id": "core/write/ai-review-repair",
+   "kind": "write",
+   "title": "Repair the three helpers",
+   "instructions": "These are the three helpers an assistant wrote. Each has one bug. Fix the code until every check passes; the docstrings are the specification.",
+   "spec": "",
+   "starter": "def dedupe(items, seen=[]):\n    \"\"\"Return a new list with duplicates removed, keeping the first\n    occurrence of every item in its original order.\n\n    dedupe([3, 1, 3, 2, 1]) == [3, 1, 2]\n    Each call is independent of earlier calls.\n    \"\"\"\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.append(item)\n            result.append(item)\n    return result\n\n\ndef window_sums(values, window):\n    \"\"\"Return the sum of every run of `window` consecutive values.\n\n    window_sums([1, 2, 3, 4], 2) == [3, 5, 7]\n    window_sums([1, 2, 3], 3) == [6]\n    If window > len(values), return [].\n    \"\"\"\n    sums = []\n    for i in range(len(values) - window):\n        sums.append(sum(values[i:i + window]))\n    return sums\n\n\ndef scale_rows(rows, factor):\n    \"\"\"Return a NEW list of rows in which every number is multiplied by factor.\n\n    scale_rows([[1, 2], [3]], 10) == [[10, 20], [30]]\n    The input `rows` must not change.\n    \"\"\"\n    result = rows.copy()\n    for row in result:\n        for j in range(len(row)):\n            row[j] = row[j] * factor\n    return result\n",
+   "prelude": "",
+   "reference": "IiIiUmVmZXJlbmNlIHNvbHV0aW9uOiByZXZpZXcgY29kZSB3cml0dGVuIGJ5IGFuIGFpIGFzc2lzdGFudC4iIiIKCgpkZWYgZGVkdXBlKGl0ZW1zKToKICAgICMgQnVnIDE6IG11dGFibGUgZGVmYXVsdCBhcmd1bWVudC4gVGhlIGxpc3Qgd2FzIGNyZWF0ZWQgb25jZSwgYXQgZGVmIHRpbWUsCiAgICAjIGFuZCBzaGFyZWQgYnkgZXZlcnkgY2FsbC4gRml4OiBubyBzaGFyZWQgc3RhdGUgYXQgYWxsOyBhIGxvY2FsIHNldCBhbHNvCiAgICAjIG1ha2VzIG1lbWJlcnNoaXAgY2hlY2tzIE8oMSksIHNvIHRoZSB3aG9sZSBmdW5jdGlvbiBpcyBPKG4pLgogICAgc2Vlbl9zZXQgPSBzZXQoKQogICAgcmVzdWx0ID0gW10KICAgIGZvciBpdGVtIGluIGl0ZW1zOgogICAgICAgIGlmIGl0ZW0gbm90IGluIHNlZW5fc2V0OgogICAgICAgICAgICBzZWVuX3NldC5hZGQoaXRlbSkKICAgICAgICAgICAgcmVzdWx0LmFwcGVuZChpdGVtKQogICAgcmV0dXJuIHJlc3VsdAoKCmRlZiB3aW5kb3dfc3Vtcyh2YWx1ZXMsIHdpbmRvdyk6CiAgICAjIEJ1ZyAyOiBvZmYtYnktb25lLiBUaGVyZSBhcmUgbGVuKHZhbHVlcykgLSB3aW5kb3cgKyAxIHdpbmRvd3MuCiAgICBpZiB3aW5kb3cgPiBsZW4odmFsdWVzKToKICAgICAgICByZXR1cm4gW10KICAgIHN1bXMgPSBbXQogICAgZm9yIGkgaW4gcmFuZ2UobGVuKHZhbHVlcykgLSB3aW5kb3cgKyAxKToKICAgICAgICBzdW1zLmFwcGVuZChzdW0odmFsdWVzW2k6aSArIHdpbmRvd10pKQogICAgcmV0dXJuIHN1bXMKCgpkZWYgc2NhbGVfcm93cyhyb3dzLCBmYWN0b3IpOgogICAgIyBCdWcgMzogcm93cy5jb3B5KCkgaXMgYSBzaGFsbG93IGNvcHk7IHRoZSBpbm5lciBsaXN0cyB3ZXJlIHNoYXJlZCwgc28KICAgICMgdGhlIGlucHV0IHdhcyBtb2RpZmllZC4gRml4OiBidWlsZCBuZXcgaW5uZXIgbGlzdHMuCiAgICByZXN1bHQgPSBbXQogICAgZm9yIHJvdyBpbiByb3dzOgogICAgICAgIG5ld19yb3cgPSBbXQogICAgICAgIGZvciB4IGluIHJvdzoKICAgICAgICAgICAgbmV3X3Jvdy5hcHBlbmQoeCAqIGZhY3RvcikKICAgICAgICByZXN1bHQuYXBwZW5kKG5ld19yb3cpCiAgICByZXR1cm4gcmVzdWx0Cg==",
+   "checks": [
+    {
+     "name": "dedupe keeps first occurrences, in order",
+     "code": "YXNzZXJ0IGRlZHVwZShbMywgMSwgMywgMiwgMV0pID09IFszLCAxLCAyXQo="
+    },
+    {
+     "name": "every dedupe call is independent",
+     "code": "ZGVkdXBlKFszLCAxXSkKYXNzZXJ0IGRlZHVwZShbMywgMV0pID09IFszLCAxXQo="
+    },
+    {
+     "name": "dedupe leaves its input alone",
+     "code": "aXRlbXMgPSBbMSwgMV0KYXNzZXJ0IGRlZHVwZShpdGVtcykgPT0gWzFdIGFuZCBpdGVtcyA9PSBbMSwgMV0K"
+    },
+    {
+     "name": "window_sums covers every window",
+     "code": "YXNzZXJ0IHdpbmRvd19zdW1zKFsxLCAyLCAzLCA0XSwgMikgPT0gWzMsIDUsIDddCmFzc2VydCB3aW5kb3dfc3VtcyhbMSwgMiwgM10sIDMpID09IFs2XQo="
+    },
+    {
+     "name": "a window longer than the list gives []",
+     "code": "YXNzZXJ0IHdpbmRvd19zdW1zKFsxLCAyXSwgMykgPT0gW10K"
+    },
+    {
+     "name": "scale_rows multiplies every number",
+     "code": "YXNzZXJ0IHNjYWxlX3Jvd3MoW1sxLCAyXSwgWzNdXSwgMTApID09IFtbMTAsIDIwXSwgWzMwXV0K"
+    },
+    {
+     "name": "scale_rows leaves its input unchanged",
+     "code": "cm93cyA9IFtbMSwgMl0sIFszXV0Kc2NhbGVfcm93cyhyb3dzLCAxMCkKYXNzZXJ0IHJvd3MgPT0gW1sxLCAyXSwgWzNdXQo="
+    }
+   ],
+   "against": "core/verify/ai-review"
   }
  ]
 }

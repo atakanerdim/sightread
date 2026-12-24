@@ -385,3 +385,210 @@ VERIFY = [
      ),
      "kills": {"case-sensitive": "assert compute_stats(\"The the\")[\"unique\"] == 1\n", "no-tiebreak": "assert compute_stats(\"b a\")[\"top\"] == [(\"a\", 1), (\"b\", 1)]\n", "split-newline": "assert compute_stats(\"\")[\"lines\"] == 0\n", "missing-file-ok": "assert main([\"yok.txt\"]) == 1\n", "zero-n-allowed": "assert main([\"yok.txt\", \"0\"]) == 2\n"}},
 ]
+
+# Explain: the reader answers in their own words, then sees a model answer and marks themselves.
+# A fenced block that starts with >>> is run as a doctest by the verifier.
+EXPLAIN = [
+    {"id": "lists-vs-tuples", "question": "Lists vs. tuples: what is the difference and when do you use each?",
+     "answer": (
+         "Both are ordered sequences. A list is mutable: you can append, remove, or change elements in place. A tuple is immutable, so it is hashable when its elements are hashable, which means it can be a dictionary key or a set element. I use a list for a collection of similar items that grows or changes, and a tuple for a fixed record whose positions have a meaning, like `(height, width)` or a function returning several values.\n"
+     )},
+    {"id": "assignment-and-copies", "question": "What happens when you write `b = a` for a list? How do you really copy it?",
+     "answer": (
+         "Assignment never copies in Python; it binds a second name to the same object. After `b = a`, mutating `b` also changes what `a` shows. `a.copy()`, `list(a)` or `a[:]` make a shallow copy: a new outer list whose elements are the same objects. If the elements are mutable, like inner lists, they are still shared. `copy.deepcopy` copies recursively, at a higher cost.\n"
+         "\n"
+         "```python\n"
+         ">>> a = [[1, 2], [3]]\n"
+         ">>> b = a.copy()\n"
+         ">>> b[0].append(99)\n"
+         ">>> a\n"
+         "[[1, 2, 99], [3]]\n"
+         "```\n"
+     )},
+    {"id": "is-vs-equals", "question": "What is the difference between `is` and `==`?",
+     "answer": (
+         "`==` compares values by calling `__eq__`. `is` compares identity: whether both names refer to the very same object. Use `is` only for singletons such as `None` (`if x is None`), and `==` for everything else. Two equal lists are usually different objects, so `[] == []` is True but two separately created lists are not `is`-identical.\n"
+     )},
+    {"id": "mutable-default", "question": "Explain the mutable default argument problem.",
+     "answer": (
+         "Default values are evaluated once, when the `def` statement runs, not on every call. So a default like `acc=[]` is a single list shared by all calls that do not pass `acc`, and it keeps growing. The standard fix is `acc=None` plus `if acc is None: acc = []` inside the function.\n"
+         "\n"
+         "```python\n"
+         ">>> def add(x, acc=[]):\n"
+         "...     acc.append(x)\n"
+         "...     return acc\n"
+         ">>> add(1), add(2)\n"
+         "([1, 2], [1, 2])\n"
+         "```\n"
+     )},
+    {"id": "unhashable-keys", "question": "Why can't a list be a dictionary key?",
+     "answer": (
+         "Dictionary and set lookups use the hash of the key to find a bucket. If a key could change after insertion, its hash would change and the entry could no longer be found. So only hashable objects, whose hash never changes during their lifetime, can be keys. Lists are mutable and therefore unhashable; tuples of hashable items, strings, numbers and frozensets are fine.\n"
+     )},
+    {"id": "membership-cost", "question": "What is the time complexity of `x in my_list` versus `x in my_set`?",
+     "answer": (
+         "For a list it is O(n): Python scans the elements one by one. For a set or a dict key it is O(1) on average, because it jumps straight to the hash bucket. In the worst case, when many keys collide, a hash lookup degrades to O(n), but that is rare in practice. So for repeated membership tests I convert the list to a set first.\n"
+     )},
+    {"id": "dunder-main", "question": "What does `if __name__ == \"__main__\":` do?",
+     "answer": (
+         "Every module has a `__name__` variable. When a file is run directly, its `__name__` is `\"__main__\"`; when it is imported, `__name__` is the module's name. The guard lets a file be both an importable module and a runnable script: code under the guard, like parsing command-line arguments, runs only when the file is executed directly, not when tests or other modules import it.\n"
+     )},
+    {"id": "args-kwargs", "question": "`*args` and `**kwargs`: what are they, and what is a keyword-only argument?",
+     "answer": (
+         "`*args` collects extra positional arguments into a tuple, and `**kwargs` collects extra keyword arguments into a dict. Any parameter that comes after `*args`, or after a bare `*`, is keyword-only: it can only be passed by name. That is useful for options like `precision=2` or `strict=True`, because the call site becomes self-documenting and the order cannot be confused.\n"
+     )},
+    {"id": "try-except-else-finally", "question": "Explain `try`, `except`, `else` and `finally`.",
+     "answer": (
+         "The `try` block holds code that may fail. An `except` block runs if a matching exception is raised. `else` runs only if no exception happened, which keeps the `try` block small, so I do not accidentally catch errors from unrelated code. `finally` always runs, with or without an exception and even after a `return`, so it is used for cleanup, although a `with` statement is usually the cleaner way to do cleanup.\n"
+     )},
+    {"id": "custom-exceptions", "question": "Why define your own exception class?",
+     "answer": (
+         "A custom exception, like `ConfigError(ValueError)`, lets callers catch exactly the errors of my component and nothing else, and its name documents what went wrong. Subclassing an appropriate built-in, here `ValueError`, keeps it compatible with code that already catches the broader type. When I translate a low-level error, I use `raise NewError(...) from err`, so the original cause stays in the traceback.\n"
+     )},
+    {"id": "with-statement", "question": "What does the `with` statement guarantee?",
+     "answer": (
+         "`with` uses a context manager: it calls `__enter__` at the start and guarantees that `__exit__` is called at the end of the block, even if an exception is raised inside it. For files, that means the file is always closed. The same pattern is used for locks, database transactions and, in PyTorch, `torch.no_grad()`.\n"
+     )},
+    {"id": "float-comparison", "question": "Why is `0.1 + 0.2 != 0.3`, and how do you compare floats?",
+     "answer": (
+         "Floats are stored in binary, and 0.1 has no exact binary representation, just as 1/3 has no exact decimal one. The small representation errors add up, so the sum is 0.30000000000000004. I compare floats with a tolerance: `math.isclose` in code, `pytest.approx` in tests, `np.allclose` for arrays. For money I would use integers (cents) or the `decimal` module.\n"
+         "\n"
+         "```python\n"
+         ">>> 0.1 + 0.2\n"
+         "0.30000000000000004\n"
+         ">>> import math\n"
+         ">>> math.isclose(0.1 + 0.2, 0.3)\n"
+         "True\n"
+         "```\n"
+     )},
+    {"id": "floor-division-and-modulo", "question": "What do `7 // -2` and `-7 % 3` return, and why?",
+     "answer": (
+         "`7 // -2` is `-4`, because floor division rounds toward minus infinity, not toward zero. `-7 % 3` is `2`, because the result of `%` always has the sign of the divisor, which keeps the identity `a == (a // b) * b + a % b` true. This differs from C and from MATLAB's `rem`, but it matches MATLAB's `mod`.\n"
+     )},
+    {"id": "reproducible-randomness", "question": "How do you make a random experiment reproducible?",
+     "answer": (
+         "I seed every source of randomness and avoid hidden global state. Inside a function I prefer a private generator, `random.Random(seed)` or `np.random.default_rng(seed)`, and pass it around, rather than calling `random.seed`, which resets the generator that the whole program shares. In a deep learning project I also seed PyTorch and data-loader workers, and I record the seed together with the results.\n"
+     )},
+]
+
+# Write: the reader writes the code; hidden checks judge it. Each check is a few assert lines run against
+# the reader's module (IMPORT_OUTPUT holds whatever the module printed while loading). `against` names a
+# verify item: the checks must also fail on every buggy version listed there.
+WRITE = [
+    {"id": "wordstats", "title": "Write wordstats from its specification", "file": "wordstats.py", "against": "wordstats",
+     "instructions": "Write compute_stats and main so that they meet the specification. The checks stay hidden; you see their names and which ones fail. If you need a file, use a relative path.",
+     "spec": "docstring", "starter": (
+         "import string\n"
+         "import sys\n"
+         "from pathlib import Path\n"
+         "\n"
+         "\n"
+         "def compute_stats(text: str, top: int = 3) -> dict:\n"
+         "    raise NotImplementedError\n"
+         "\n"
+         "\n"
+         "def main(argv: list[str]) -> int:\n"
+         "    raise NotImplementedError\n"
+         "\n"
+         "\n"
+         "if __name__ == \"__main__\":\n"
+         "    sys.exit(main(sys.argv[1:]))\n"
+     ),
+     "prelude": (
+         "import contextlib\n"
+         "import io\n"
+         "from pathlib import Path\n"
+         "\n"
+         "\n"
+         "def run_main(argv):\n"
+         "    out, err = io.StringIO(), io.StringIO()\n"
+         "    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):\n"
+         "        code = main(argv)\n"
+         "    return code, out.getvalue(), err.getvalue()\n"
+     ),
+     "checks": [
+         ("the example from the specification", (
+              "assert compute_stats(\"The cat. The hat!\\nA cat\") == {\n"
+              "    \"lines\": 2, \"words\": 6, \"unique\": 4, \"top\": [(\"cat\", 2), (\"the\", 2), (\"a\", 1)]}\n"
+          )),
+         ("words are lowercased", "assert compute_stats(\"Tea tea TEA\")[\"top\"] == [(\"tea\", 3)]\n"),
+         ("punctuation is stripped from the ends, not from the middle", (
+              "stats = compute_stats(\"(hello) don't --- stop!\", top=5)\n"
+              "assert stats[\"words\"] == 3 and stats[\"unique\"] == 3\n"
+              "assert (\"don't\", 1) in stats[\"top\"] and (\"hello\", 1) in stats[\"top\"]\n"
+          )),
+         ("ties are broken alphabetically", "assert compute_stats(\"b a c a b c\")[\"top\"] == [(\"a\", 2), (\"b\", 2), (\"c\", 2)]\n"),
+         ("top limits the list, and never pads it", (
+              "assert compute_stats(\"a a b c\", top=1)[\"top\"] == [(\"a\", 2)]\n"
+              "assert len(compute_stats(\"a b\", top=5)[\"top\"]) == 2\n"
+          )),
+         ("lines are counted the way str.splitlines counts them", (
+              "assert compute_stats(\"\")[\"lines\"] == 0\n"
+              "assert compute_stats(\"a\\n\")[\"lines\"] == 1\n"
+              "assert compute_stats(\"a\\nb\")[\"lines\"] == 2\n"
+          )),
+         ("an empty text", "assert compute_stats(\"\") == {\"lines\": 0, \"words\": 0, \"unique\": 0, \"top\": []}\n"),
+         ("main prints the four lines and returns 0", (
+              "Path(\"notes.txt\").write_text(\"The cat. The hat!\\nA cat\", encoding=\"utf-8\")\n"
+              "code, out, err = run_main([\"notes.txt\"])\n"
+              "assert code == 0\n"
+              "assert out.splitlines() == [\"lines: 2\", \"words: 6\", \"unique: 4\", \"top: cat=2, the=2, a=1\"]\n"
+          )),
+         ("main takes N", (
+              "Path(\"f.txt\").write_text(\"x y y z\", encoding=\"utf-8\")\n"
+              "code, out, err = run_main([\"f.txt\", \"1\"])\n"
+              "assert code == 0 and out.splitlines()[-1] == \"top: y=2\"\n"
+          )),
+         ("a file with no words prints top: (none)", (
+              "Path(\"empty.txt\").write_text(\"\", encoding=\"utf-8\")\n"
+              "code, out, err = run_main([\"empty.txt\"])\n"
+              "assert code == 0 and out.splitlines()[-1] == \"top: (none)\"\n"
+          )),
+         ("the file is read as UTF-8", (
+              "Path(\"tr.txt\").write_text(\"çay şeker çay\", encoding=\"utf-8\")\n"
+              "code, out, err = run_main([\"tr.txt\"])\n"
+              "assert out.splitlines()[-1] == \"top: çay=2, şeker=1\"\n"
+          )),
+         ("wrong number of arguments", (
+              "for argv in ([], [\"a\", \"1\", \"2\"]):\n"
+              "    code, out, err = run_main(argv)\n"
+              "    assert code == 2 and err.strip() == \"usage: wordstats PATH [N]\" and out == \"\"\n"
+          )),
+         ("N must be a positive integer", (
+              "Path(\"f.txt\").write_text(\"x\", encoding=\"utf-8\")\n"
+              "for n in (\"0\", \"-1\", \"abc\", \"1.5\"):\n"
+              "    code, out, err = run_main([\"f.txt\", n])\n"
+              "    assert code == 2 and err.strip() == \"error: N must be a positive integer\"\n"
+          )),
+         ("a missing file", (
+              "code, out, err = run_main([\"missing.txt\"])\n"
+              "assert code == 1 and err.strip() == \"error: file not found: missing.txt\"\n"
+          )),
+         ("importing the file prints nothing", "assert IMPORT_OUTPUT == \"\"\n"),
+     ]},
+    {"id": "ai-review-repair", "title": "Repair the three helpers", "file": "ai_review.py", "against": "ai-review",
+     "instructions": "These are the three helpers an assistant wrote. Each has one bug. Fix the code until every check passes; the docstrings are the specification.",
+     "spec": "", "starter": "exercise", "prelude": "",
+     "checks": [
+         ("dedupe keeps first occurrences, in order", "assert dedupe([3, 1, 3, 2, 1]) == [3, 1, 2]\n"),
+         ("every dedupe call is independent", (
+              "dedupe([3, 1])\n"
+              "assert dedupe([3, 1]) == [3, 1]\n"
+          )),
+         ("dedupe leaves its input alone", (
+              "items = [1, 1]\n"
+              "assert dedupe(items) == [1] and items == [1, 1]\n"
+          )),
+         ("window_sums covers every window", (
+              "assert window_sums([1, 2, 3, 4], 2) == [3, 5, 7]\n"
+              "assert window_sums([1, 2, 3], 3) == [6]\n"
+          )),
+         ("a window longer than the list gives []", "assert window_sums([1, 2], 3) == []\n"),
+         ("scale_rows multiplies every number", "assert scale_rows([[1, 2], [3]], 10) == [[10, 20], [30]]\n"),
+         ("scale_rows leaves its input unchanged", (
+              "rows = [[1, 2], [3]]\n"
+              "scale_rows(rows, 10)\n"
+              "assert rows == [[1, 2], [3]]\n"
+          )),
+     ]},
+]

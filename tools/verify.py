@@ -10,10 +10,12 @@ their own. The same checks run under CPython and under Pyodide.
 """
 
 import base64
+import doctest
 import hashlib
 import importlib.util
 import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -93,6 +95,32 @@ def check(engine, built, deck):
         for tests, wanted in [("assert 1 == 2\n", "reference_failed"), ("x = 1\n", "no_assert"), ("assert (\n", "syntax")]:
             r = call("run_tests", reference=reference, versions=versions, tests=tests)
             record("verify statuses", r["status"] == wanted, f"{item['id']} {tests!r}: got {r['status']}")
+
+    for item in (i for i in items if i["kind"] == "explain"):
+        for block in re.findall(r"```(?:python)?\n(.*?)```", item["answer"], re.S):
+            if not block.lstrip().startswith(">>>"):
+                continue
+            test = doctest.DocTestParser().get_doctest(block, {}, item["id"], None, 0)
+            runner = doctest.DocTestRunner(verbose=False)
+            runner.run(test, out=lambda text: None)
+            record("examples in model answers run as written", runner.tries > 0 and runner.failures == 0,
+                   f"{item['id']}: {runner.failures} of {runner.tries} failed")
+
+    by_id = {i["id"]: i for i in items}
+    for item in (i for i in items if i["kind"] == "write"):
+        checks = [[c["name"], text(c["code"])] for c in item["checks"]]
+        r = call("write", solution=text(item["reference"]), checks=checks, prelude=item["prelude"])
+        failed = [x["name"] for x in r.get("results", []) if not x["passed"]]
+        record("the reference passes every hidden check", r["status"] == "ok" and r["passed"] == r["total"], f"{item['id']} {failed or r}")
+        r = call("write", solution=item["starter"], checks=checks, prelude=item["prelude"])
+        record("the starter code does not pass", r["status"] != "ok" or r["passed"] < r["total"], f"{item['id']} {r['status']}")
+        for version, source in by_id[item["against"]]["versions"].items():
+            r = call("write", solution=text(source), checks=checks, prelude=item["prelude"])
+            record("the hidden checks fail on every buggy version", r["status"] == "ok" and r["passed"] < r["total"], f"{item['id']}/{version} {r['status']}")
+        r = call("write", solution="def (", checks=checks, prelude=item["prelude"])
+        record("write statuses", r["status"] == "syntax", f"{item['id']} {r['status']}")
+        r = call("write", solution="raise RuntimeError('boom')\n", checks=checks, prelude=item["prelude"])
+        record("write statuses", r["status"] == "crashed", f"{item['id']} {r['status']}")
 
     return {"identity": call("identity"), "deck": built["version"], "counts": built["counts"],
             "checks": {k: f"{v[0]}/{v[1]}" for k, v in sorted(tally.items())},

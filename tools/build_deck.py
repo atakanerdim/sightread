@@ -154,10 +154,27 @@ def build(name):
                         labels={mid: f"Buggy version {i}" for i, mid in enumerate(sorted(versions), start=1)})
         item.update(reference=b64(reference), versions={k: b64(v) for k, v in versions.items()}, diff=diffs)
         items.append(item)
+    for entry in getattr(deck, "EXPLAIN", []):
+        items.append({"id": f"{name}/explain/{entry['id']}", "kind": "explain",
+                      "question": entry["question"], "answer": entry["answer"].strip()})
+    for entry in getattr(deck, "WRITE", []):
+        reference = (folder / "reference" / entry["file"]).read_text(encoding="utf-8")
+        given = (folder / "exercises" / entry["file"]).read_text(encoding="utf-8")
+        doc = ast.get_docstring(ast.parse(given)) or ""
+        starter = entry["starter"]
+        if starter == "exercise":           # start from the functions exactly as the exercise file gives them
+            nodes = top_level(ast.parse(given)).values()
+            starter = "\n".join(lines_of(given, min(n.lineno for n in nodes), max(n.end_lineno for n in nodes))) + "\n"
+        items.append({"id": f"{name}/write/{entry['id']}", "kind": "write", "title": entry["title"],
+                      "instructions": entry["instructions"],
+                      "spec": doc.split("\n", 1)[1].strip() if entry["spec"] == "docstring" and "\n" in doc else "",
+                      "starter": starter, "prelude": entry["prelude"], "reference": b64(reference),
+                      "checks": [{"name": check_name, "code": b64(code)} for check_name, code in entry["checks"]],
+                      "against": f"{name}/verify/{entry['against']}"})
     ids = [item["id"] for item in items]
     assert len(ids) == len(set(ids)), "duplicate item id"
     body = json.dumps(items, ensure_ascii=False, sort_keys=True)
-    counts = {kind: sum(item["kind"] == kind for item in items) for kind in ("predict", "hunt", "verify")}
+    counts = {kind: sum(item["kind"] == kind for item in items) for kind in ("predict", "hunt", "verify", "explain", "write")}
     return {"deck": name, "title": deck.TITLE, "version": f"{name}-{hashlib.sha256(body.encode('utf-8')).hexdigest()[:10]}",
             "counts": counts, "items": items}
 

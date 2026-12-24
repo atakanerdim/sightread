@@ -14,7 +14,7 @@
 
 When machines write most of the code, the scarce skill is reading it: knowing what a snippet will do before it runs, noticing where an implementation drifts from its specification, and proving it. Musicians train the same reflex with sight-reading, playing a page correctly the first time they see it. sightread is that practice, with Python on the stand.
 
-## Three kinds of exercise
+## Five kinds of exercise
 
 **Predict.** A short snippet, and one question: what does `result` hold after it runs? You type a Python value, not a multiple-choice letter. `2` and `2.0` are different answers.
 
@@ -39,6 +39,10 @@ def rotate(items: list, k: int) -> list:
 
 **Verify.** A specification and a set of hidden buggy implementations. You write plain `assert` lines. They have to pass on the correct code and fail on every buggy version; the page tells you how many you caught, not which lines to add.
 
+**Explain.** A question a reviewer or an interviewer would ask. You answer first, in your own words, then hold your answer against a model answer and mark yourself.
+
+**Write.** The small core worth writing from a blank page. Hidden checks run against your code and tell you, by name, which ones fail.
+
 ## There is no answer key
 
 Nothing in sightread is correct because somebody wrote it down.
@@ -47,12 +51,15 @@ Nothing in sightread is correct because somebody wrote it down.
 - A hunt is decided by running your experiment on the reference and on the buggy version and comparing the outcomes: value, type, exception, printed output.
 - An experiment that gives a different outcome each time it runs (randomness, clocks) is refused rather than counted as proof. Memory addresses are ignored. An endless loop is stopped by a line budget and counts as an outcome.
 - Every buggy version is a mutant: a small edit to a reference solution, the kind of slip a person or a model makes.
+- What you write is judged by hidden checks that the reference solution passes and every mutant fails.
 
-The deck itself is held to the same standard. `tools/verify.py` runs 169 checks: every predict item must accept its expected value and reject a wrong one, every mutant must be caught by a known experiment that stays quiet on the reference, every verify item must have tests that kill each buggy version on their own. The checks run twice on every push, under CPython and under the Pyodide build the browser uses.
+Explain is the one exception: a model answer is prose, and you are the judge. Even there, every code example inside a model answer is executed before it ships.
+
+The deck itself is held to the same standard. `tools/verify.py` runs 188 checks: every predict item must accept its expected value and reject a wrong one, every mutant must be caught by a known experiment that stays quiet on the reference, every verify item must have tests that kill each buggy version on their own, and the hidden checks of every write item must pass on the reference and fail on each mutant. The checks run twice on every push, under CPython and under the Pyodide build the browser uses.
 
 ## What is in the deck
 
-Op. 1, *Python core*: 22 predict, 22 hunt and 2 verify exercises on numbers and floats, names and objects, copies, slicing, dictionaries and sets, loops, default arguments, scope, exceptions, files and the standard library.
+Op. 1, *Python core*: 22 predict, 22 hunt, 2 verify, 14 explain and 2 write exercises on numbers and floats, names and objects, copies, slicing, dictionaries and sets, loops, default arguments, scope, exceptions, files and the standard library.
 
 Exercises you miss come back soon; the ones you get right come back later, and later again. The page arranges that for you and never shows a clock or a calendar.
 
@@ -82,13 +89,11 @@ npm install --no-save pyodide@0.29.5 && node tools/verify_pyodide.cjs core
 
 ## Add an exercise
 
-A deck is a folder under `content/`: specifications in `exercises/`, solutions in `reference/`, and a `deck.py` that lists predict snippets, mutants (as edits to the reference) and one proving experiment per mutant. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it. The verifier will tell you if your mutant cannot be caught, or if your experiment catches the reference too.
+A deck is a folder under `content/`: specifications in `exercises/`, solutions in `reference/`, and a `deck.py` that lists predict snippets, mutants (as edits to the reference) with one proving experiment each, questions with model answers, and hidden checks for the exercises to write. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it. The verifier will tell you if your mutant cannot be caught, or if your experiment catches the reference too.
 
 ## Where this is going
 
-- Explain: say what a piece of code does and why, in your own words.
-- Write: the small core worth writing from a blank page, with tests running in the browser.
-- More decks: idiomatic Python, classes, algorithms, NumPy.
+More decks: idiomatic Python, classes, algorithms, NumPy.
 
 ## Credits
 

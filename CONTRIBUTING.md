@@ -43,6 +43,14 @@ A mutant is a list of `(old, new)` edits applied to the reference file. Each `ol
 
 Add an entry to `VERIFY` with `model_tests` (asserts that pass on the reference and kill every version) and `kills` (for each version, a test that kills that version and no other). The second list is what keeps two versions from being the same bug twice.
 
+## An explain item
+
+Add an entry to `EXPLAIN`: a `question` and a model `answer` of a few sentences. A fenced block in the answer that starts with `>>>` is run as a doctest, so an example cannot drift from what Python does.
+
+## A write item
+
+Add an entry to `WRITE`: a `starter`, an optional `prelude` of helpers, and `checks`, a list of `(name, assert lines)`. The name is what the reader sees when a check fails, so make it a sentence of the specification. `against` names a verify item: the reference must pass every check, and each buggy version of that item must fail at least one.
+
 ## Check your work
 
 ```sh

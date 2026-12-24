@@ -7,6 +7,7 @@ There is no answer key anywhere. Each exercise is judged by running code:
             buggy version; the bug is proven when the two outcomes differ.
 - verify:   run the reader's asserts against the reference (must pass) and
             against each buggy version (must fail).
+- write:    run hidden checks against the reader's own module.
 
 The same file runs in the browser (Pyodide) and under plain CPython, which is
 how the decks are verified in CI. The only public entry point is
@@ -25,7 +26,7 @@ import sys
 import tempfile
 import traceback
 
-VERSION = "engine-1"
+VERSION = "engine-2"
 LINE_BUDGET = 300_000     # traced line events allowed per run (stops endless loops)
 REPR_LIMIT = 4_000
 _ADDRESS = re.compile(r" at 0x[0-9A-Fa-f]+")
@@ -196,9 +197,10 @@ def compare(reference, mutant, cell):
 def _run_tests(module_src, test_src):
     verdict = {"passed": True, "error": "", "message": "", "line": 0}
     try:
-        with _sandbox():
+        with _sandbox() as out:
             scope = {"__name__": "exercise"}
             exec(compile(module_src, "<exercise>", "exec"), scope)
+            scope["IMPORT_OUTPUT"] = out.getvalue()      # what the module printed while loading
             compiled = compile(test_src, "<tests>", "exec")
             sys.settrace(_Tracer(LINE_BUDGET))
             exec(compiled, scope)
@@ -232,12 +234,32 @@ def run_tests(reference, versions, tests):
             "detail": detail}
 
 
+# -------------------------------------------------------------------- write
+
+def write(solution, checks, prelude=""):
+    """Judge the reader's module with hidden checks: [[name, assert lines], ...].
+
+    status: ok | syntax | crashed
+    """
+    problem = _syntax_error(solution)
+    if problem is not None:
+        return {"status": "syntax", "message": problem}
+    loaded = _run_tests(solution, "pass\n")
+    if not loaded["passed"]:
+        return {"status": "crashed", "error": loaded["error"], "message": loaded["message"]}
+    results = []
+    for name, code in checks:
+        verdict = _run_tests(solution, prelude + "\n" + code)
+        results.append({"name": name, "passed": verdict["passed"], "error": verdict["error"], "message": verdict["message"]})
+    return {"status": "ok", "results": results, "passed": sum(r["passed"] for r in results), "total": len(results)}
+
+
 def identity():
     return {"engine": VERSION, "python": sys.version.split()[0], "platform": sys.platform,
             "line_budget": LINE_BUDGET}
 
 
-_API = {"predict": predict, "compare": compare, "run_tests": run_tests, "identity": identity}
+_API = {"predict": predict, "compare": compare, "run_tests": run_tests, "write": write, "identity": identity}
 
 
 def call(name, json_args="{}"):
