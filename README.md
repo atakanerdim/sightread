@@ -105,9 +105,9 @@ npm install --no-save pyodide@0.29.5 && node tools/verify_pyodide.cjs
 
 A deck is a folder under `content/`, listed in `content/decks.json`: specifications in `exercises/`, solutions in `reference/`, and a `deck.py` that lists predict snippets, mutants (as edits to the reference) with one proving experiment each, questions with model answers, and hidden checks for the exercises to write. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it. The verifier will tell you if your mutant cannot be caught, or if your experiment catches the reference too.
 
-## Where this is going
+## What is not a deck
 
-Next: a deck for data work with pandas, which the browser's Python can load too.
+Some Python does not belong on a phone. Data work with pandas and scikit-learn, and anything that trains a model, is about files, environments and runs. That is learned on your own computer, in a repository with a test suite, and the decks stop where it begins. The [agent track](AGENT_TRACK.md) is the bridge: the same brief, tests, prediction and hunt, applied to that work.
 
 ## Credits
 
